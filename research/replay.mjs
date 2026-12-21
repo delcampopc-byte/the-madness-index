@@ -44,7 +44,7 @@ export function experiment(obj) {
   );
   return structuredClone(obj);
 }
-export function openField(year) {
+export function pinnedField(year) {
   const field = 'data/csvs/mi_' + year + '_official.csv';
   const benchmarks = 'data/metadata/seed_displacement_benchmarks.json';
   const source = {};
@@ -64,17 +64,24 @@ export function openField(year) {
     assert.equal(hash(data), pins.files[file], file + ' differs from control');
     source[file] = data;
   }
-  const e = engine(source, {
-    year,
-    field,
-    benchmarks,
-    defaults: {
-      useResumeBaseTrust: true,
-      useResumeInteractionTrust: true,
-      useResumeConfidenceTrust: true,
+  return {
+    source,
+    config: {
+      year,
+      field,
+      benchmarks,
+      defaults: {
+        useResumeBaseTrust: true,
+        useResumeInteractionTrust: true,
+        useResumeConfidenceTrust: true,
+      },
     },
-  });
-  e.datasetHash = pins.files[field];
+  };
+}
+export function openField(year) {
+  const { source, config } = pinnedField(year);
+  const e = engine(source, config);
+  e.datasetHash = pins.files[config.field];
   return e;
 }
 export function order(teams, regions) {

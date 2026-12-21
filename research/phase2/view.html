@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Input audit · MI Research Lab</title>
+<style>/*theme*/
+body{font-size:15px}h2{font-size:22px}.heading{margin-bottom:25px} .box{padding:22px}
+#headline{display:flex;gap:36px;align-items:center}
+#headline>div{flex:1;max-width:670px} #headline>div+div{border-left:1px solid #ffffff42;padding-left:30px;max-width:400px}
+#headline h2{font-size:26px;line-height:1.15;letter-spacing:-.8px;margin:7px 0}
+#headline .label{color:#bcded8}#headline p{color:#deeeeb;font-size:14px}#headline strong{display:block;font-size:37px;letter-spacing:-1px}
+#headline em{color:#c8fbbf;font-style:normal}
+.grid{grid-template-columns:310px 1fr;align-items:stretch}.options{padding:6px;display:flex;flex-direction:column}
+.options button{width:100%;border:0;display:flex;text-align:left;align-items:center;justify-content:space-between;font-size:15px;min-height:66px;flex:1}
+.options small{display:block;font-size:11px;letter-spacing:.8px;color:var(--dim);font-weight:600;text-transform:uppercase;margin-bottom:4px}
+.options button[aria-pressed=true]{background:#ffefe4;color:#943409;box-shadow:inset 4px 0 var(--orange)}
+#summary p,.explain{max-width:920px;line-height:1.5;margin:10px 0}
+#trial{border-left:3px solid #ed5a25;padding:4px 12px;margin:12px 0;color:#583f31;background:#fff6ef;font-size:14px}
+#trial p{margin:3px 0}
+.box+.box{margin-top:16px}.grid .box+.box{margin:0}
+#results td:first-child{font-weight:650}td,th{padding:10px 8px}
+#summary h2{font-size:24px}.scroll{overflow:auto}.scroll table{min-width:610px}
+#impact{color:#39585a;font-size:14px;margin-top:14px;line-height:1.55}
+#filters,#lookup{margin:15px 0;align-items:center;flex-wrap:wrap}
+#rows,#teams{max-height:405px;overflow:auto} thead th{background:#f3f6f3;position:sticky;top:0;z-index:1}
+#teams td,#rows td{text-align:left}#teams th,#rows th{text-align:left}
+#rows small{display:block;color:var(--dim)} #rows button,.team{background:none;color:var(--teal);padding:0;min-height:28px;border:0;text-decoration:underline;text-underline-offset:3px}
+#sources p{max-width:910px;margin:15px 0}a{text-decoration:underline;text-underline-offset:2px}nav a{text-decoration:none}
+#sources summary{font-size:16px}
+#lead{background:#e9f1ed;border-radius:8px;margin:16px 0;padding:16px 18px}
+#lead p{margin-top:4px}#name{max-width:100%}.tools select{min-height:40px}
+footer{padding-top:20px}.statkey{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.impact{background:#edf5ef;color:#115146;padding:3px 6px;border-radius:5px;white-space:nowrap}.impact.neg{background:#fff0e6;color:#9c3918}
+#summary .note{margin:6px 0}.change{display:block;font-size:12px;color:var(--dim)}
+.flex .toggle{flex-wrap:wrap}
+@media(max-width:925px){.grid{grid-template-columns:1fr}.options{display:grid;grid-template-columns:1fr 1fr}.options button{font-size:14px;padding:9px}#headline{gap:14px}#headline>div+div{padding-left:15px}#headline h2{font-size:23px}}
+@media(max-width:690px){#headline{display:block}#headline>div+div{margin-top:14px;border-left:none;padding:12px 0 0;border-top:1px solid #ffffff38}#headline strong{font-size:29px}.box{padding:14px}.options{padding:5px}.options button{font-size:13px;min-height:72px}.options small{font-size:10px}#summary h2{font-size:21px}#summary .scroll table{min-width:530px}#summary td{padding:8px 4px}.tools input,.tools select{flex:1;max-width:100%}#detail{padding:12px}#detail td{padding:7px 2px}.scroll:before{content:'Scroll across for all columns';font-size:12px;color:var(--dim)}.heading{gap:13px}.toggle button{padding:0 6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><svg width="38" height="32" viewBox="0 0 40 32" aria-hidden="true"><path fill="#ff713e" d="M0 28l4-12h8L8 28zm12 0 6-19h8l-6 19zm12 0 8-26h8l-8 26z"/></svg><span>THE MADNESS INDEX</span></div><div class="lab">Research Lab</div><nav><a href="#study">Experiments</a><a href="#inputs">Team inputs</a><a href="#sources">Sources</a></nav></div></header>
+<main class="wrap">
+<div class="heading flex"><div><div class="eyebrow">PHASE 02 &nbsp; / &nbsp; HISTORICAL REPLAY</div><h1>Baseline &amp; input audit</h1></div><div class="note">15 fields &nbsp;·&nbsp; 960 team profiles &nbsp;·&nbsp; 755 graded games</div></div>
+<div id="loading">Reading the audit…</div>
+<div hidden id="ready">
+<section class="hero" id="headline"><div><div class="label">Decision &nbsp; / &nbsp; Hold calibration</div><h2>One cell changes the model comparison.</h2>
+<p>Testing a decimal in Tennessee’s 2023 rebounding rate changes 17 locked picks in Build 45. Every team in that field shares the same reference distribution.</p></div>
+<div><div class="label">Build 46 lead over Build 45</div><strong>+60 → <em>+18 points</em></strong><p>12 tournaments, changing only the 2023 cell. The replacement value is unverified.</p></div></section>
+<div class="grid" id="study"><section id="tests" class="box options" aria-label="Isolated tests"></section>
+<section class="box" id="summary"><div class="flex"><div><div id="kind" class="eyebrow"></div><h2 id="topic"></h2></div><select id="year" aria-label="Experiment season"></select></div>
+<p id="finding"></p><div id="trial"></div><div id="results" aria-live="polite" class="scroll"></div><div id="impact"></div>
+</section></div>
+<section class="box"><div class="flex"><h2>Changed picks</h2><button class="solid" id="save">Export visible CSV</button></div>
+<div class="tools" id="filters"><select aria-label="Model" id="model"><option value="control">Build 45</option><option value="patch">Build 46</option><option value="baseline">Baseline MI</option></select>
+<select aria-label="Replay mode" id="mode"><option value="locked">Locked bracket</option><option value="actual">Actual matchups</option></select>
+<select aria-label="Outcome" id="type"><option value="">All changes</option><option value="1">Corrections</option><option value="-1">New misses</option><option value="0">Both missed</option></select><span id="n" class="note" role="status"></span></div>
+<div id="rows" class="scroll"></div><p class="note">Each test starts from its own original model. A later pick may change because an earlier opponent changed. Only locked brackets earn points.</p></section>
+<section class="box" id="inputs"><div class="flex"><h2>Team inputs</h2><select id="field" aria-label="Input field"></select></div>
+<div id="lead"></div>
+<div class="tools" id="lookup"><input type="search" aria-label="Search teams" id="name" placeholder="Find a team…"><select id="flags" aria-label="Filter findings"><option value="">All teams</option><option value="any">With row findings</option><option value="Missing">Import gaps</option><option value="Quadrant">Quadrant differences</option><option value="Entry">Entry record conflicts</option><option value="Scoring">Scoring shares</option></select><span class="note" id="tcount"></span></div>
+<div class="scroll" id="teams"></div></section>
+<section class="box" id="selection"><h2>Does Build 46’s lead hold up?</h2>
+<p class="explain">Across all 12 tournaments, Build 46 earns 59 more points than baseline MI. Set aside the 2018, 2023, 2024 and 2025 fields and it trails baseline MI by five. It still beats Build 45 in both comparisons.</p>
+<div class="scroll" tabindex="0" aria-label="Locked results by season group"><table><thead><tr><th>Original model</th><th>12 seasons · picks</th><th>Points</th><th>8 seasons · picks</th><th>Points</th></tr></thead><tbody>_COMPARISON_</tbody></table></div>
+<p class="note">Correct locked picks and total bracket points, with no test changes applied. These four seasons were selected after reviewing their inputs. The remaining eight still lack verified data cutoffs, so this comparison is exploratory.</p></section>
+<section class="box" id="sources"><h2>Method and sources</h2>
+<p>Each of the 960 Build 45 baselines was reconstructed independently from the values received by the engine. All matched within 10⁻⁹. This verifies the arithmetic. Import errors and undated statistics can still affect the result.</p>
+<details><summary>Where the historical records came from</summary><div id="refs"></div></details>
+<details><summary>How to interpret these comparisons</summary><div id="methods"></div></details>
+<details><summary>What must happen before calibration</summary>
+<p>Recover the original exports and document the final game included, retrieval date, ranking definition, quadrant vintage and transformations for each field. Preserve raw and normalized values. Require an explicit mapping for every scoring input, one team per seed and region, and consistent units. Block malformed numbers and missing drivers before standardization.</p>
+<p>Keep 2018, 2023, 2024 and 2025 separate until their data issues are reconciled. Test the turnover lookup and schedule direction in independent releases. Rebuild a dated reference and rerun both builds before tuning. The existing Build 45 control stays frozen.</p></details></section>
+<footer class="flex"><span id="run"></span><a href="#study">Back to experiments ↑</a></footer>
+</div></main>
+<dialog aria-labelledby="title"><div class="flex cap"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
+<script type="application/octet-stream" id="payload">_BUNDLE_</script>
+<script>/*script*/</script>
+</body></html>

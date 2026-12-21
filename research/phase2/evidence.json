@@ -1,0 +1,82 @@
+{
+  "2014": {
+    "team": "Virginia",
+    "w": 28,
+    "l": 6,
+    "link": "https://goccusports.com/news/2014/3/19/March_Madness_Begins_Friday_for_the_Chanticleers"
+  },
+  "2015": {
+    "team": "Villanova",
+    "w": 32,
+    "l": 2,
+    "link": "https://villanova.com/news/2015/3/14/villanova_routs_xavier_for_big_east_tourney_title_69_52.aspx"
+  },
+  "2016": {
+    "team": "North Carolina",
+    "w": 28,
+    "l": 6,
+    "link": "https://goheels.com/news/2016/3/17/210807418"
+  },
+  "2017": {
+    "team": "Villanova",
+    "w": 31,
+    "l": 3,
+    "link": "https://villanova.com/news/2017/3/11/Wildcats_Down_Creighton_74_60_to_Claim_BIG_EAST_Tournament_Title.aspx"
+  },
+  "2018": {
+    "team": "Villanova",
+    "w": 30,
+    "l": 4,
+    "link": "https://villanova.com/news/2018/3/10/Wildcats_Claim_BIG_EAST_Title_With_76_66_Win_Over_Providence.aspx",
+    "bracket": "https://i.turner.ncaa.com/sites/default/files/external/printable-bracket/2018/bracket-ncaa.pdf",
+    "bySeed": {
+      "East": "30-4 28-6 24-9 25-7 24-10 20-12 23-11 21-11 19-15 20-13 25-7 26-5 24-10 28-6 20-11 22-12",
+      "South": "31-2 30-4 25-8 27-7 24-10 22-9 27-7 21-11 22-11 19-14 28-5 21-11 26-8 25-9 24-10 24-10",
+      "Midwest": "27-7 26-7 29-4 25-7 23-9 21-11 25-7 21-11 21-11 18-13 20-13 28-5 26-7 25-9 20-13 24-8",
+      "West": "28-5 25-10 28-7 30-4 24-8 26-7 20-12 20-12 20-11 21-13 22-10 28-6 27-7 26-7 23-9 15-19"
+    }
+  },
+  "2019": {
+    "team": "Duke",
+    "w": 29,
+    "l": 5,
+    "link": "https://goduke.com/news/2019/3/18/211796169"
+  },
+  "2021": {
+    "team": "Gonzaga",
+    "w": 26,
+    "l": 0,
+    "link": "https://gozags.com/news/2021/3/19/mens-basketball-no-1-1-mbb-faces-norfolk-state-in-the-ncaas-first-round"
+  },
+  "2022": {
+    "team": "Gonzaga",
+    "w": 26,
+    "l": 3,
+    "link": "https://gozags.com/news/2022/3/13/mens-basketball-top-seed-gonzaga-faces-16-seed-georgia-state-in-round-one"
+  },
+  "2023": {
+    "team": "Alabama",
+    "w": 29,
+    "l": 5,
+    "link": "https://rolltide.com/news/2023/3/12/mens-basketball-alabama-earns-no-1-seed-in-ncaa-tournament-for-the-first-time-in-program-history"
+  },
+  "2024": {
+    "team": "UConn",
+    "w": 31,
+    "l": 3,
+    "link": "https://uconnhuskies.com/news/2024/3/17/mens-basketball-uconn-earns-top-overall-seed-in-2024-ncaa-tournament",
+    "arizona": "https://arizonawildcats.com/news/2024/3/15/mens-basketball-oregon-beats-no-6-arizona-67-59-to-end-wildcats-pac-12-tournament-reign"
+  },
+  "2025": {
+    "team": "Auburn",
+    "w": 28,
+    "l": 5,
+    "link": "https://auburntigers.com/news/2025/03/16/tigers-earn-historic-no-1-overall-ncaa-tournament-seed-in-south-region"
+  },
+  "2026": {
+    "team": "Duke",
+    "w": 32,
+    "l": 2,
+    "link": "https://goduke.com/documents/download/2026/3/18/NCAAT_First_Round__03-19-26__Siena.pdf#page=1"
+  }
+}

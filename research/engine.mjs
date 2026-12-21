@@ -131,5 +131,23 @@ export function engine(source, config) {
     const half = Object.values(inter.channels).reduce((v, ch) => v + ch.contribution * 0.5, 0);
     return [delta, computeFinalMI(a, half) - computeFinalMI(b, -half)];
   }`);
-  return { teams, score, diagnostic, raw: structuredClone(run('parsedField')) };
+  // Read-only copies for the input audit. Never expose mutable objects from the scoring VM.
+  function snapshot() {
+    return structuredClone(
+      run(`({
+      headers: makeHeaderIndex(parsedField.headers),
+      stats: FIELD_STATS,
+      teams: TEAM_LIST.map(name => {
+        const t=TEAMS[name];
+        return {name, seed:t.seed, region:t.region, base:t.mi_base, raw:t.raw_base,
+          tier:t.resumeTier, resume:t.resumeIndex, trust:t.resumeBaseTrust, intTrust:t.resumeIntTrust,
+          offBreadth:t.offBreadth, defBreadth:t.defBreadth, z:t.internalEffZ,
+          turnoverRead:getZ(t,'opp_to'), turnoverSource:getZ(t,'otpp'),
+          input:Object.fromEntries([...METRICS_FOR_Z,'wp','sos','close_win_pct',
+            'q1w','q1l','q2w','q2l','q3w','q3l','q4w','q4l'].map(k=>[k,t[k]]))}
+      })
+    })`),
+    );
+  }
+  return { teams, score, diagnostic, snapshot, raw: structuredClone(run('parsedField')) };
 }

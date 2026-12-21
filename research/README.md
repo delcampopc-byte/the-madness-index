@@ -49,3 +49,5 @@ Copy example.json to a new versioned file. The example replicates the mirrored c
 Before tuning, document a small grid, held-out years, tolerances, first-round and points safeguards and a rejection rule. Check cutoff dates, schedule-rank direction and normalization first. Evaluate A for magnitude, B for channel emphasis, then C. Physical control and stability need separate versioned definitions. D must preserve C's scores, picks and points. Evaluate round effects last. Compare season-level paired differences and inspect outliers. Require replicated locked improvements and retain the control when evidence conflicts.
 
 Historical input dates are unknown. The stored outcome links are inherited from the historical ledger and have not been independently re-collected. No historical run qualifies as prospective validation. Freeze the 2027 data, code, rules and predictions separately before the deadline.
+
+The [Phase 2 audit](phase2/README.md) checks historical inputs, rebuilds baselines and measures six isolated changes.
