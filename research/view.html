@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Research Lab · The Madness Index</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="38" height="32" viewBox="0 0 40 32" aria-hidden="true"><path fill="#ff713e" d="M0 28l4-12h8L8 28zm12 0 6-19h8l-6 19zm12 0 8-26h8l-8 26z"/></svg><span>THE MADNESS INDEX</span></div>
+<div class="lab">Research Lab</div>
+<nav><a href="#overview">Overview</a><a href="#games">Game explorer</a><button id="about">Methodology</button></nav>
+</div></header>
+<main class="wrap" id="overview">
+<div id="loading" role="status">Opening the historical replay…</div>
+<div id="ready" hidden>
+<div class="heading flex"><div><div class="eyebrow">MEN’S TOURNAMENT &nbsp; / &nbsp; RETROSPECTIVE</div><h1>Model comparison</h1></div>
+<div class="tools"><select id="year" aria-label="Tournament season"></select>
+<div class="toggle"><button id="locked" aria-pressed="true">Locked bracket</button><button id="actual" aria-pressed="false">Actual matchups</button></div></div></div>
+<section class="hero" aria-label="Comparison with Build 45">
+<svg viewBox="0 0 280 260" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="150" cy="130" r="118"/><path d="M32 130H268M150 12V248M67 47Q177 130 67 213M233 47Q123 130 233 213"/></g></svg>
+<div class="flex herohead"><div class="tools"><select id="model" aria-label="Model to compare"></select><span>vs. Build 45</span></div><div id="sample"></div></div>
+<div id="stats" aria-live="polite"></div></section>
+<div class="grid">
+<section class="box trend"><div class="flex"><h2 id="charttitle">Points by season</h2><select id="metric" aria-label="Chart metric"></select></div>
+<div id="legend"></div><div id="chart"></div><div id="insight"></div></section>
+<section class="box ranks"><h2>Model standings</h2><div id="standings"></div><div class="note" id="ranknote"></div></section>
+</div>
+<section class="box explore" id="games"><div class="flex"><h2>Game explorer</h2><div class="tools">
+<button class="ghost" id="virginia">Trace Virginia ’26 →</button>
+<button class="solid" id="download"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2V13M5 8l5 5 5-5M3 13v5h14v-5"/></svg>Export CSV</button></div></div>
+<div id="scope" class="note"></div>
+<div class="filters"><input id="search" type="search" placeholder="Search a team…" aria-label="Search a team">
+<select id="basis" aria-label="Model used for matchup filters"><option value="chosen">Filter selected model</option><option value="control">Filter Build 45</option></select>
+<select id="round" aria-label="Round"></select>
+<select id="signal" aria-label="Type of pick"></select>
+<button id="more" aria-expanded="false" aria-controls="extra">More filters +</button>
+<button class="ghost" id="reset">Clear</button></div>
+<div class="filters" id="extra" hidden>
+<select id="pair" aria-label="Seed pairing"></select>
+<select id="gap" aria-label="Absolute baseline gap"></select>
+<select id="delta" aria-label="Absolute Delta"></select>
+<select id="tier" aria-label="Volatility"></select>
+<select id="channel" aria-label="Largest absolute channel"></select></div>
+<div id="counts" role="status"></div>
+<div id="list"></div>
+<div class="flex" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
+<footer class="flex"><span>Historical input dates are unverified. First Four and the 2021 no-contest excluded from grading.</span><button id="manifest">Run details</button></footer>
+</div>
+</main>
+<dialog aria-labelledby="title"><div class="flex cap"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
+<script type="application/octet-stream" id="bundle">__DATA__</script>
+<script>/*APP*/</script></body></html>

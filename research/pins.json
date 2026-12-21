@@ -1,0 +1,38 @@
+{
+  "control": "7b1f14512bec20ac4aafe49bdebbb74c7581d7ad",
+  "files": {
+    "index.html": "eb975d295c36d4d8d7e157425db2cd5ebdea440cff997f14440f2b351411f633",
+    "madness_index.js": "54d65fface4e7175fe091957a48ec017eb5a1329160c00cf072f323e997e92c0",
+    "data/metadata/seed_displacement_benchmarks.json": "636b28e9eeef31fc2bdf8e49f1a47f7cc92d2065e69ab7538b93efa7b2aab880",
+    "data/csvs/mi_2011_official.csv": "4cc2028fa882c48de4323555007ab29dbcd30285b161eb41065a926606348def",
+    "data/csvs/mi_2012_official.csv": "89af927085dc521e95aa6533ee8a5ba299761eb9b1d7a05da2c4e85abc0f30b6",
+    "data/csvs/mi_2013_official.csv": "39ec687ebcc7691e72ebaaa67d0ac7a02731593cfd5c2a3d4b70654b4163caf9",
+    "data/csvs/mi_2014_official.csv": "7383424ff5658c1758811c389043a7738807e90d91886bbddba67473be2de93e",
+    "data/csvs/mi_2015_official.csv": "04118832cd85d1eae2de17623a39a23ef6ba438af7ea3d8628344b2e0c65548e",
+    "data/csvs/mi_2016_official.csv": "c56ba4247ff064e2bdc41967262940e263a7a0c53ddb4b7e025bd75ddf38d3ed",
+    "data/csvs/mi_2017_official.csv": "35b75e17737d2693ad0b1a856915251a3eac58e3719344bd3440d261feadec6a",
+    "data/csvs/mi_2018_official.csv": "0ed74837d3fbbcd9ebd814786cd9ee23708a1cc3f27f9a6c04fa6463a0628f6d",
+    "data/csvs/mi_2019_official.csv": "b79f214c662ca502eaac4a5fcbe05857674d09054efee8159ca5e4ddc3cf7289",
+    "data/csvs/mi_2021_official.csv": "bd6d8af2a7725a747adb3fb4c60e6a1e6f48c602c926f97f7fbd11fd7861f4a1",
+    "data/csvs/mi_2022_official.csv": "6c7a4253cae955fd58bc1138b73e7b2ff369206143cc4b9a1777ccd3f6a06103",
+    "data/csvs/mi_2023_official.csv": "650354ed2eff8c40c18f70106e17c670cd91f08243b1fbdd21ef33d44be0dd37",
+    "data/csvs/mi_2024_official.csv": "4674787ed66abe4dc8385038c8a68f0205c94a179bbef721a218155ffe99be03",
+    "data/csvs/mi_2025_official.csv": "a331a4a2f8367ac77a1840bc82fd6dd73bb0ade1d2e832ce34964c681f19d4c3",
+    "data/csvs/mi_2026_official.csv": "9554d52083d1ac177b7b9614df4e6bf7131c7c09ab2bd00e02e687e71b07b744"
+  },
+  "results": "0795fb1291416f37a00dedbf6d4ca52d7c05f17045d0278b8b8701437a86c3f4",
+  "picks": {
+    "2014": "820447bb00d0604c5c22e1da2c2e79753a83cce91c24cd0d07478164b4228aa1",
+    "2015": "2df2b926b0c9221e76e0f93e5dfbcb5ccaf8eda8dcac91d4425d3a943a1d73ff",
+    "2016": "1ea77a057287f4b50b726566cd09572e7feed07f8bad7eab8da1b1489d14b0ff",
+    "2017": "c6841ea2aaabbf51f325f309dd4216ae959b6b39045b7db71140e0ed9103478a",
+    "2018": "cd6662d95983184708f1b3fd86ec44d63baf5bab742ee6f036b83616ae99a421",
+    "2019": "edb95a39fe47c222efd62f1c09437d61f78014190acf819c06c65552bec095b9",
+    "2021": "99397b535b9bfd9ed1f3a3b6a3040f0df3c95b8ba89b9adb6cc5cfea28ac3d74",
+    "2022": "bea027ebfea73402c6fb84c965fa141f437366b0a0b11f240e7ff13e4c0145ee",
+    "2023": "01526427fd3da278eba9305f4e465224f24b23b6e3d87080ab5489fefc06c219",
+    "2024": "869049a9c3d1fc305e414edf8fafbcb9f4502a14e88fb470d5e1c1ed69e0e6e6",
+    "2025": "8e306ac54daaa10f2683c1f91a0c8acdb5134fe1d34732300382178819df81ba",
+    "2026": "1ecedad3c388312d598c250bdffcbfb416cb26d2f664b4ff58e19e10a9025724"
+  }
+}
