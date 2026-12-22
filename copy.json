@@ -39,9 +39,18 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.33 (Build 46)",
+    "badge": "Ver. 5.34 (Build 47)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 47",
+        "date": "2026-12-22",
+        "bullets": [
+          "Swapping teams now keeps each team’s score and the winner unchanged.",
+          "Foul Pressure gives more credit to the attack when the defense allows more free throws.",
+          "The quadrant résumé now treats a lower schedule rank as a tougher schedule."
+        ]
+      },
       {
         "build": "Build 46",
         "date": "2026-12-22",
@@ -856,7 +865,7 @@
       "term": "Foul Pressure",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that compares one team’s free-throw drawing profile against the opponent’s foul-discipline vulnerability. In the engine it blends free-throw rate and FT scoring share on the offensive side against opponent FT-rate prevention on the defensive side."
+      "definition": "An interaction channel that compares one team’s free-throw drawing profile against the opponent’s foul-discipline vulnerability. In the engine it blends free-throw rate and FT scoring share on the offensive side with the free throws allowed per field goal attempt by the opposing defense."
     },
     {
       "term": "",
