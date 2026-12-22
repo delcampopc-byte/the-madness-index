@@ -1,0 +1,36 @@
+{
+  "id": "MI_CONTROL_2026",
+  "runner": "1.0.0",
+  "repository": "delcampopc-byte/the-madness-index",
+  "commit": "7b1f14512bec20ac4aafe49bdebbb74c7581d7ad",
+  "tree": "4963b997c60d234878bd12058f237437b7f9bd80",
+  "season": 2026,
+  "build": "45",
+  "resume": "quadrant",
+  "field": "data/csvs/mi_2026_official.csv",
+  "benchmarks": "data/metadata/seed_displacement_benchmarks.json",
+  "defaults": {
+    "useResumeBaseTrust": true,
+    "useResumeInteractionTrust": true,
+    "useResumeConfidenceTrust": true
+  },
+  "resultsSource": "https://www.winsipedia.com/cbb/tournament/2026",
+  "inputCutoff": null,
+  "tolerance": 1e-09,
+  "environment": {
+    "os": "Debian 12 x86_64",
+    "node": "24.24.0",
+    "git": "2.56.1"
+  },
+  "command": "node calibration/MI_CONTROL_2026/replay.mjs --out replay-2026",
+  "sha256": {
+    "index.html": "e45e0602424bb9cb7bd3fb0e1e724fcbc070b258f55ae35ff4be879610546ee5",
+    "madness_index.js": "f7fb45879fa4a8d33b0466443492db2916ac01b14681536a0c618d49abdfb987",
+    "data/csvs/mi_2026_official.csv": "4a25c48e299c68827eb21049364399a230bafef3bcc626da7bb65d853722342b",
+    "data/metadata/seed_displacement_benchmarks.json": "b253a78a064b2297d2f1a40d04ab96c1abe86bd4139b5e9a55d936180ca5ed15",
+    "MI-2026-Audit.csv": "a1d50c27e4e6c0b46e24987a9082e5b17ffac284d3db1597139138888a9a9fce",
+    "replay.mjs": "a974d925db96aed81d2876ba4fcfdb0c276ce18e0cea2a4ecc2da559e8f33d69",
+    "engine.mjs": "b10ababc133959adf1d21c2bc5584a4849e2fe5d2b9b4b05658fd77af6c41ddc",
+    "bracket.mjs": "d49f2aae593fd628a40692a5ec60c8563b328d39d4a7a2d1f8ee919c7719c741"
+  }
+}
