@@ -9029,10 +9029,10 @@ function renderInteractionsTable(result) {
     totalsBar.innerHTML = `
       <div class="totals-inline">
         <span class="totals-team">${aName}</span>
-        <span class="totals-val ${totalAClass}">${miFormatUiPointsFromMiSpace(totalA)}</span>
+        <span class="totals-val ${totalAClass}">${miFormatSignedDecimal(totalA, 3)}</span>
         <span class="totals-sep">/</span>
         <span class="totals-team">${bName}</span>
-        <span class="totals-val ${totalBClass}">${miFormatUiPointsFromMiSpace(totalB)}</span>
+        <span class="totals-val ${totalBClass}">${miFormatSignedDecimal(totalB, 3)}</span>
       </div>
     `;
    }

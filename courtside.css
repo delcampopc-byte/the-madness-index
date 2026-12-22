@@ -68,3 +68,16 @@
   .cs-body {padding-block:18px}
   #courtside .cs-why {margin-bottom:16px}
 }
+#courtside .cs-links {display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:10px}
+#courtside .cs-links a {display:flex;align-items:center;min-height:44px;color:#d1e8ff;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#courtside .cs-actions button {margin-top:4px}
+#interactionsSection, #volatilityPanel {scroll-margin-top:64px}
+#courtside a:focus-visible, #interactionsFlipTile:focus-visible, #volatilityPanel:focus-visible, #interactionsSection:focus-visible {outline:3px solid #74cafa;outline-offset:2px}
+#interactionsSection .cs-context {color:#b9c6d4;text-align:center;font:14px/1.45 Inter,Arial,sans-serif;margin:12px 14px}
+/* The old phone verdict had a capped height. Let wrapped results push the channels down. */
+#postMatchup #postMatchupTop:has(#courtside:not(:empty)) {
+  max-height:none!important;
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:0!important;
+}

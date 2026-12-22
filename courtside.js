@@ -106,6 +106,29 @@ function renderCourtside(result) {
   }
   add(summary, 'small', '', 'Delta is the gap in MI scores, not a point spread.');
   const actions = add(body, 'div', 'cs-actions');
+  const links = add(actions, 'nav', 'cs-links');
+  links.setAttribute('aria-label', 'Matchup analysis');
+  const score = document.getElementById('volatilityScoreValue').textContent.trim();
+  const tier = document.getElementById('volatilityTierPill').textContent.trim();
+  for (const [label, id] of [['Interaction channels', 'interactionsSection'],
+    ['Volatility ' + score + ' · ' + tier, 'volatilityPanel']]) {
+    const link = add(links, 'a', '', label + ' ↓');
+    link.href = '#' + id;
+    link.onclick = event => {
+      event.preventDefault();
+      const panel = document.getElementById(id);
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'start' });
+    };
+  }
+  const tile = document.getElementById('interactionsFlipTile');
+  tile.classList.remove('flipped');
+  tile.onkeydown = event => {
+    if (event.target === tile && ['Enter', ' '].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) tile.click();
+    }
+  };
   const toggle = add(actions, 'button', '', 'View matchup details');
   const details = root.nextElementSibling;
   details.id = 'cs-details';
