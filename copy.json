@@ -39,9 +39,18 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.35 (Build 48)",
+    "badge": "Ver. 5.36 (Build 49)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 49",
+        "date": "2026-12-22",
+        "bullets": [
+          "Switching team positions preserves the pick and explanation. Exact ties show Push everywhere.",
+          "Tournament Identity uses all eight core traits. Seed Fit compares only with earlier fields.",
+          "Profile Marks show the most severe flags first. Shared scores and the matchup log use the same scale as the verdict."
+        ]
+      },
       {
         "build": "Build 48",
         "date": "2026-12-22",
@@ -290,7 +299,7 @@
             "Some separation is visible in the matchup view, though the overall profiles remain competitive against one another.",
             "The head-to-head comparison introduces modest differentiation without creating clear structural distance."
           ],
-          "tiny_0_100": [
+          "tiny_1_00": [
             "The gap shows noticeable but still limited separation between the two profiles in this matchup context.",
             "There is emerging distinction in how the ratings compare, though the margin remains within a competitive range."
           ],
@@ -363,7 +372,7 @@
     {
       "step": "1",
       "title": "Load the field.",
-      "description": "Import the tournament dataset to unlock team profiles."
+      "description": "Choose an official season to unlock team profiles."
     },
     {
       "step": "2",
@@ -421,16 +430,6 @@
       "neutral": "CIS: {{cis}} • FAS: {{fas}}"
     }
   },
-  "seed_fit_ui": {
-    "narrative": {
-      "strong": "This team profiles well above its assigned seed.",
-      "above": "This team profiles as a higher seed than the one assigned.",
-      "typical": "This team's profile aligns with its assigned seed.",
-      "below": "This team profiles as a lower seed than the one assigned.",
-      "weak": "This team significantly underperforms its assigned seed expectation.",
-      "unavailable": "No seed-fit interpretation is available."
-    }
-  },
   "card": {
     "cinderella_label": "Cinderella",
     "favorite_label": "Favorite",
@@ -441,7 +440,7 @@
     "identity_label": "Tournament Identity",
     "resume_label": "Résumé Context",
     "marks_label": "Profile Marks",
-    "marks_subtitle": "Volatility diagnostics",
+    "marks_subtitle": "Team profile diagnostics",
     "madness_label": "Madness Index Rating",
     "core_tile_header": "Explanation:",
     "marks_tile_header": "Explanation:",
@@ -463,11 +462,11 @@
     "howto_items": [
       "Each row corresponds to a single pressure channel.",
       "The edge pill shows which team holds the leverage in that channel, or if it’s essentially even.",
-      "Row shading mirrors the edge: soft teal tint for the Cinderella card, warm orange tint for the Favorite card, and neutral for even.",
+      "The bar points toward the team with the advantage, regardless of seed or selection order.",
       "Edges come from matchup-based adjustments, not just the raw team ratings — a strong unit can still be neutralized by a great counter.",
-      "The totals row at the bottom summarizes net interaction leverage: how many channels tilt toward each team once everything is blended."
+      "The totals show the adjustment each team receives after résumé trust is applied."
     ],
-    "howto_note": "Think of this like your matchup chessboard: each row is one pressure point. The totals tell you who wins that board overall.",
+    "howto_note": "Add each team’s adjustment to its Baseline MI to get its Matchup MI.",
     "flip_tile": {
       "front_hint": "Flip for channel guide",
       "back_intro": "These five channels describe where one team can create directional matchup pressure. The front face shows who benefits; the back face explains how to interpret those edges.",
@@ -491,9 +490,10 @@
     "no_data_for_matchup": "No data available for this matchup."
   },
   "summary_phrases": {
+    "push": { "label": "Push", "description": "Exact tie. Neither team has an edge." },
     "tiny_0_25": {
       "label": "Minimal lean",
-      "description": "Almost no separation. Treat this as maximum volatility."
+      "description": "The scores are close. Check the volatility meter separately."
     },
     "tiny_0_50": {
       "label": "Very slight lean",
@@ -503,7 +503,7 @@
       "label": "Narrow lean",
       "description": "A small statistical tilt with upset risk fully live."
     },
-    "tiny_0_100": {
+    "tiny_1_00": {
       "label": "Slim lean",
       "description": "There is a measurable edge, but it can flip quickly."
     },
@@ -602,15 +602,14 @@
     "Tournament Identities",
     "Résumé Context",
     "Interaction Channels",
-    "Volatility",
-    "Profile Marks"
+    "Volatility"
   ],
   "entries": [
     {
       "term": "The Madness Index",
       "abbr": "",
       "category": "Overview",
-      "definition": "A composite rating that summarizes a team’s tournament identity using baseline strength and profile breadth. MI is designed to be stable, comparable across teams, and readable as a single-number anchor."
+      "definition": "MI compares two teams using calibrated baselines and five matchup adjustments. The higher unrounded score wins. A zero difference is a Push. The displayed gap is in index units, not a predicted basketball margin."
     },
     {
       "term": "Matchup Log",
@@ -640,7 +639,7 @@
       "term": "Madness Delta",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "The gap between the two teams’ final Matchup MI scores. In the engine, this is the final margin after both baseline and interaction adjustments have been applied. It is the model’s final separation signal for the matchup."
+      "definition": "Signed Delta equals the baseline difference plus the difference in applied matchup adjustments. Its sign selects the winner. The display shows the absolute gap in MI units. An exact tie is a Push."
     },
     {
       "term": "Offensive Rebounding",
@@ -748,19 +747,25 @@
       "term": "Live Cinderella Profile",
       "abbr": "LCI",
       "category": "Tournament Identities",
-      "definition": "A round-aware identity score that updates Cinderella alignment based on opponent, path, and current round framing. LCI reflects the Cinderella signal in the present matchup context."
+      "definition": "A round-aware identity score that updates Cinderella alignment based on opponent seed and current round. LCI reflects the Cinderella signal in the present matchup context."
     },
     {
       "term": "Live Favorite Profile",
       "abbr": "LFI",
       "category": "Tournament Identities",
-      "definition": "A round-aware identity score that updates favorite alignment based on opponent, path, and current round framing. LFI reflects the favorite signal in the present matchup context."
+      "definition": "A round-aware identity score that updates favorite alignment based on opponent seed and current round. LFI reflects the favorite signal in the present matchup context."
+    },
+    {
+      "term": "Seed Fit",
+      "abbr": "",
+      "category": "Tournament Identities",
+      "definition": "Seed Fit compares Baseline MI with earlier teams at the same seed, measured in sample standard deviations. Positive values are above that average. Values between −0.25 and +0.25 are typical. The card shows the years and sample size. Seed Fit never changes a pick."
     },
     {
       "term": "Tournament Identity Profile",
       "abbr": "",
       "category": "Tournament Identities",
-      "definition": "The identity label applied when a matchup does not cleanly resolve into standard Cinderella-versus-favorite framing. It indicates a non-standard identity state such as mirror, neutral, or chaos conditions."
+      "definition": "Seed, field rank, eight core traits and résumé trust describe each team’s profile. Starting in the Sweet 16, live roles also reflect the round and opponent seed. Mirror matchups compare the same metric for both teams. Identity does not change scores."
     },
     {
       "term": "Résumé Context",
@@ -790,7 +795,7 @@
       "term": "Unstable Perimeter",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating perimeter outcomes are highly variable or structurally vulnerable within the profile. It flags a team whose outside layer is less reliable or more matchup-sensitive."
+      "definition": "A team taking at least 40% of its shots from three has a gap of at least 6 percentage points between its three-point attempt rate and accuracy. A gap of 10 or more is severe."
     },
     {
       "term": "Cold Arc Team",
@@ -802,7 +807,7 @@
       "term": "Undisciplined Defense",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating a defense that concedes avoidable advantages through fouls, breakdowns, or poor containment. It flags defensive execution risk rather than scheme identity."
+      "definition": "This flag combines steals per possession, forced turnover rate and opponent free throw rate. Strong pressure alone can raise the reading, so check foul rate separately."
     },
     {
       "term": "Soft Interior",
@@ -820,7 +825,7 @@
       "term": "Tempo Strain",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating performance is less stable when pace rises or possession flow becomes chaotic. It flags a profile that can lose efficiency under speed or disruption."
+      "definition": "An unusually fast or slow pace combines with weak possession efficiency and ball security relative to the field."
     },
     {
       "term": "Channels Overview",
@@ -879,62 +884,62 @@
     },
     "descriptions": {
       "Offensive Rigidity": {
-        "moderate": "Typically one-dimensional offense.",
-        "severe": "Can collapse when primary option is removed."
+        "moderate": "Limited scoring alternatives.",
+        "severe": "Heavy reliance on one scoring source."
       },
       "Unstable Perimeter": {
-        "moderate": "3PT-reliant yet inconsistent.",
-        "severe": "Severe volatility from 3PT-range."
+        "moderate": "Moderate three-point volume and accuracy gap.",
+        "severe": "Large three-point volume and accuracy gap."
       },
       "Cold Arc Team": {
-        "moderate": "Relatively poor 3PT-shooting team.",
-        "severe": "Not a threat from 3PT-range."
+        "moderate": "Below-average three-point accuracy.",
+        "severe": "Three-point accuracy well below average."
       },
       "Undisciplined Defense": {
-        "moderate": "Aggressive defense yet prone to fouling.",
-        "severe": "Over-aggressive defense with fouling problems."
+        "moderate": "Elevated pressure and foul indicator.",
+        "severe": "High pressure and foul indicator."
       },
       "Soft Interior": {
-        "moderate": "Insignificant paint presence.",
-        "severe": "Poor rim resistance and shot deterrence."
+        "moderate": "Below-average rim protection indicators.",
+        "severe": "Weak rim protection indicators."
       },
       "Perimeter Leakage": {
-        "moderate": "Tends to allow clean perimeter looks.",
-        "severe": "Prone to teams with high 3PT-volume."
+        "moderate": "Elevated opponent three-point exposure.",
+        "severe": "High opponent three-point exposure."
       },
       "Tempo Strain": {
-        "moderate": "Vulnerable when out of play-style comfort zone.",
-        "severe": "Susceptible to strong halfcourt disruption."
+        "moderate": "Unusual pace with possession concerns.",
+        "severe": "Extreme pace with possession concerns."
       }
     },
     "back": {
       "Offensive Rigidity": {
-        "moderate": "This offense relies on a narrow set of creators, making it easier to anticipate.",
-        "severe": "This offense can stall when its primary option is taken away."
+        "moderate": "At least half of the scoring comes from one source. The other two shooting percentages average below the field after adjustment.",
+        "severe": "One source accounts for at least 55% of scoring and the other two shooting percentages are weak relative to the field."
       },
       "Unstable Perimeter": {
-        "moderate": "This team depends on perimeter shooting that varies widely from game to game.",
-        "severe": "This team’s perimeter results swing sharply, driving extreme offensive volatility."
+        "moderate": "At least 40% of attempts are threes. Attempt rate and accuracy differ by 6 to under 10 percentage points.",
+        "severe": "At least 40% of attempts are threes. Attempt rate and accuracy differ by at least 10 percentage points."
       },
       "Cold Arc Team": {
-        "moderate": "This team struggles to produce reliable value from three.",
-        "severe": "This team offers little perimeter threat, allowing defenses to collapse."
+        "moderate": "Three-point accuracy is below the field average.",
+        "severe": "Three-point accuracy is more than 0.67 standard deviations below the field average."
       },
       "Undisciplined Defense": {
-        "moderate": "This defense plays aggressively but commits frequent fouls.",
-        "severe": "This defense overcommits and regularly sends opponents to the line."
+        "moderate": "Steals, forced turnovers and opponent free throw rate combine for an elevated reading. Check the foul rate separately.",
+        "severe": "The combined pressure and foul indicator is high. Strong turnover pressure alone can also trigger this flag."
       },
       "Soft Interior": {
-        "moderate": "This team lacks consistent strength around the rim.",
-        "severe": "This team provides minimal resistance to interior scoring."
+        "moderate": "Opponent effective shooting and block rate together suggest some risk inside.",
+        "severe": "The combination of defensive shooting efficiency and shot blocking is well below the field standard."
       },
       "Perimeter Leakage": {
-        "moderate": "This defense allows too many clean perimeter looks.",
-        "severe": "This defense routinely gives up high-quality perimeter chances."
+        "moderate": "Opponent three-point volume and accuracy combine for an above-average reading.",
+        "severe": "Opponent three-point volume and accuracy combine for a high reading relative to this field."
       },
       "Tempo Strain": {
-        "moderate": "This team is less effective when forced outside its preferred pace, particularly against stylistic pressure.",
-        "severe": "This team is highly vulnerable to deliberate halfcourt control that disrupts rhythm and decision-making."
+        "moderate": "An unusually fast or slow pace coincides with concerns about effective possessions and turnovers.",
+        "severe": "Pace is far from the field average and possession efficiency and ball security combine for a weak reading."
       }
     }
   },
@@ -955,7 +960,7 @@
       "tile": "Each badge reflects a repeatable pattern in the stats (for example, rim softness, turnover fragility, or cold perimeter shooting). Use them as quick scouting shortcuts."
     },
     "identity": {
-      "tile": "Tournament Identity blends CIS (Cinderella Index Score) and FAS (Favorite Alignment Score) into a single snapshot of how this team tends to show up in a bracket."
+      "tile": "Tournament Identity shows the metric for the team’s role in this matchup. A mirror uses the same metric for both teams."
     }
   },
   "core_explain": {

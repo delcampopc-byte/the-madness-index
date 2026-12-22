@@ -48,8 +48,8 @@ async function loadSeedDisplacementBenchmarks() {
 
     console.log(
       '[MI] Seed displacement benchmarks loaded:',
-      Object.keys(MI_SEED_DISPLACEMENT_BENCHMARKS?.seeds || {}).length,
-      'seed buckets'
+      Object.keys(MI_SEED_DISPLACEMENT_BENCHMARKS?.seasons || {}).length,
+      'seed history seasons'
     );
   } catch (err) {
     console.error('[MI] Failed to load seed displacement benchmarks JSON:', err);
@@ -57,69 +57,56 @@ async function loadSeedDisplacementBenchmarks() {
   }
 }
 
-function getSeedDisplacementBenchmark(seed) {
-  const s = String(seed ?? '').trim();
-  if (!s || !MI_SEED_DISPLACEMENT_BENCHMARKS?.seeds) return null;
-  return MI_SEED_DISPLACEMENT_BENCHMARKS.seeds[s] || null;
+// Historical replays can only see earlier fields. Never pool in the selected
+// season or substitute a zero z-score for an unavailable comparison.
+function getSeedDisplacementBenchmark(seed, season = miGetCurrentDatasetMeta().season) {
+  const history = MI_SEED_DISPLACEMENT_BENCHMARKS;
+  if (history?.version !== 2 || history.source_metric !== 'mi_base' ||
+      !history.seasons || !Number.isInteger(season)) return null;
+  const years = Object.keys(history.seasons).map(Number)
+    .filter(year => Number.isInteger(year) && year >= 2011 && year < season)
+    .sort((a, b) => a - b);
+  if (!years.length) return null;
+  const values = [];
+  for (const year of years) {
+    const group = history.seasons[year]?.[seed];
+    if (!Array.isArray(group) || group.length !== 4 || !group.every(Number.isFinite)) return null;
+    values.push(...group);
+  }
+  const mean = computeMean(values);
+  // Sample SD of earlier teams on this seed line.
+  const sd = Math.sqrt(values.reduce((sum, x) => sum + (x - mean) ** 2, 0) / (values.length - 1));
+  if (!Number.isFinite(sd) || sd <= 0) return null;
+  return {
+    years, start_year: years[0], end_year: years[years.length - 1],
+    mean, sd, count: values.length, min: Math.min(...values), max: Math.max(...values)
+  };
 }
 
 function getSeedDisplacementTier(z) {
-  const val = Number(z);
-  if (!Number.isFinite(val)) return 'Unavailable';
-
-  if (val >= 1.00) return 'Strong Fit';
-  if (val >= 0.25) return 'Above Seed';
-  if (val > -0.25) return 'Typical';
-  if (val > -1.00) return 'Below Seed';
-  return 'Weak Fit';
+  if (!Number.isFinite(z)) return 'Unavailable';
+  if (z >= 1) return 'Well Above Seed';
+  if (z >= 0.25) return 'Above Seed';
+  if (z > -0.25) return 'Typical';
+  if (z > -1) return 'Below Seed';
+  return 'Well Below Seed';
 }
 
 function computeSeedDisplacementForTeam(team) {
   if (!team) return null;
-
-  const miBase = Number(team.mi_base);
-  if (!Number.isFinite(miBase)) return null;
-
+  team.seedDisplacement = team.seed_displacement = null;
   const benchmark = getSeedDisplacementBenchmark(team.seed);
-  if (!benchmark) return null;
-
-  const mean = Number(benchmark.mean);
-  const sd = Number(benchmark.sd);
-  const count = Number(benchmark.count);
-  const min = Number(benchmark.min);
-  const max = Number(benchmark.max);
-
-  if (!Number.isFinite(mean)) return null;
-
-  const displacementRaw = miBase - mean;
-  const displacementZ = (Number.isFinite(sd) && sd > 0)
-    ? zScore(miBase, mean, sd)
-    : 0;
-
-  const seedDisplacementData = {
-    system: MI_SEED_DISPLACEMENT_BENCHMARKS?.system || 'MI_SEED_DISPLACEMENT_V1',
-    version: MI_SEED_DISPLACEMENT_BENCHMARKS?.version || 1,
-    seed: Number(team.seed),
-    source_metric: MI_SEED_DISPLACEMENT_BENCHMARKS?.source_metric || 'mi_base',
-    window_mode: MI_SEED_DISPLACEMENT_BENCHMARKS?.window_mode || 'expanding',
-    start_year: MI_SEED_DISPLACEMENT_BENCHMARKS?.start_year || 2016,
-
-    mean,
-    sd,
-    count,
-    min,
-    max,
-
-    team_mi_base: miBase,
-    displacement_raw: displacementRaw,
-    displacement_z: displacementZ,
-    tier: getSeedDisplacementTier(displacementZ)
+  if (!benchmark || !Number.isFinite(team.mi_base)) return null;
+  const raw = team.mi_base - benchmark.mean;
+  const z = raw / benchmark.sd;
+  const fit = {
+    ...benchmark, system: 'MI_SEED_DISPLACEMENT_V2', version: 2,
+    source_metric: 'mi_base', window_mode: 'prior_seasons',
+    seed: Number(team.seed), team_mi_base: team.mi_base,
+    displacement_raw: raw, displacement_z: z, tier: getSeedDisplacementTier(z)
   };
-
-  team.seedDisplacement = seedDisplacementData;
-  team.seed_displacement = seedDisplacementData;
-
-  return seedDisplacementData;
+  team.seedDisplacement = team.seed_displacement = fit;
+  return fit;
 }
 
 function normalizeTeamKey(name = '') {
@@ -1483,7 +1470,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.35 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.36 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -1641,17 +1628,7 @@ function updateMarksBacksForResult(result) {
         return { base, sevKey, sevLabel };
       });
 
-    // Deterministic ordering: Severe first, then Moderate; alphabetical within severity
-    const sevRank = { severe: 0, moderate: 1 };
-    parsed.sort((a, b) => {
-      const ra = sevRank[a.sevKey] ?? 99;
-      const rb = sevRank[b.sevKey] ?? 99;
-      if (ra !== rb) return ra - rb;
-      return String(a.base).localeCompare(String(b.base));
-    });
-
-    // Container for rows (still inside <p>, so use spans)
-    const listSpan = document.createElement('span');
+      const listSpan = document.createElement('span');
     listSpan.className = 'mi-marks-back-list';
     el.appendChild(listSpan);
 
@@ -2359,8 +2336,7 @@ function buildMadnessBackTextForTeam(side, result, copy, roleMode) {
   const cfg = copy.madness_explain;
 
   const team  = side === 'A' ? result.a   : result.b;
-  const mi    = side === 'A' ? result.miA : result.miB;
-  const diff  = (result.miA ?? 0) - (result.miB ?? 0);
+  const diff = result.final_delta;
   const roundCode = result.round || CURRENT_ROUND || 'R64';
 
   if (!team) return cfg.fallback_template
@@ -2376,13 +2352,8 @@ function buildMadnessBackTextForTeam(side, result, copy, roleMode) {
     : `${tierKey} tier`;
 
   // 2) Role clause (Favorite / Cinderella / Neutral + optional Auto note)
-  let roleKey;
-  if (diff === 0) {
-    roleKey = 'Neutral';
-  } else {
-    const isFavoriteByModel = side === 'A' ? diff > 0 : diff < 0;
-    roleKey = isFavoriteByModel ? 'Favorite' : 'Cinderella';
-  }
+  const role = side === 'A' ? result.roles?.roleA : result.roles?.roleB;
+  const roleKey = role === 'favorite' ? 'Favorite' : role === 'cinderella' ? 'Cinderella' : 'Neutral';
 
   const rolePhrases = cfg.role_phrases || {};
   let roleClause = rolePhrases[roleKey] || '';
@@ -2395,22 +2366,8 @@ function buildMadnessBackTextForTeam(side, result, copy, roleMode) {
   }
 
   // 3) Gap clause (map existing lean band → gap band)
-  let gapKey = 'None';
-  if (typeof getLeanBand === 'function') {
-    const bandName = getLeanBand(diff) || '';
-    const lower = bandName.toLowerCase();
-
-    if (diff === 0) {
-      gapKey = 'None';
-    } else if (lower.includes('major')) {
-      gapKey = 'Major';
-    } else if (lower.includes('moderate')) {
-      gapKey = 'Moderate';
-    } else {
-      gapKey = 'Thin';
-    }
-  }
-
+  const gapKey = diff === 0 ? 'None' : Math.abs(diff) >= 2 ? 'Major' :
+    Math.abs(diff) >= 1 ? 'Moderate' : 'Thin';
   const gapClause = (cfg.gap_phrases && cfg.gap_phrases[gapKey]) || '';
 
   // 4) Round clause
@@ -4153,7 +4110,8 @@ function computeProfileMarks(team) {
   if (team.threepr != null && team.threepp != null) {
     const vol = team.threepr;
     const acc = team.threepp;
-    const gap = Math.abs(vol - acc);
+    // Compare decimal cutoffs without losing exact 0.06 or 0.10 to subtraction noise.
+    const gap = Number(Math.abs(vol - acc).toFixed(12));
     if (vol >= 0.40) {
       if (gap >= 0.10) marks.push('Unstable Perimeter — Severe');
       else if (gap >= 0.06) marks.push('Unstable Perimeter — Moderate');
@@ -4219,7 +4177,9 @@ function computeProfileMarks(team) {
     }
   }
 
-  team.profileMarks = marks;
+  // Use the same severity-first order on the badge strip and its explanation.
+  team.profileMarks = marks.sort((a, b) =>
+    Number(b.endsWith('Severe')) - Number(a.endsWith('Severe')) || a.localeCompare(b));
 }
 
 // ------------------------------------------------------------
@@ -4266,7 +4226,8 @@ function computeAllTeamLayers(opts = MI_V2_DEFAULTS) {
 
 // Small helper: count strong/weak V2 core components from canonical domain rows
 function getCoreFractions(team) {
-  const rows = Array.isArray(team.coreDomainDetails) ? team.coreDomainDetails : [];
+  // Count the eight oriented trait z-scores, never subtotals or breadth bonuses.
+  const rows = Array.isArray(team.coreDetails) ? team.coreDetails : [];
 
   if (!rows.length) {
     return {
@@ -4310,7 +4271,7 @@ function getCoreFractions(team) {
 
 // Compute CIS_static and FAS_static for every team once per CSV load
 function computeStaticIdentities() {
-  const teams = Object.values(TEAMS || {});
+  const teams = miGetCanonicalDatasetTeams();
   const n = teams.length;
   if (!n) return;
 
@@ -4336,12 +4297,14 @@ function computeStaticIdentities() {
     .sort((a, b) => ((a.mi_base || 0) - (b.mi_base || 0)));
 
   const perfMap = new Map();
-  sorted.forEach((team, idx) => {
-    const P = (idx + 0.5) / n;
-    perfMap.set(team.name, P);
-  });
+  // Equal baselines share a midrank regardless of CSV row order.
+  for (let i = 0; i < n;) {
+    let end = i + 1;
+    while (end < n && sorted[end].mi_base === sorted[i].mi_base) end++;
+    const percentile = (i + end) / (2 * n);
+    while (i < end) perfMap.set(sorted[i++].name, percentile);
+  }
 
-  // 3) Compute raw CIS/FAS
   let cisRawMax = 0;
   let fasRawMax = 0;
 
@@ -5264,14 +5227,14 @@ const MI_FIELD_LEADER_DEFS = [
   },
   {
     key: 'bestSeedFit',
-    label: 'Best Seed Fit',
+    label: 'Most Above Seed',
     note: 'Most above seed expectation',
     direction: 'max',
     getValue: team => team?.seedDisplacement?.displacement_z
   },
   {
     key: 'worstSeedFit',
-    label: 'Worst Seed Fit',
+    label: 'Most Below Seed',
     note: 'Most below seed expectation',
     direction: 'min',
     getValue: team => team?.seedDisplacement?.displacement_z
@@ -5281,7 +5244,7 @@ const MI_FIELD_LEADER_DEFS = [
 function miGetFiniteFieldLeaderValue(def, team) {
   if (!def || typeof def.getValue !== 'function' || !team) return null;
 
-  const value = Number(def.getValue(team));
+  const value = def.getValue(team);
   return Number.isFinite(value) ? value : null;
 }
 
@@ -5465,7 +5428,7 @@ function miGetFieldLeaderDetailText(key, team = null) {
     case 'bestSeedFit':
     case 'worstSeedFit': {
       const seed = team.seedDisplacement?.seed ?? team.seed;
-      return seed ? `Seed ${seed}` : '';
+      return seed ? `Seed ${seed} · n=${team.seedDisplacement.count}` : '';
     }
 
     case 'bestBaseline': {
@@ -6297,44 +6260,17 @@ function resetVolatilityMeter() {
   renderVolatilityMeter({ volatility: null });
 }
 
-// ------------------------------------------------------------
-// Matchup comparison - live engine entry point
-// Baseline now uses split breadth embedded into foundation
-// ------------------------------------------------------------
-function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFAULTS) {
-  const a = getTeamByName(teamAName);
-  const b = getTeamByName(teamBName);
-
-  if (!a || !b) {
-    console.error('Invalid team selection:', teamAName, teamBName);
-    return;
-  }
-
-  if (a.opp_ast_poss == null && a.oapp != null) a.opp_ast_poss = a.oapp;
-  if (b.opp_ast_poss == null && b.oapp != null) b.opp_ast_poss = b.oapp;
-
-  // Normalize against the entire field, even for a single comparison.
-  prepareResumeContextStatsV2();
-  computeResumeContextForTeam(a, opts);
-  computeResumeContextForTeam(b, opts);
-
-  // Canonical core pass now includes split breadth inside foundation
-  computeCoreForTeam(a, opts);
-  computeCoreForTeam(b, opts);
-
-  // Field-wide baseline calibration
-  const fieldMean = computeBaselineFieldMean(opts);
-
-  const baseA = computeMIBase(a, opts, fieldMean);
-  const baseB = computeMIBase(b, opts, fieldMean);
-
+// Evaluate two teams from a prepared field without changing the UI or log.
+function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'auto') {
+  const baseA = a.mi_base;
+  const baseB = b.mi_base;
+  const fieldMean = a.field_mean_base;
   const seedDisplacementA = computeSeedDisplacementForTeam(a);
   const seedDisplacementB = computeSeedDisplacementForTeam(b);
 
   const interactions = computeInteractions(a, b);
-  const volatility = computeMatchupVolatility(a, b);  
+  const volatility = computeMatchupVolatility(a, b);
 
-  const activeRound = CURRENT_ROUND;
   const seedMeta = getSeedRoundMeta(
     a.seed,
     b.seed,
@@ -6356,8 +6292,10 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
 
   const activeRoleMode = roleMode || 'auto';
   const roleAssignment = resolveIdentityContext(a, b, activeRound);
+  const winnerSide = miWinnerSide(final_delta);
 
-  const result = {
+  return {
+    predicted: winnerSide === 'a' ? a.name : winnerSide === 'b' ? b.name : 'Push',
     a,
     b,
     baseA,
@@ -6377,12 +6315,10 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
     seed_displacement: {
       a: seedDisplacementA,
       b: seedDisplacementB,
-      diff_raw:
-        (seedDisplacementA?.displacement_raw ?? 0) -
-        (seedDisplacementB?.displacement_raw ?? 0),
-      diff_z:
-        (seedDisplacementA?.displacement_z ?? 0) -
-        (seedDisplacementB?.displacement_z ?? 0)
+      diff_raw: seedDisplacementA && seedDisplacementB
+        ? seedDisplacementA.displacement_raw - seedDisplacementB.displacement_raw : null,
+      diff_z: seedDisplacementA && seedDisplacementB
+        ? seedDisplacementA.displacement_z - seedDisplacementB.displacement_z : null
     },
 
     // Canonical Snap metrics source of truth
@@ -6462,7 +6398,40 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
       breadthSDB: b.breadthSD
     }
   };
+}
 
+// ------------------------------------------------------------
+// Matchup comparison - live engine entry point
+// Baseline now uses split breadth embedded into foundation
+// ------------------------------------------------------------
+function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFAULTS) {
+  const a = getTeamByName(teamAName);
+  const b = getTeamByName(teamBName);
+
+  if (!a || !b) {
+    console.error('Invalid team selection:', teamAName, teamBName);
+    return;
+  }
+
+  if (a.opp_ast_poss == null && a.oapp != null) a.opp_ast_poss = a.oapp;
+  if (b.opp_ast_poss == null && b.oapp != null) b.opp_ast_poss = b.oapp;
+
+  // Normalize against the entire field, even for a single comparison.
+  prepareResumeContextStatsV2();
+  computeResumeContextForTeam(a, opts);
+  computeResumeContextForTeam(b, opts);
+
+  // Canonical core pass now includes split breadth inside foundation
+  computeCoreForTeam(a, opts);
+  computeCoreForTeam(b, opts);
+
+  // Field-wide baseline calibration
+  const fieldMean = computeBaselineFieldMean(opts);
+
+  computeMIBase(a, opts, fieldMean);
+  computeMIBase(b, opts, fieldMean);
+
+  const result = miEvaluatePair(a, b, CURRENT_ROUND, opts, roleMode);
   window.LAST_RESULT = result;
 
   renderTeamCards(result);
@@ -6912,7 +6881,8 @@ function miDisplacementFromSeed(seed) {
 function miGetCanonicalMode(roundCode, seedA, seedB) {
   const r = miNormalizeRoundCode(roundCode);
   const a = Number(seedA), b = Number(seedB);
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return 'standard';
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 'neutral_mirror';
+  if (a === b) return r === 'F4' || r === 'Champ' ? 'chalk_mirror' : 'neutral_mirror';
 
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
@@ -6945,16 +6915,6 @@ function miGetCanonicalMode(roundCode, seedA, seedB) {
 
   if (r === 'E8') {
     if (pair === '1-2' || pair === '3-4') return 'chalk_mirror';
-    return 'standard';
-  }
-
-  if (r === 'F4') {
-    if (a === b) return 'chalk_mirror';
-    return 'standard';
-  }
-
-  if (r === 'Champ') {
-    if (a === b) return 'chalk_mirror';
     return 'standard';
   }
 
@@ -7207,21 +7167,22 @@ function miUpdateMatchupLensHeaders(result) {
   applyRoleTagClass(cardA, roleA);
   applyRoleTagClass(cardB, roleB);
 
-  applyLensState(analysisShell, roleA || 'cinderella');
+  applyLensState(analysisShell, 'standard');
 }
 
 // ---------- Lean band helper (for ΔMI) ----------
+function miWinnerSide(delta) {
+  return delta > 0 ? 'a' : delta < 0 ? 'b' : null;
+}
+
 function getLeanBand(diff) {
-  const d = Math.abs(diff);
-  if (d < 0.10) return 'Toss-Up';
-  if (d < 0.25) return 'Very Slight Lean';
-  if (d < 0.50) return 'Lean';
-  if (d < 0.80) return 'Strong Lean';
-  return 'Heavy Lean';
+  if (diff === 0) return 'Push';
+  return window.MI_COPY?.summary_phrases?.[getSummaryGapKey(diff)]?.label || 'Lean';
 }
 
 function getSummaryGapKey(diff) {
   const d = Math.abs(typeof diff === 'number' ? diff : 0);
+  if (d === 0) return 'push';
 
   // Δ < 1.00 (Volatility regime — granular)
   if (d < 0.25) return 'tiny_0_25';
@@ -7296,25 +7257,13 @@ function miSandboxOn() {
 }
 
 function miFormatMI(x) {
-  return (typeof x === "number" && Number.isFinite(x)) ? x.toFixed(3) : "—";
+  return Number.isFinite(x) ? miFormatUiPointsFromMiSpace(x) : "—";
 }
 
 function miLeanTierFromDiff(diff) {
-  const band = (typeof getLeanBand === "function") ? getLeanBand(diff) : "";
-
-  switch (band) {
-    case "Toss-Up":
-    case "Very Slight Lean":
-      return 1;
-    case "Lean":
-      return 2;
-    case "Strong Lean":
-      return 3;
-    case "Heavy Lean":
-      return 4;
-    default:
-      return 1;
-  }
+  const key = getSummaryGapKey(diff);
+  return key === 'push' ? 0 : key === 'large_gap' ? 4 :
+    key === 'medium_gap' ? 3 : key === 'small_gap' ? 2 : 1;
 }
 
 function miLoadLog() {
@@ -7402,7 +7351,7 @@ function miPushLogFromResult(result) {
     miA,
     miB,
     diff,
-    leanSide: diff > 0 ? "a" : (diff < 0 ? "b" : "push"),
+    leanSide: miWinnerSide(diff) || 'push',
     leanTier: miLeanTierFromDiff(diff)
   };
 
@@ -7706,28 +7655,11 @@ function miSetVerdictCopy({ winner, loser, gapKey }) {
   const lineEl = document.getElementById('miVerdictLine');
   if (!lineEl) return;
 
-  // ----- Stable random picker (per matchup render) -----
-  // Keeps the sentence from "shuffling" on re-renders (toggle UI, etc.)
-  const _cache = (window.__MI_VERDICT_LINE_CACHE ||= new Map());
-
-  const miRandInt = (n) => {
-    n = Math.floor(Number(n) || 0);
-    if (n <= 1) return 0;
-    if (window.crypto && crypto.getRandomValues) {
-      const buf = new Uint32Array(1);
-      crypto.getRandomValues(buf);
-      return buf[0] % n;
-    }
-    return Math.floor(Math.random() * n);
-  };
-
   const pickBandLineStable = (block, bandKey, channel) => {
     if (!block || typeof block !== 'object') return "";
 
     const matchupKey = `${String(winner || "")}|${String(loser || "")}|${String(bandKey || "default")}`;
     const cacheKey = `${channel}::${matchupKey}`;
-
-    if (_cache.has(cacheKey)) return _cache.get(cacheKey) || "";
 
     const bucket =
       (block[bandKey] != null) ? block[bandKey] :
@@ -7738,9 +7670,7 @@ function miSetVerdictCopy({ winner, loser, gapKey }) {
     if (Array.isArray(bucket)) pool = bucket.filter(Boolean);
     else if (typeof bucket === "string" && bucket.trim()) pool = [bucket.trim()];
 
-    const picked = pool.length ? pool[miRandInt(pool.length)] : "";
-    _cache.set(cacheKey, picked || "");
-    return picked || "";
+    return miPickLine(pool, cacheKey, 0, channel);
   };
 
   // ----- Primary (headline) -----
@@ -8071,14 +8001,8 @@ function renderSummary(result = {}) {
     getNum(result.miB_raw, NaN)
   );
 
-  const predicted =
-    (typeof result.predicted === 'string' && result.predicted.trim())
-      ? result.predicted
-      : (diff > 0)
-        ? a.name
-        : (diff < 0)
-          ? b.name
-          : 'Push';
+  const side = miWinnerSide(diff);
+  const predicted = side === 'a' ? a.name : side === 'b' ? b.name : 'Push';
 
   // =========================================================
   // Canonical V4.2 score state
@@ -8243,9 +8167,7 @@ function renderSummary(result = {}) {
     ? summarySection.querySelector('.syn-center')
     : null;
 
-  const winnerSide = (diff === 0)
-    ? 'neutral'
-    : (diff > 0 ? 'a' : 'b');
+  const winnerSide = side || 'neutral';
 
   if (summarySection) {
     summarySection.classList.remove(
@@ -8383,13 +8305,9 @@ function renderSummary(result = {}) {
 
   const confidenceBand = (bandLabel || getLeanBand(diff) || '').trim();
 
-  const winnerIsA =
-    (diff > 0) ? true :
-    (diff < 0) ? false :
-    (predicted === a.name);
-
-  const winName   = winnerIsA ? a.name : b.name;
-  const loseName  = winnerIsA ? b.name : a.name;
+  const winnerIsA = side === 'a';
+  const winName = side ? predicted : '';
+  const loseName = side ? (winnerIsA ? b.name : a.name) : '';
 
   const winInt  = winnerIsA ? intA : intB;
   const loseInt = winnerIsA ? intB : intA;
@@ -8447,8 +8365,8 @@ function renderSummary(result = {}) {
     BAND: confidenceBand || (bandLabel || '')
   };
 
-  const driverText = renderTpl(driverTpl, tokens);
-  const riskText   = renderTpl(riskTpl, tokens);
+  const driverText = side ? renderTpl(driverTpl, tokens) : 'The two matchup scores are equal.';
+  const riskText = side ? renderTpl(riskTpl, tokens) : 'No winner selected.';
 
     // =========================================================
   // Verdict metrics flip tile (back)
@@ -8459,11 +8377,7 @@ function renderSummary(result = {}) {
   const metricsCfg  = (copy.verdict && copy.verdict.metrics) ? copy.verdict.metrics : {};
   const backTextCfg = (metricsCfg.back_text || {});
 
-  const pickOne = (arr) => (
-    Array.isArray(arr) && arr.length
-      ? arr[Math.floor(Math.random() * arr.length)]
-      : ''
-  );
+  const pickOne = arr => miPickLine(arr, JSON.stringify([winName, loseName, gapKey]), 0, 'back');
 
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const ensureEndPunct = (s) => {
@@ -8526,7 +8440,8 @@ function renderSummary(result = {}) {
 
   const modernBackText = ensureEndPunct(renderTpl(modernTpl, backTokens));
 
-  const metricsBackText = legacyBackText || modernBackText;
+  const metricsBackText = side ? (legacyBackText || modernBackText) :
+    'The unrounded matchup scores are equal. Neither team has the edge.';
 
   const verdictBackEl =
     document.getElementById('backVerdictMetrics') ||
@@ -8573,10 +8488,12 @@ function renderSummary(result = {}) {
     window.setTimeout(() => scoreBox.classList.remove('mi-nums-pop'), 220);
   }
 
-  if (verdictLineEl) {
-    const verdictWinner = predicted === 'Push' ? a.name : winName;
-    const verdictLoser = predicted === 'Push' ? b.name : loseName;
-
+  if (verdictLineEl && !side) {
+    verdictLineEl.innerHTML = '<span class="mi-verdict-headline">Push</span><span class="mi-verdict-why">The matchup scores are exactly equal.</span>';
+    verdictLineEl.classList.add('is-structured');
+  } else if (verdictLineEl) {
+    const verdictWinner = winName;
+    const verdictLoser = loseName;
     miSetVerdictCopy({
       winner: verdictWinner,
       loser: verdictLoser,
@@ -8852,8 +8769,8 @@ function renderSummary(result = {}) {
   const miBSpan  = document.getElementById('miB');
   const predSpan = document.getElementById('predictedWinner');
 
-  if (miASpan)  miASpan.textContent  = finalA.toFixed(3);
-  if (miBSpan)  miBSpan.textContent  = finalB.toFixed(3);
+  if (miASpan)  miASpan.textContent  = miFormatUiPointsFromMiSpace(finalA);
+  if (miBSpan)  miBSpan.textContent  = miFormatUiPointsFromMiSpace(finalB);
   if (predSpan) predSpan.textContent = predicted;
 
   if (summarySection) {
@@ -8945,6 +8862,13 @@ function miNormalizeInteractionEntry(raw, aName = "Team A", bName = "Team B") {
   };
 }
 
+function miAppliedChannel(raw, result, aName, bName) {
+  const channel = miNormalizeInteractionEntry(raw, aName, bName);
+  channel.aAdj *= result.a.mi_int_rFact ?? 1;
+  channel.bAdj *= result.b.mi_int_rFact ?? 1;
+  return channel;
+}
+
 function miInteractionCapValue() {
   return 1.25;
 }
@@ -9033,7 +8957,7 @@ function renderInteractionsTable(result) {
 
   MI_INTERACTION_UI_ORDER.forEach((key) => {
     const raw = breakdown[key];
-    const normalized = miNormalizeInteractionEntry(raw, aName, bName);
+    const normalized = miAppliedChannel(raw, result, aName, bName);
     const intensity = miInteractionIntensityMeta(raw, normalized);
     const widths = miInteractionBarWidths(normalized);
 
@@ -9093,23 +9017,21 @@ function renderInteractionsTable(result) {
     tbody.appendChild(rowFrag);
   });
 
-  const totalA = Number(result?.interactions?.a ?? 0);
-  const totalB = Number(result?.interactions?.b ?? 0);
+  const totalA = Number(result.intA ?? result.interactions?.a ?? 0);
+  const totalB = Number(result.intB ?? result.interactions?.b ?? 0);
 
-  const totalADisplay = miDisplayImpactRaw(totalA);
-  const totalBDisplay = miDisplayImpactRaw(totalB);
 
   if (totalsBar) {
-    const totalAClass = totalADisplay >= 0 ? "pos" : "neg";
-    const totalBClass = totalBDisplay >= 0 ? "pos" : "neg";
+    const totalAClass = totalA >= 0 ? "pos" : "neg";
+    const totalBClass = totalB >= 0 ? "pos" : "neg";
 
     totalsBar.innerHTML = `
       <div class="totals-inline">
         <span class="totals-team">${aName}</span>
-        <span class="totals-val ${totalAClass}">${miFormatDisplayTotal(totalADisplay)}</span>
+        <span class="totals-val ${totalAClass}">${miFormatUiPointsFromMiSpace(totalA)}</span>
         <span class="totals-sep">/</span>
         <span class="totals-team">${bName}</span>
-        <span class="totals-val ${totalBClass}">${miFormatDisplayTotal(totalBDisplay)}</span>
+        <span class="totals-val ${totalBClass}">${miFormatUiPointsFromMiSpace(totalB)}</span>
       </div>
     `;
    }
@@ -9221,8 +9143,8 @@ function renderInteractionsConsole(result) {
 
   const cardsMeta = MI_INTERACTION_UI_ORDER.map((key) => {
     const raw = breakdown?.[key];
-    const normalized = miNormalizeInteractionEntry(raw, aName, bName);
-    const adj = Math.abs(Number(normalized.aAdj ?? 0));
+    const normalized = miAppliedChannel(raw, result, aName, bName);
+    const adj = Math.max(Math.abs(normalized.aAdj), Math.abs(normalized.bAdj));
 
     return {
       key,
@@ -9242,20 +9164,20 @@ function renderInteractionsConsole(result) {
     const copyCh = copyRoot?.channels?.[copyKey] || null;
 
     const title =
-      copyCh?.label ||
       MI_INTERACTION_UI_LABELS[key] ||
+      copyCh?.label ||
       key;
 
-    const resolvedCaseKey =
-      normalized.winner === "A" ? "a_adv" :
-      normalized.winner === "B" ? "b_adv" :
-      "even";
+    // Choose a single narrative independent of the controls. Bind the copy's
+    // A/B tokens to the same named teams in both orientations.
+    const [first, second] = [aName, bName].sort();
+    const favored = normalized.winner === 'A' ? aName : normalized.winner === 'B' ? bName : null;
+    const resolvedCaseKey = !favored ? 'even' : favored === first ? 'a_adv' : 'b_adv';
 
     const caseObj = copyCh?.cases?.[resolvedCaseKey] || null;
 
     const seedBase = [
-      result?.a?.name || "A",
-      result?.b?.name || "B",
+      first, second,
       result?.activeRound || result?.round || "",
       key,
       resolvedCaseKey
@@ -9286,16 +9208,16 @@ function renderInteractionsConsole(result) {
     const line1 = pools?.s1
       ? miFillTeamTokens(
           miPickLine(pools.s1, seedBase, 0, `${key}::${resolvedCaseKey}::s1`),
-          aName,
-          bName
+          first,
+          second
         )
       : "";
 
     const line2 = (pairsToRender >= 2 && pools?.s2?.length)
       ? miFillTeamTokens(
           miPickLine(pools.s2, seedBase, 0, `${key}::${resolvedCaseKey}::s2`),
-          aName,
-          bName
+          first,
+          second
         )
       : "";
 
@@ -9505,7 +9427,8 @@ function renderProfileMarks(team, containerId) {
 
     const img = document.createElement('img');
     img.src = PROFILE_MARK_BADGE_PATH + filename;
-    img.alt = baseName;
+    img.alt = mark;
+    chip.title = mark + '. ' + getMarkDescription(baseName, severity);
     img.className = 'mark-badge';
     iconPlate.appendChild(img);
 
@@ -10291,9 +10214,7 @@ function miFormatUiAbsPointsFromMiSpace(miValue) {
   const pts = Math.abs(n * 100);
 
   // avoid "-0.0" and tiny noise
-  const clean = (pts < 0.05) ? 0 : pts;
-
-  return clean.toFixed(1);
+  return pts > 0 && pts < 0.05 ? '<0.1' : pts.toFixed(1);
 }
 
 function miValueStateClass(v) {
@@ -10890,12 +10811,11 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
       CURRENT_ROUND ||
       'R64';
 
-    const opponent = isA ? result?.b : result?.a;
 
     const ctx =
       (result && result.roles) ||
       (typeof resolveIdentityContext === 'function'
-        ? resolveIdentityContext(team, opponent, roundCode)
+        ? resolveIdentityContext(result.a, result.b, roundCode)
         : null);
 
     let role = 'Neutral';
@@ -10951,8 +10871,10 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
 
     identityInline.classList.add(toneClass);
 
-    identityScore.textContent = Number.isFinite(score) ? formatSignedScore(score, 2) : '—';
+    identityScore.textContent = Number.isFinite(score) ? score.toFixed(2) : '—';
     identityRole.textContent = role;
+    const metric = isA ? ctx?.metricA : ctx?.metricB;
+    identityInline.title = `${role} · ${metric} · ${score.toFixed(2)}/100. Descriptive only.`;
     identityDetail.textContent = detail;
 
     const pct = Math.max(0, Math.min(100, Math.abs(score)));
@@ -10980,49 +10902,27 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
       'seed-fit-inline-neutral'
     );
 
-    const narrativeCopy = window.MI_COPY?.seed_fit_ui?.narrative || {};
-
-    const setNarrative = (key) => {
-      if (!seedFitNarrative) return;
-      seedFitNarrative.textContent =
-        narrativeCopy[key] ||
-        narrativeCopy.unavailable ||
-        '';
-    };
-
-    if (!seedFit || !Number.isFinite(Number(seedFit.displacement_z))) {
+    if (!seedFit || !Number.isFinite(seedFit.displacement_z)) {
       seedFitScore.textContent = '—';
       seedFitLabel.textContent = 'Unavailable';
-      seedFitDetail.textContent = 'No seed-fit reading available';
+      seedFitDetail.textContent = 'No prior comparison';
       seedFitWrap.classList.add('seed-fit-inline-neutral');
-      setNarrative('unavailable');
+      if (seedFitNarrative) seedFitNarrative.textContent = miGetCurrentDatasetMeta().season === 2011
+        ? 'No earlier season in the archive.' : 'Prior seed data unavailable.';
+      seedFitWrap.removeAttribute('title');
     } else {
-      const z = Number(seedFit.displacement_z);
-      const tier = seedFit.tier || getSeedDisplacementTier(z);
-
-      seedFitScore.textContent = `${z >= 0 ? '+' : ''}${z.toFixed(2)}`;
+      const { displacement_z: z, tier, count, seed, start_year, end_year, years } = seedFit;
+      const span = start_year === end_year ? String(start_year) : `${start_year}–${end_year}`;
+      const tone = {
+        'Well Above Seed': 'strong', 'Above Seed': 'above', Typical: 'typical',
+        'Below Seed': 'below', 'Well Below Seed': 'weak'
+      }[tier];
+      seedFitWrap.classList.add('seed-fit-inline-' + tone);
+      seedFitScore.textContent = (z > 0 ? '+' : '') + z.toFixed(2);
       seedFitLabel.textContent = tier;
-      seedFitDetail.textContent = 'Baseline MI vs. seed expectation';
-
-      if (tier === 'Strong Fit') {
-        seedFitWrap.classList.add('seed-fit-inline-strong');
-        setNarrative('strong');
-      } else if (tier === 'Above Seed') {
-        seedFitWrap.classList.add('seed-fit-inline-above');
-        setNarrative('above');
-      } else if (tier === 'Typical') {
-        seedFitWrap.classList.add('seed-fit-inline-typical');
-        setNarrative('typical');
-      } else if (tier === 'Below Seed') {
-        seedFitWrap.classList.add('seed-fit-inline-below');
-        setNarrative('below');
-      } else if (tier === 'Weak Fit') {
-        seedFitWrap.classList.add('seed-fit-inline-weak');
-        setNarrative('weak');
-      } else {
-        seedFitWrap.classList.add('seed-fit-inline-neutral');
-        setNarrative('unavailable');
-      }
+      seedFitDetail.textContent = 'Baseline MI in standard deviations';
+      if (seedFitNarrative) seedFitNarrative.textContent = `vs. ${count} prior No. ${seed} seeds · ${span}`;
+      seedFitWrap.title = `Baseline MI in standard deviations from the prior seed average. Seasons included: ${years.join(', ')}.`;
     }
   }
 }
@@ -11068,7 +10968,7 @@ function renderTeamSide(side, result) {
   }
 
   if (profileSubtotalEl) {
-    profileSubtotalEl.textContent = miFormatDisplayTotal(profileSubtotal);
+    profileSubtotalEl.textContent = miFormatUiPointsFromMiSpace(miBase);
     miApplyValueState(profileSubtotalEl, profileSubtotal);
   }
 
@@ -11624,13 +11524,11 @@ function miSafeNumber(value, fallback = 0) {
 }
 
 function miFormatSnapMi(value) {
-  const n = miSafeNumber(value, 0);
-  return n.toFixed(3);
+  return miFormatUiPointsFromMiSpace(value);
 }
 
 function miFormatSnapDelta(value) {
-  const n = Math.abs(miSafeNumber(value, 0));
-  return n.toFixed(3);
+  return miFormatUiAbsPointsFromMiSpace(value);
 }
 
 function miGetCurrentDatasetMeta() {
@@ -11677,30 +11575,8 @@ function miGetRoundLabelSafe(roundCode) {
 }
 
 function miGetLeanInfoFromResult(result) {
-  const absDelta = Math.abs(
-    miSafeNumber(result?.delta, result?.diff, 0)
-  );
-
-  const copy = window.MI_COPY;
-  const phrases = copy?.summary_phrases || {};
-
-  let key = 'default';
-
-  if (absDelta <= 0.25) key = 'tiny_0_25';
-  else if (absDelta <= 0.50) key = 'tiny_0_50';
-  else if (absDelta <= 0.75) key = 'tiny_0_75';
-  else if (absDelta <= 1.00) key = 'tiny_0_100';
-  else if (absDelta <= 1.75) key = 'small_gap';
-  else if (absDelta <= 2.75) key = 'medium_gap';
-  else key = 'large_gap';
-
-  const entry = phrases[key] || phrases.default || {};
-  const label = entry.label || 'Lean';
-
-  return {
-    key,
-    label
-  };
+  const diff = result.final_delta ?? result.delta ?? result.diff ?? 0;
+  return { key: getSummaryGapKey(diff), label: getLeanBand(diff) };
 }
 
 function miGetSnapTeamsFromResult(result) {
@@ -11822,20 +11698,14 @@ function miBuildSnapPayload(result, options = {}) {
 
   const roundLabel = miGetRoundLabelSafe(roundCode);
 
-  const winnerSide =
-    metrics.teamA.matchupMiRaw >= metrics.teamB.matchupMiRaw ? 'a' : 'b';
-
-  const winnerName = winnerSide === 'a' ? teams.a.name : teams.b.name;
-  const loserName = winnerSide === 'a' ? teams.b.name : teams.a.name;
-
-  const lean = miGetLeanInfoFromResult({
-    ...result,
-    delta: metrics.delta.raw
-  });
+  const winnerSide = miWinnerSide(metrics.delta.raw);
+  const winnerName = winnerSide ? teams[winnerSide].name : null;
+  const loserName = winnerSide ? teams[winnerSide === 'a' ? 'b' : 'a'].name : null;
+  const lean = miGetLeanInfoFromResult({ delta: metrics.delta.raw });
 
   const brandA = miNormalizeTeamBranding(teams.a.name);
   const brandB = miNormalizeTeamBranding(teams.b.name);
-  const winnerBrand = winnerSide === 'a' ? brandA : brandB;
+  const winnerBrand = winnerSide === 'a' ? brandA : winnerSide === 'b' ? brandB : miNormalizeTeamBranding('');
 
   const now = new Date();
   const generatedAtIso = now.toISOString();
@@ -11847,7 +11717,7 @@ function miBuildSnapPayload(result, options = {}) {
     minute: '2-digit'
   });
 
-  const headline = `${winnerName} holds the edge`;
+  const headline = winnerSide ? `${winnerName} holds the edge` : 'Push';
   const subline = `${lean.label} • ΔMI ${metrics.delta.display}`;
 
   const sizeMap = {
@@ -11887,8 +11757,8 @@ function miBuildSnapPayload(result, options = {}) {
       edgeLabel: lean.label,
       headline,
       subline,
-      winnerDisplay: winnerName,
-      isTossUp: metrics.delta.absRaw < 0.15
+      winnerDisplay: winnerName || 'Push',
+      isTossUp: !winnerSide
     },
 
     metrics,
@@ -11948,7 +11818,7 @@ function miBuildSnapShareText(payload) {
   const teamA = payload.matchup?.teamA?.name || 'Team A';
   const teamB = payload.matchup?.teamB?.name || 'Team B';
   const edge = payload.verdict?.edgeLabel || 'Lean';
-  const winner = payload.verdict?.winnerName || 'Winner';
+  const winner = payload.verdict?.winnerName || 'Push';
   const delta = payload.metrics?.delta?.display || '0.000';
   const miA = payload.metrics?.teamA?.matchupMiDisplay || '0.000';
   const miB = payload.metrics?.teamB?.matchupMiDisplay || '0.000';
@@ -12044,7 +11914,7 @@ async function miRenderSnapCanvas(payload) {
   const teamALine = `${seedA}${teamAName}`;
   const teamBLine = `${seedB}${teamBName}`;
 
-  const winnerName = payload.verdict?.winnerName || 'Winner';
+  const winnerName = payload.verdict?.winnerName || 'Push';
   const edgeLabel = payload.verdict?.edgeLabel || 'Lean';
   const deltaDisplay = payload.metrics?.delta?.display || '0.000';
 
@@ -12255,7 +12125,7 @@ async function miRenderSnapCanvas(payload) {
 
   ctx.fillStyle = '#CBD5E1';
   ctx.font = '600 28px Rajdhani, Arial, sans-serif';
-  ctx.fillText('holds the edge', panelX + 34, panelY + 200);
+  ctx.fillText(payload.verdict.winnerSide ? 'holds the edge' : 'No edge', panelX + 34, panelY + 200);
 
   const deltaBaseY = panelY + 284;
   const deltaIconSize = 36;
@@ -13398,7 +13268,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '48';
+const MI_BUILD = '49';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
