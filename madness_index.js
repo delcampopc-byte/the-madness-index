@@ -1,14 +1,4 @@
-/************************************************************
- * Madness Index v3.2 — Scoring & Prediction Engine
- * Source of truth: project Word docs (Core Traits, Breadth,
- * Resume Context Score, Interaction Metrics, Profile Marks,
- * Madness Index v3.2 master).
- *
- * No legacy rule-based logic. All scoring is:
- * - Field-normalized (z-scores)
- * - Directional (higher = better after orientation)
- * - Tier-calibrated
- ************************************************************/
+// Madness Index browser app. MI_BUILD identifies the deployed build.
 
 // Global containers
 let RAW_ROWS = [];
@@ -48,7 +38,7 @@ async function loadTeamBranding() {
 
 async function loadSeedDisplacementBenchmarks() {
   try {
-    const res = await fetch('data/metadata/seed_displacement_benchmarks.json', { cache: 'no-store' });
+    const res = await fetch(`data/metadata/seed_displacement_benchmarks.json?v=${MI_BUILD}`, { cache: 'no-store' });
 
     if (!res.ok) {
       throw new Error(`Seed displacement benchmark load failed: ${res.status}`);
@@ -65,11 +55,6 @@ async function loadSeedDisplacementBenchmarks() {
     console.error('[MI] Failed to load seed displacement benchmarks JSON:', err);
     MI_SEED_DISPLACEMENT_BENCHMARKS = null;
   }
-}
-
-function zScore(val, mean, sd) {
-  if (val === null || val === undefined || sd === 0) return 0;
-  return (val - mean) / sd;
 }
 
 function getSeedDisplacementBenchmark(seed) {
@@ -222,10 +207,6 @@ function miHexToRgbString(hex, fallback = '107 114 128') {
   const b = parseInt(clean.slice(4, 6), 16);
 
   return `${r} ${g} ${b}`;
-}
-
-function miClamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
 }
 
 function miRgbStringToChannels(rgbString, fallback = [107, 114, 128]) {
@@ -823,33 +804,6 @@ function applyCopyToDOM(copy) {
   });
 }
 
-// ===== Copy helpers (path lookup + {{TOKENS}} template fill) =====
-function miGetCopy(path, fallback = '') {
-  const copy = window.MI_COPY;
-  if (!copy || !path) return fallback;
-
-  const parts = String(path).split('.');
-  let value = copy;
-
-  for (const part of parts) {
-    if (value && Object.prototype.hasOwnProperty.call(value, part)) {
-      value = value[part];
-    } else {
-      return fallback;
-    }
-  }
-
-  return (typeof value === 'string') ? value : fallback;
-}
-
-function miTpl(str, tokens = {}) {
-  if (typeof str !== 'string') return '';
-  return str.replace(/{{\s*([A-Za-z0-9_]+)\s*}}/g, (_, key) => {
-    const v = tokens[key];
-    return (v === null || v === undefined) ? '' : String(v);
-  });
-}
-
 // ===== PATCH NOTES "NEW" DETECTION (badge-based) =====
 const MI_PATCH_NOTES_SEEN_KEY = 'mi_patch_notes_last_seen_badge';
 
@@ -1059,7 +1013,9 @@ function showVerdictShell() {
   vs.classList.remove('hidden');
 }
 
+let workflowReady = false;
 function persistWorkflowState() {
+  if (!workflowReady || __MI_DATASET_CHANGE_IN_FLIGHT) return;
   const datasetSelect = document.getElementById('datasetSelect');
   const teamASelect = document.getElementById('teamA');
   const teamBSelect = document.getElementById('teamB');
@@ -1074,7 +1030,8 @@ function persistWorkflowState() {
   localStorage.setItem('miWorkflowState', JSON.stringify(state));
 }
 
-function restoreWorkflowState() {
+async function restoreWorkflowState() {
+  workflowReady = true;
   const raw = localStorage.getItem('miWorkflowState');
   if (!raw) return;
 
@@ -1088,22 +1045,31 @@ function restoreWorkflowState() {
 
     if (datasetSelect && state.dataset) {
       datasetSelect.value = state.dataset;
+      datasetSelect.dispatchEvent(new Event('mi:sync'));
+      if (!datasetSelect.value || !(await miHandleCanonicalDatasetChange())) return;
+    } else {
+      return;
     }
 
     if (teamASelect && state.teamA) {
       teamASelect.value = state.teamA;
+      teamASelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     if (teamBSelect && state.teamB) {
       teamBSelect.value = state.teamB;
+      teamBSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    if (state.round) {
+    if (state.round && teamASelect?.value && teamBSelect?.value) {
       CURRENT_ROUND = state.round;
+      updateRoundOptionsForCurrentSeeds();
       if (roundBtn && typeof getRoundLabelFromCode === 'function') {
         roundBtn.textContent = getRoundLabelFromCode(CURRENT_ROUND);
       }
     }
+    refreshCompareButtonState();
+    persistWorkflowState();
   } catch (err) {
     console.warn('[MI] Workflow state restore failed:', err);
   }
@@ -1115,39 +1081,6 @@ function logWorkflowEvent(event, details = {}) {
     event,
     details
   );
-}
-
-function resetWorkflowFrom(level) {
-  const teamA = document.getElementById('teamA');
-  const teamB = document.getElementById('teamB');
-  const roundBtn = document.getElementById('roundSelectBtn');
-
-  if (level === 'teams') {
-    CURRENT_ROUND = null;
-    MI_ROUND_TOUCHED = false;
-    MI_ROUND_NUDGE_SHOWN = false;
-
-    if (roundBtn) {
-      roundBtn.textContent = 'Select Round';
-      delete roundBtn.dataset.selected;
-    }
-
-    if (typeof setCompareButtonEnabled === 'function') {
-      setCompareButtonEnabled(false);
-    }
-
-    if (typeof updatePreMatchupHubProgress === 'function') {
-      updatePreMatchupHubProgress();
-    }
-
-    if (typeof refreshCompareButtonState === 'function') {
-      refreshCompareButtonState();
-    }
-
-    if (typeof syncNextHalo === 'function') {
-      syncNextHalo();
-    }
-  }
 }
 
 function resetNativeTeamSelect(selectEl, placeholderText) {
@@ -1356,6 +1289,7 @@ function ensureCustomDatasetDropdown(selectEl, wrapEl, placeholderText = 'Select
       }
     });
 
+    selectEl.addEventListener('mi:sync', () => { syncLabel(); rebuildPanel(); });
     selectEl.addEventListener('change', () => {
       syncLabel();
       rebuildPanel();
@@ -1379,6 +1313,9 @@ function ensureCustomDatasetDropdown(selectEl, wrapEl, placeholderText = 'Select
 }
 
 function hardResetWorkflow(options = {}) {
+  ++__MI_DATASET_CHANGE_SEQ;
+  __MI_DATASET_CHANGE_IN_FLIGHT = false;
+  loadedFieldMeta = null;
   const {
     clearDatasetSelection = true,
     preserveDatasetSelection = false,
@@ -1419,18 +1356,12 @@ function hardResetWorkflow(options = {}) {
   // 3) Reset dataset controls
   // -----------------------------
   const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
   const statusEl = document.getElementById('status');
   const preMatchup = document.getElementById('preMatchup');
 
   if (datasetSelect && !preserveDatasetSelection && clearDatasetSelection) {
     datasetSelect.value = '';
-  }
-
-  if (datasetDownloadBtn) {
-    datasetDownloadBtn.disabled = true;
-    datasetDownloadBtn.classList.add('hidden');
-    datasetDownloadBtn.textContent = 'Download Dataset';
+    datasetSelect.dispatchEvent(new Event('mi:sync'));
   }
 
   if (statusEl) {
@@ -1556,7 +1487,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Version 2.0 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.33 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -1586,17 +1517,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
   }).join('');
 }
 
-function miEscapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[c]));
-}
-
-// loadCopyJSON() { Fetches copy.json, stores it on window.MI_COPY, then calls applyCopyToDOM, buildGlossaryFromCopy, populateBackExplanations, and populateInteractionsHowToList. Handles fetch/parse errors.
+// Load the shared copy used by the interface and glossary.
 
 function loadCopyJSON() {
   console.log("[MI] loadCopyJSON fired");
@@ -1788,73 +1709,6 @@ function updateMarksBacksForResult(result) {
   equalizeProfileMarksTiles();
 }
 
-// ========== CORE TRAITS TILE — BULLETED LAYOUT ==========
-
-// bulletizeCoreTile(tileId) Takes a long paragraph from a core back-of-card element, splits it into sentences, and rebuilds it as a vertical bullet list container (optionally keeping a “Breadth Bonus:” line separate).
-
-function bulletizeCoreTile(tileId) {
-  const el = document.getElementById(tileId);
-  if (!el) return;
-
-  // Don't re-bulletize if we've already done it
-  if (el.dataset.bulletized === '1') return;
-
-  const raw = (el.textContent || '').trim();
-  if (!raw) return;
-
-  // Optional: keep "Breadth Bonus: ..." as a separate line at the bottom
-  let mainText = raw;
-  let breadthText = null;
-
-  const bbIndex = raw.indexOf('Breadth Bonus:');
-  if (bbIndex !== -1) {
-    mainText = raw.slice(0, bbIndex).trim();
-    breadthText = raw.slice(bbIndex).trim();
-  }
-
-  // Split the main text into sentences
-  const sentences = mainText
-    .split('.')
-    .map(s => s.trim())
-    .filter(s => s.length > 0);
-
-  if (!sentences.length) return;
-
-  // Build the new structure
-  const container = document.createElement('div');
-  container.className = 'core-back-container';
-
-  const list = document.createElement('ul');
-  list.className = 'core-back-list';
-
-  sentences.forEach(sentence => {
-    const li = document.createElement('li');
-    li.className = 'core-back-item';
-
-    const body = document.createElement('div');
-    body.className = 'core-back-text';
-    // Put the period back for readability
-    body.textContent = sentence.endsWith('.') ? sentence : sentence + '.';
-
-    li.appendChild(body);
-    list.appendChild(li);
-  });
-
-  container.appendChild(list);
-
-  if (breadthText) {
-    const bb = document.createElement('p');
-    bb.className = 'core-back-breadth';
-    bb.textContent = breadthText;
-    container.appendChild(bb);
-  }
-
-  // Replace the old paragraph content
-  el.textContent = '';
-  el.appendChild(container);
-  el.dataset.bulletized = '1';
-}
-
 function nudgeRoundSelector() {
   const roundBtn = document.getElementById("roundSelectBtn");
   if (!roundBtn) return;
@@ -1874,31 +1728,6 @@ function clearRoundNudge() {
   const roundBtn = document.getElementById("roundSelectBtn");
   const wrap = roundBtn?.closest(".round-selector-wrap");
   if (wrap) wrap.classList.remove("is-nudged");
-}
-
-// populateInteractionsHowToList(copy) Populates the “How this works” list in the Interactions explainer tile (#interactionsHowToList) from copy.interactions.howto_items.
-
-function populateInteractionsHowToList(copy) {
-  if (!copy || !copy.interactions) return;
-
-  const listEl = document.getElementById('interactionsHowToList');
-  if (!listEl) return;
-
-  const items = copy.interactions.howto_items;
-  if (!Array.isArray(items) || !items.length) {
-    // If nothing is defined, leave whatever is in the HTML (or empty)
-    return;
-  }
-
-  // Clear any existing items
-  listEl.innerHTML = '';
-
-  items.forEach(text => {
-    if (!text) return;
-    const li = document.createElement('li');
-    li.textContent = text;
-    listEl.appendChild(li);
-  });
 }
 
 // buildGlossaryFromCopy(copy) Builds the glossary section from copy.glossary.entries, creating a clean list of glossary items with term, category tag, abbreviation, and definition.
@@ -2239,28 +2068,6 @@ function renderCoreBackComposite(containerId, coreItems, effItems, fallbackText,
   container.appendChild(wrap);
 }
 
-function pickCoreSupportPhraseKey(team) {
-  const rows = Array.isArray(team?.coreDomainDetails) ? team.coreDomainDetails : [];
-  if (!rows.length) return 'balanced';
-
-  const vals = rows
-    .map(row => row && typeof row.value === 'number' ? row.value : null)
-    .filter(v => Number.isFinite(v));
-
-  if (!vals.length) return 'balanced';
-
-  const eliteCount = vals.filter(v => v >= 1.0).length;
-  const strongCount = vals.filter(v => v >= 0.8 && v < 1.0).length;
-
-  const worst = Math.min(...vals);
-  const best = Math.max(...vals);
-
-  if (eliteCount >= 2) return 'two_plus_elite';
-  if (eliteCount >= 1 && (eliteCount + strongCount) >= 3) return 'one_elite_plus_depth';
-  if ((best - worst) >= 1.5) return 'polarized';
-  return 'balanced';
-}
-
 function buildCoreVariantMaps(result, copy) {
   const cx = copy.core_explain;
   const metricsConfig = cx.metrics || {};
@@ -2434,16 +2241,6 @@ function buildBreadthBackTextForTeam(team, copy) {
   return text;
 }
 
-// needs to be updated
-function pickBreadthSupportKey(totalHits) {
-  const hits = Number.isFinite(totalHits) ? totalHits : 0;
-
-  if (hits >= 4) return 'high';
-  if (hits >= 2) return 'medium';
-  if (hits >= 1) return 'low';
-  return 'none';
-}
-
 // need to update
 function updateBreadthBacksForResult(result) {
   const copy = window.MI_COPY;
@@ -2538,15 +2335,6 @@ function parseProfileMark(markStr) {
   const severity = parts[1] ? parts[1].trim() : 'Moderate';
   if (!base) return null;
   return { base, severity };
-}
-
-function niceList(names) {
-  if (!names || !names.length) return '';
-  if (names.length === 1) return names[0];
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  const allButLast = names.slice(0, -1);
-  const last = names[names.length - 1];
-  return `${allButLast.join(', ')}, and ${last}`;
 }
 
 function buildFormulaBackTextForSide(side, result, copy) {
@@ -2858,88 +2646,6 @@ function miFillTemplate(tpl, vars) {
   });
 }
 
-/* =========================================================
-   Verdict Copy: random variant selection (stable per matchup)
-   ========================================================= */
-
-const __miVerdictCopyCache = new Map();
-
-/** Better random int than Math.random when available */
-function miRandInt(n){
-  n = Math.floor(Number(n) || 0);
-  if (n <= 1) return 0;
-
-  // Prefer crypto for less repetitive patterns
-  if (window.crypto && crypto.getRandomValues){
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    return buf[0] % n;
-  }
-  return Math.floor(Math.random() * n);
-}
-
-/** Ensure we have an array; if a string is provided, wrap it */
-function miAsArray(v){
-  if (Array.isArray(v)) return v.filter(Boolean);
-  if (typeof v === "string" && v.trim()) return [v.trim()];
-  return [];
-}
-
-/**
- * Safe deep-get for copy.json structures.
- * Uses your existing miGetPath if present; otherwise a minimal fallback.
- */
-function miSafeGet(obj, path){
-  if (!obj || !path) return undefined;
-  if (typeof miGetPath === "function") return miGetPath(obj, path);
-
-  const parts = String(path).split(".");
-  let cur = obj;
-  for (const p of parts){
-    if (cur == null) return undefined;
-    cur = cur[p];
-  }
-  return cur;
-}
-
-/**
- * Pick a random verdict line from copy pools, but keep it stable for the matchup key.
- *
- * @param {string} cacheKey - unique-ish key for the current matchup render
- * @param {string} pathBase - e.g. "verdict.metrics.primary_text"
- * @param {string} tierKey  - e.g. "tiny_gap" | "small_gap" | ...
- * @returns {string} selected line (or empty string)
- */
-function miPickVerdictLine(cacheKey, pathBase, tierKey){
-  const cacheId = `${cacheKey}::${pathBase}::${tierKey}`;
-
-  // Stable per matchup render
-  if (__miVerdictCopyCache.has(cacheId)){
-    return __miVerdictCopyCache.get(cacheId) || "";
-  }
-
-  const poolsRoot = (window.copy || window.COPY || {});
-  const tierPath = `${pathBase}.${tierKey}`;
-  const defPath  = `${pathBase}.default`;
-
-  const tierPool = miAsArray(miSafeGet(poolsRoot, tierPath));
-  const defPool  = miAsArray(miSafeGet(poolsRoot, defPath));
-
-  const pool = tierPool.length ? tierPool : defPool;
-  const picked = pool.length ? pool[miRandInt(pool.length)] : "";
-
-  __miVerdictCopyCache.set(cacheId, picked || "");
-  return picked || "";
-}
-
-/**
- * Optional: call this if you want new random lines when the user changes the matchup.
- * (Most builds won’t need this because cacheKey should change per matchup.)
- */
-function miClearVerdictCopyCache(){
-  __miVerdictCopyCache.clear();
-}
-
 // ========== SEED / BRACKET LOGIC HELPERS ==========
 //
 // We treat seeds 1–16 as if they belong to the standard NCAA region structure:
@@ -3126,12 +2832,6 @@ function getPossibleRoundsForSeeds(seedA, seedB, regionA = '', regionB = '') {
   return sortRoundsCanonical(possible);
 }
 
-// Convenience wrapper for checking a specific round
-function isRoundPossibleForSeeds(seedA, seedB, roundCode, regionA = '', regionB = '') {
-  const possible = getPossibleRoundsForSeeds(seedA, seedB, regionA, regionB);
-  return possible.includes(roundCode);
-}
-
 // Build a small descriptor we can attach to the matchup result
 function getSeedRoundMeta(seedA, seedB, roundCode, regionA = '', regionB = '') {
   const a = Number(seedA);
@@ -3181,72 +2881,6 @@ function miUpdateMatchupRoundPill(roundCode) {
   el.setAttribute('data-round', r);
 }
 
-// Allows flexible CSV headers while mapping into canonical keys.
-const ALIASES = {
-  team: ['Team','TEAM','team','School','Team Name','TeamName','Team_Name','School Name','SchoolName','School_Name'],
-  seed: ['Seed', 'seed'],
-  region: ['Region', 'region'],
-  ts: ['TS', 'TS%', 'ts', 'TS_pct', 'True Shooting %'],
-  efg: ['eFG', 'eFG%', 'efg'],
-  tempo: ['Tempo', 'tempo', 'Pace'],
-  epr: ['EPR', 'epr', 'Effective Possession Ratio'],
-  to: ['TO%', 'TOV%', 'to', 'to_pct', 'TO_pct', 'TO pct'],
-
-  // Resume / SOS
-  wp: ['Win%', 'Win Pct', 'Win Percentage', 'WPCT', 'W-L%'],
-  sos: ['SOS', 'sos', 'Sos'],
-  cgw: ['CGW%', 'CGW_pct', 'CGW pct', 'Close Game Win %'],
-  q1w: ['Q1W', 'Q1 W'],
-  q1l: ['Q1L', 'Q1 L'],
-  q2w: ['Q2W', 'Q2 W'],
-  q2l: ['Q2L', 'Q2 L'],
-  q3w: ['Q3W', 'Q3 W'],
-  q3l: ['Q3L', 'Q3 L'],
-  q4w: ['Q4W', 'Q4 W'],
-  q4l: ['Q4L', 'Q4 L'],
-
-  // Shooting / FT / distribution
-  threepr: ['3P Rate', '3P_Rate', '3PR', '3P_Att_Rate', '3PAr'],
-  threepp: ['3P%', '3P', '3P_pct', '3P_Pct'],
-  pct_pts_3: ['%Pts3', '%Pts from 3', 'PctPts3', '% of Points from 3'],
-  pct_pts_2: ['%Pts2', '%Pts from 2', 'PctPts2', '% of Points from 2'],
-  pct_pts_ft: ['%PtsFT', '%Pts from FT', 'PctPtsFT', '% of Points from FT'],
-  ft_pct: ['FT%', 'FT', 'FT_pct'],
-
-  // Opponent / defensive shooting
-  opp_3pr: ['Opp3PR', 'Opp 3P Rate', 'Opp3P_Rate'],
-  opp_3pp: ['Opp3P%', 'Opp 3P%', 'Opp. 3PT%', 'Opp. 3PT pct'],
-  def_efg: ['Def. eFG %', 'DEFG%', 'Opp eFG%', 'Opp eFG', 'Def. eFG_pct', 'Def. eFG pct'],
-  opp_2p_pct: ['Opp2P%', 'Opp 2P%'],
-  oapp: ['Opp. Asst./Poss.', 'Opp Asst/Poss',],
-  opp_ast_poss: ['Opp. Asst./Poss.', 'Opp Asst/Poss', 'Opp AST/Poss', 'OppAstPoss'],
-
-  // Foul / FT rate
-  ftr: ['FTR', 'FT Rate', 'FTr'],
-  opp_ftr: ['OppFTR', 'Opp FTR', 'Opp FT Rate'],
-
-  // Paint & rim
-  nb2: ['NB2', 'NB2%', 'NonBlock2%', 'NonBlock2P%'],
-  blk: ['BLK%', 'Blk%', 'BLK', 'Block%'],
-
-  // Turnover / pressure
-  spp: ['SPP', 'StlPoss', 'Steals/poss', 'Stl%'],
-  otpp: ['OTPP', 'OppTOPoss', 'Opp TO/poss', 'Opp TOV%'],
-
-  // Rebounding / extra chances
-  orb: ['ORB%', 'OR%', 'ORB'],
-  drb: ['DRB%', 'DR%', 'DRB'],
-  scpg: ['SCPG', 'ExtraChances', '2ndChance', '2nd Chance', 'Extra Scoring Chances/game'],
-
-};
-
-// Helper: normalize percent-like numbers to 0–1 range
-function normalizePercentMaybe(v) {
-  if (v == null || isNaN(v)) return v;
-  if (v > 1.0001 && v <= 100.0) return v / 100.0;
-  return v;
-}
-
 // Metrics that require field stats for z-scoring
 const METRICS_FOR_Z = [
   'ts', 'efg', 'tempo', 'epr', 'to',
@@ -3258,25 +2892,6 @@ const METRICS_FOR_Z = [
 ];
 
 // ---------- Utility Functions ----------
-
-function findHeaderIndex(headers, candidates) {
-  for (const name of candidates) {
-    const idx = headers.findIndex(h => h.trim().toLowerCase() === name.trim().toLowerCase());
-    if (idx !== -1) return idx;
-  }
-  return -1;
-}
-
-function getValue(row, headers, key) {
-  const aliases = ALIASES[key];
-  if (!aliases) return null;
-  const idx = findHeaderIndex(headers, aliases);
-  if (idx === -1) return null;
-  const raw = row[idx];
-  if (raw === undefined || raw === null || raw === '') return null;
-  const v = parseFloat(raw);
-  return isNaN(v) ? null : v;
-}
 
 function computeMean(arr) {
   if (!arr.length) return 0;
@@ -3294,21 +2909,6 @@ function zScore(val, mean, sd) {
   return (val - mean) / sd;
 }
 
-// Defensive orientation: convert "lower is better" into "higher is better" BEFORE z-scoring
-function orientAndZ(team, key, orientation = 'normal') {
-  const fs = FIELD_STATS[key];
-  if (!fs) return 0;
-  let v = team[key];
-  if (v === null || v === undefined) return 0;
-
-  if (orientation === 'invert') {
-    // For things like DefEff, TO%, Opp eFG% etc. when we store raw values
-    v = fs.mean * 2 - v; // simple reflection around mean (works since we only need monotonic inversion)
-  }
-
-  return zScore(v, fs.mean, fs.sd);
-}
-
 // Helper: safe z on arbitrary metric with control over inversion
 function getZ(team, key, inverted = false) {
   const fs = FIELD_STATS[key];
@@ -3319,17 +2919,7 @@ function getZ(team, key, inverted = false) {
   return zScore(val, fs.mean, fs.sd);
 }
 
-// v3.2 unified tier table
-function getTierPointsFromZ(z) {
-  if (z >= 1.00) return 2.0;                  // Elite
-  if (z >= 0.80) return 1.5;                  // Strong
-  if (z >= 0.60) return 1.0;                  // Above Average
-  if (z >= 0.00) return 0.5;                  // Average
-  if (z >= -0.80) return 0.0;                 // Weak
-  return 0.0;                                 // Fragile (z < -0.80)
-}
-
-// Tier labels for UI only (same ranges as tier points)
+// Tier labels are for display only.
 function getTierLabelFromZ(z) {
   if (z >= 1.00) return 'Elite';
   if (z >= 0.80) return 'Strong';
@@ -3337,19 +2927,6 @@ function getTierLabelFromZ(z) {
   if (z >= 0.00) return 'Average';
   if (z >= -0.80) return 'Weak';
   return 'Fragile';
-}
-
-function getCoreFieldSpreadText(rowKey) {
-  const fs = FIELD_STATS_DOMAIN?.[rowKey];
-  const sd = fs && Number.isFinite(fs.sd) ? fs.sd : null;
-
-  return `
-    <div class="threshold-stack">
-      <span class="threshold-chip" title="Standard deviation of the domain across the tournament field. Domain means are approximately 0 because values are standardized using z-scores.">
-        σ ${sd == null ? '—' : fmt(sd, 3)}
-      </span>
-    </div>
-  `;
 }
 
 function updateInteractionHeadersFromSelections() {
@@ -3395,43 +2972,11 @@ function parseCSV(text) {
       cur += ch;
     }
   }
+  if (inQuotes) throw Error('Unclosed CSV field.');
   if (cur.length || row.length) { pushCell(); rows.push(row); }
 
   const headers = (rows.shift() || []).map(h => h.trim());
   return { headers, rows };
-}
-
-function detectTeamNameIndex(headers, rows) {
-  // 1) Try exact alias matches (case-insensitive)
-  const aliasIdx = findHeaderIndex(headers, ALIASES.team || ['Team']);
-  if (aliasIdx !== -1) return aliasIdx;
-
-  // 2) Try loose regex match on header text
-  //    (covers things like "Team Name", "School (D1)", "TEAM/SCHOOL", etc.)
-  for (let i = 0; i < headers.length; i++) {
-    const h = (headers[i] || '').toLowerCase().replace(/[\s_\-\/().]+/g, '');
-    if (h.includes('team') || h.includes('school')) return i;
-  }
-
-  // 3) Heuristic: pick the column that looks most like names in first 30 rows
-  const sampleN = Math.min(rows.length, 30);
-  let bestIdx = -1, bestScore = -1;
-  for (let c = 0; c < headers.length; c++) {
-    let score = 0;
-    for (let r = 0; r < sampleN; r++) {
-      const v = (rows[r] && rows[r][c] || '').trim();
-      if (!v) continue;
-      const hasLetters = /[A-Za-z]/.test(v);
-      const looksNumber = /^[\d.\-]+$/.test(v);
-      const hasPercent = /%/.test(v);
-      // reward typical team-name patterns (letters + spaces, not pure numbers/percents)
-      if (hasLetters && !looksNumber && !hasPercent && v.length <= 60) score++;
-      // minor bonus if it contains a space (two words like "Saint Mary’s")
-      if (/\s/.test(v)) score += 0.25;
-    }
-    if (score > bestScore) { bestScore = score; bestIdx = c; }
-  }
-  return bestScore >= 5 ? bestIdx : -1;
 }
 
 // Normalize a header (trim, lowercase, strip punctuation/spaces)
@@ -3722,10 +3267,6 @@ const MI_V2_DEFAULTS = {
 // ------------------------------------------------------------
 // Madness Index v4 baseline helpers
 // ------------------------------------------------------------
-function miClamp(min, value, max) {
-  return Math.max(min, Math.min(max, value));
-}
-
 function getBaselineFieldTeams() {
   return (TEAM_LIST || [])
     .map(name => TEAMS[name])
@@ -3767,19 +3308,6 @@ const MI_INTERNAL_EFF_WEIGHTS = {
     opp_ftr: 0.10
   }
 };
-
-// ------------------------------------------------------------
-// Canonical key patch for Opponent Assists / Possession
-// Keeps backward compatibility with old "oapp" ingestion
-// ------------------------------------------------------------
-(function ensureOppAstPossAlias() {
-  if (!ALIASES.opp_ast_poss) {
-    ALIASES.opp_ast_poss = ['Opp. Asst./Poss.', 'Opp Asst/Poss', 'opp_ast_poss', 'OAPP'];
-  }
-  if (!METRICS_FOR_Z.includes('opp_ast_poss')) {
-    METRICS_FOR_Z.push('opp_ast_poss');
-  }
-})();
 
 // ------------------------------------------------------------
 // Resume helpers
@@ -3827,16 +3355,6 @@ function getResumeConfidenceFactorV2(tier) {
     case 'Fragile':       return 0.95;
     default:              return 1.00;
   }
-}
-
-// ------------------------------------------------------------
-// IdentityEdge helpers
-// ------------------------------------------------------------
-function bucketedIdentityBonus(raw, thresholds = [0.40, 0.90, 1.40], values = [0.00, 0.10, 0.20, 0.25]) {
-  if (raw < thresholds[0]) return values[0];
-  if (raw < thresholds[1]) return values[1];
-  if (raw < thresholds[2]) return values[2];
-  return values[3];
 }
 
 // ------------------------------------------------------------
@@ -5442,21 +4960,6 @@ function measureFaceHeight(faceEl, widthPx) {
   return h;
 }
 
-function computeMarksTileNeededHeight(tileEl) {
-  if (!tileEl) return 0;
-
-  const inner = tileEl.querySelector('.flip-tile-inner');
-  const front = tileEl.querySelector('.tile-face.tile-front');
-
-  const width = (inner && inner.clientWidth) ? inner.clientWidth : tileEl.clientWidth;
-
-  // Measure ONLY the FRONT face for footprint.
-  const hFront = measureFaceHeight(front, width);
-
-  // Tiny buffer so borders/glows never clip.
-  return (hFront || 0) + 2;
-}
-
 function equalizeProfileMarksTiles() {
   const tileA = document.getElementById('marksTileA');
   const tileB = document.getElementById('marksTileB');
@@ -6892,12 +6395,6 @@ function miRenderFieldLeaders() {
   miSetFieldLeadersOpen(!isMobile);
 }
 
-function miClamp(n, min, max) {
-  const x = Number(n);
-  if (!Number.isFinite(x)) return min;
-  return Math.max(min, Math.min(max, x));
-}
-
 function getVolatilityTierClass(tier) {
   switch (String(tier || '').toLowerCase()) {
     case 'low': return 'is-low';
@@ -7484,12 +6981,6 @@ function populateTeamDropdowns() {
 
 function miNorm(s) {
   return (s || '').toLowerCase().trim();
-}
-
-function miEscapeHtml(str) {
-  return (str || '').replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
 }
 
 function miHighlight(name, q) {
@@ -8531,15 +8022,6 @@ function miRenderShelf() {
   }
 }
 
-function miOpenShelf() {
-  if (!miShelfPhaseOk()) return;
-
-  const { plate } = miGetShelfEls();
-  if (!plate || plate.hidden) return;
-
-  miSetShelfOpenState(true);
-}
-
 function miCloseShelf() {
   const { plate } = miGetShelfEls();
   if (!plate) return;
@@ -8597,20 +8079,6 @@ document.addEventListener("DOMContentLoaded", () => {
   miInitShelf();
   initVersionPatchNotes();
 });
-
-function miPickBandLine(block, gapKey) {
-  // block shape:
-  // { tiny_gap:[...], small_gap:[...], medium_gap:[...], large_gap:[...], default:[...] }
-  if (!block || typeof block !== 'object') return '';
-
-  const pool =
-    (Array.isArray(block[gapKey]) && block[gapKey].length ? block[gapKey] : null) ||
-    (Array.isArray(block.default) && block.default.length ? block.default : null) ||
-    null;
-
-  if (!pool) return '';
-  return pool[Math.floor(Math.random() * pool.length)];
-}
 
 function miApplyVerdictTokens(str, winner, loser) {
   if (!str) return '';
@@ -10067,11 +9535,6 @@ function miStrength(absAdj) {
   return 'none';
 }
 
-function miCaseFor(adj, eps = 1e-9) {
-  if (Math.abs(adj) <= eps) return 'even';
-  return adj > 0 ? 'a_adv' : 'b_adv';
-}
-
 function miFillTeamTokens(text, aName, bName, tokenA = "{{TEAM_A}}", tokenB = "{{TEAM_B}}") {
   if (!text) return "";
   return String(text)
@@ -10469,11 +9932,6 @@ function showFooter() {
   if (f) f.classList.remove('hidden');
 }
 
-function hideFooter() {
-  const f = document.getElementById('appFooter');
-  if (f) f.classList.add('hidden');
-}
-
 function miSyncGlossaryToMatchupState() {
   const postMatchup = document.getElementById('postMatchup');
   const hasMatchup = !!(postMatchup && !postMatchup.classList.contains('hidden'));
@@ -10552,26 +10010,6 @@ function updateMatchupBarFromDOM() {
   showFooter();
 
   // Sync glossary to true matchup state
-  miSyncGlossaryToMatchupState();
-}
-
-function hideMatchupBar() {
-  const matchupBar = document.getElementById('matchupBar');
-  const postMatchup = document.getElementById('postMatchup');
-
-  // Safety: if post-matchup shell is not present, do nothing
-  if (!postMatchup) return;
-
-  // Hide the matchup bar only
-  if (matchupBar) {
-    matchupBar.classList.add('hidden');
-    matchupBar.classList.remove('visible');
-  }
-
-  // Post-matchup state remains active.
-  // We do NOT attempt to restore pre-matchup state.
-
-  // Sync glossary to true matchup state (may close affordance if bar is hidden)
   miSyncGlossaryToMatchupState();
 }
 
@@ -11128,65 +10566,20 @@ function exitMatchupQuickEdit() {
 
   slotA && (slotA.innerHTML = '');
   slotB && (slotB.innerHTML = '');
-  slotD?.setAttribute('aria-hidden', 'true');
+  if (slotD) slotD.replaceChildren();
   slotR && (slotR.innerHTML = '');
+
+  // After a season change there is no previous matchup to return to.
+  if (!window.LAST_RESULT) {
+    matchupBar.classList.remove('visible');
+    document.getElementById('preSetupRow')?.classList.remove('collapsed');
+    document.getElementById('postMatchup')?.classList.add('hidden');
+    document.getElementById('preMatchup')?.classList.remove('hidden');
+    miSyncGlossaryToMatchupState();
+  }
 
   const roundDropdown = document.getElementById('roundDropdown');
   if (roundDropdown) roundDropdown.classList.add('hidden');
-}
-
-function showAnalysisShell() {
-  const shell = document.getElementById('analysisShell');
-  if (!shell) return;
-
-  shell.classList.remove('hidden');
-  requestAnimationFrame(() => shell.classList.add('analysis-visible'));
-}
-
-function hideAnalysisShell() {
-  const shell = document.getElementById('analysisShell');
-  if (!shell) return;
-
-  shell.classList.remove('analysis-visible');
-  window.setTimeout(() => {
-    shell.classList.add('hidden');
-  }, 280);
-}
-
-function getCoreThresholdText(rowKey, row = null) {
-  const copy = window.MI_COPY || {};
-  const ui = copy.core_profile_ui || {};
-  const fallbackCfg = (copy.core_profile && copy.core_profile.breadth_row) || {};
-
-  const avgLabel = ui.avg_label || 'Avg';
-  const sdLabel = ui.sd_label || 'SD';
-
-  const mean =
-    Number.isFinite(Number(row?.mean)) ? Number(row.mean) :
-    Number.isFinite(Number(row?.fieldMean)) ? Number(row.fieldMean) :
-    Number.isFinite(Number(row?.field_mean)) ? Number(row.field_mean) :
-    null;
-
-  const sd =
-    Number.isFinite(Number(row?.sd)) ? Number(row.sd) :
-    Number.isFinite(Number(row?.fieldSd)) ? Number(row.fieldSd) :
-    Number.isFinite(Number(row?.field_sd)) ? Number(row.field_sd) :
-    null;
-
-  const avgText = mean == null
-    ? (fallbackCfg.threshold_text || '—')
-    : fmt(mean, 3);
-
-  const sdText = sd == null
-    ? (fallbackCfg.threshold_text || '—')
-    : fmt(sd, 3);
-
-  return `
-    <div class="threshold-stack">
-      <span class="threshold-chip">${avgLabel} ${avgText}</span>
-      <span class="threshold-chip">${sdLabel} ${sdText}</span>
-    </div>
-  `;
 }
 
 function getCoreFieldSpreadText(rowKey, row = null) {
@@ -11305,46 +10698,11 @@ function miApplyValueState(el, value) {
   el.classList.add(miValueStateClass(value));
 }
 
-function miSynthCapValue() {
-  return 1.25;
-}
-
-function miSynthClamp(n, min, max) {
-  const x = Number(n);
-  if (!Number.isFinite(x)) return min;
-  return Math.max(min, Math.min(max, x));
-}
-
-function miSynthBarWidths(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) {
-    return { posWidth: 0, negWidth: 0 };
-  }
-
-  const cap = miSynthCapValue();
-  const pctHalf = miSynthClamp((Math.abs(n) / cap) * 50, 0, 50);
-
-  return {
-    posWidth: n > 0 ? pctHalf : 0,
-    negWidth: n < 0 ? pctHalf : 0
-  };
-}
-
 function miSetDataValueState(root, key, value) {
   const host = root || document;
   const els = host.querySelectorAll(`[data-value="${key}"]`);
   if (!els || !els.length) return;
   els.forEach(el => miApplyValueState(el, value));
-}
-
-function miSetSummaryInlineMetric(stem, side, label, value) {
-  const posEl = document.getElementById(`${stem}Bar${side}pos`);
-  const negEl = document.getElementById(`${stem}Bar${side}neg`);
-
-  const widths = miSynthBarWidths(value);
-
-  if (posEl) posEl.style.width = `${widths.posWidth}%`;
-  if (negEl) negEl.style.width = `${widths.negWidth}%`;
 }
 
 function miSynthCapValue() {
@@ -11429,44 +10787,6 @@ function miEnsureSummaryInlineMetricCell(stem, side) {
   }
 
   return { cell, wrap, valueEl, posEl, negEl, srEl };
-}
-
-function miEnsureScorebugMetricRow(prefix, valueId) {
-  const valueEl = document.getElementById(valueId);
-  if (!valueEl) return {};
-
-  const line = valueEl.closest('.mi-scorebug-team-line');
-  if (!line) return {};
-
-  let wrap = line.querySelector('.mi-scorebug-inline-wrap');
-  let posEl = document.getElementById(`${prefix}pos`);
-  let negEl = document.getElementById(`${prefix}neg`);
-  let srEl  = document.getElementById(prefix.replace('Bar', 'Sr'));
-
-  if (!wrap || !posEl || !negEl) {
-    wrap = document.createElement('div');
-    wrap.className = 'mi-scorebug-inline-wrap';
-    wrap.innerHTML = `
-      <div class="mi-scorebug-inline-bar" aria-hidden="true">
-        <span class="mi-scorebug-inline-center"></span>
-        <span id="${prefix}neg" class="mi-scorebug-inline-fill mi-scorebug-inline-fill-neg"></span>
-        <span id="${prefix}pos" class="mi-scorebug-inline-fill mi-scorebug-inline-fill-pos"></span>
-      </div>
-      <span id="${prefix.replace('Bar', 'Sr')}" class="sr-only"></span>
-    `;
-
-    line.appendChild(wrap);
-    wrap.appendChild(valueEl);
-
-    posEl = document.getElementById(`${prefix}pos`);
-    negEl = document.getElementById(`${prefix}neg`);
-    srEl  = document.getElementById(prefix.replace('Bar', 'Sr'));
-  }
-
-  valueEl.classList.add('mi-scorebug-inline-value');
-  line.classList.add('is-enhanced');
-
-  return { line, wrap, valueEl, posEl, negEl, srEl };
 }
 
 function miSetSummaryInlineMetric(stem, side, label, value) {
@@ -11688,34 +11008,6 @@ function miCoreGetStandingPositions(metricKey, rawValue) {
     fillPct: +(fill * 100).toFixed(2),
     medianPct: +(median * 100).toFixed(2)
   };
-}
-
-function miCoreFormatImpact(points) {
-  const n = Math.round(Number(points || 0) * 100);
-  if (n > 0) return `+${n}`;
-  if (n < 0) return `${n}`;
-  return '0';
-}
-
-function miCoreImpactClass(points) {
-  const n = Math.round(Number(points || 0) * 100);
-  if (n > 0) return 'is-pos';
-  if (n < 0) return 'is-neg';
-  return 'is-flat';
-}
-
-function miCoreRenderStandingCell(rowKey, rawValue, ariaLabel) {
-  const pos = miCoreGetStandingPositions(rowKey, rawValue);
-
-  return `
-    <div class="mi-standing-wrap">
-      <div class="mi-standing-bar" aria-hidden="true">
-        <span class="mi-standing-fill" style="width:${pos.fillPct}%;"></span>
-        <span class="mi-standing-median" style="left:${pos.medianPct}%;"></span>
-      </div>
-      <span class="mi-standing-sr sr-only">${ariaLabel}</span>
-    </div>
-  `;
 }
 
 function renderCoreProfileTable(team, tableId) {
@@ -12216,78 +11508,6 @@ function renderNeutralTable(team, mi, interactionsTotal, tableId, subtotalSpanId
   subtotalSpan.textContent = fmt(neutralSubtotal, 3);
 }
 
-function buildTeamSummary(team, opponent, result, side) {
-  const isA = side === 'A';
-
-  const coreRows = team.coreDetails || [];
-  let strongest = null, weakest = null;
-  if (coreRows.length) {
-    strongest = coreRows.reduce((best, r) => r.points > (best?.points ?? -Infinity) ? r : best, null);
-    weakest   = coreRows.reduce((worst, r) => r.points < (worst?.points ?? Infinity) ? r : worst, null);
-  }
-
-  const breadthHits = team.breadthHits ?? 0;
-  const offBreadth = Number(team.offBreadth ?? 0);
-  const defBreadth = Number(team.defBreadth ?? 0);
-  const resumeScore  = team.resumeR ?? 0;
-  const resumeTier   = team.resumeRTier || 'Average';
-
-  const marks = Array.isArray(team.profileMarks) ? team.profileMarks : [];
-  const severeCount   = marks.filter(m => m.includes('Severe')).length;
-  const moderateCount = marks.filter(m => m.includes('Moderate')).length;
-
-  const intSide = isA ? result.interactions.a : result.interactions.b;
-  const topInts = (intSide?.details || [])
-    .slice()
-    .sort((x, y) => Math.abs(y.points) - Math.abs(x.points))
-    .slice(0, 2);
-
-  const coreClause = (strongest && weakest)
-    ? `${strongest.label} is the main edge, while ${weakest.label} is the soft spot.`
-    : `Core Traits show this team’s main statistical shape.`;
-
-  const breadthParts = [];
-  if (Math.abs(offBreadth) > 0.0005) {
-    breadthParts.push(`offensive breadth ${offBreadth >= 0 ? 'adds' : 'subtracts'} ${fmt(offBreadth, 3)}`);
-  }
-  if (Math.abs(defBreadth) > 0.0005) {
-    breadthParts.push(`defensive breadth ${defBreadth >= 0 ? 'adds' : 'subtracts'} ${fmt(defBreadth, 3)}`);
-  }
-
-  const breadthClause = breadthParts.length
-    ? `${breadthHits} supportive drivers overall; ${breadthParts.join(' and ')}.`
-    : `Breadth adjustments are neutral on both sides of the ball.`;
-
-  const resumeClause = (resumeScore > 0.0001)
-    ? `${resumeTier} résumé adds +${fmt(resumeScore,3)}.`
-    : (resumeScore < -0.0001)
-      ? `${resumeTier} résumé subtracts ${fmt(resumeScore,3)}.`
-      : `${resumeTier} résumé is neutral.`;
-
-  const marksClause = (!marks.length)
-    ? `No Profile Marks — clean structural profile.`
-    : (severeCount > 0)
-      ? `${severeCount} Severe / ${moderateCount} Moderate marks flag volatility or structural risk.`
-      : `${moderateCount} Moderate marks flag matchup-sensitive weaknesses.`;
-
-  const interactionClause = (topInts.length)
-    ? `Biggest matchup swing: ${topInts.map(i => `${i.label} (${fmt(i.points,3)})`).join(', ')}.`
-    : `No major matchup leverage flagged.`;
-
-  return {
-    strongest,
-    weakest,
-    coreClause,
-    breadthClause,
-    resumeClause,
-    marksClause,
-    interactionClause,
-    severeCount,
-    moderateCount,
-    breadthHits
-  };
-}
-
 function renderTeamSide(side, result) {
   const isA    = side === 'A';
   const team   = isA ? result.a   : result.b;
@@ -12438,20 +11658,6 @@ function setCompareButtonEnabled(isEnabled) {
 
   btn.classList.toggle('compare-btn-disabled', !isEnabled);
   btn.classList.toggle('compare-btn-enabled',  isEnabled);
-}
-
-function miGetPreHubEls() {
-  return {
-    step1: document.getElementById('preStep1'),
-    step2: document.getElementById('preStep2'),
-    step3: document.getElementById('preStep3'),
-    text1: document.getElementById('preStepText1'),
-    text2: document.getElementById('preStepText2'),
-    text3: document.getElementById('preStepText3'),
-    st1: document.getElementById('preStepStatus1'),
-    st2: document.getElementById('preStepStatus2'),
-    st3: document.getElementById('preStepStatus3'),
-  };
 }
 
 function isCSVLoaded() {
@@ -12833,181 +12039,116 @@ function syncNextHalo() {
   }
 }
 
-async function loadOfficialDatasetFromUrl(url, filename) {
-  const statusEl = document.getElementById('status');
-  const preMatchup = document.getElementById('preMatchup');
+// Validate the complete post-First Four field before publishing any team.
+function validateOfficialField(headers, rows) {
+  const keys = headers.map(h => HEADER_MAP.get(_normHeader(h))).filter(Boolean);
+  const required = new Set(HEADER_MAP.values());
+  if (keys.length !== new Set(keys).size) throw Error('Duplicate field columns.');
+  const absent = [...required].filter(k => !keys.includes(k));
+  if (absent.length) throw Error('Missing column ' + absent[0] + '.');
 
-  try {
-    if (statusEl) {
-      statusEl.className = 'status warn';
-      statusEl.textContent = 'Loading dataset…';
+  const field = rows.filter(row => row.some(cell => cell.trim()));
+  if (field.length !== 64) throw Error('Expected 64 teams, received ' + field.length + '.');
+  const index = makeHeaderIndex(headers);
+  const names = new Set();
+  const slots = new Set();
+  const warnings = [];
+  const unbounded = new Set(['seed','ts','tempo','epr','scpg','sos','ftr','opp_ftr']);
+  for (const row of field) {
+    if (row.length !== headers.length) throw Error('Unexpected column count.');
+    const name = miDecodeEntities(row[index.name]).trim();
+    const id = name.toLowerCase();
+    if (!name || names.has(id) || id === '__proto__') throw Error('Missing or duplicate team name.');
+    names.add(id);
+    const region = normalizeRegionValue(row[index.region]);
+    const seed = Number(row[index.seed]);
+    const slot = region + '-' + seed;
+    if (!region || !Number.isInteger(seed) || seed < 1 || seed > 16 || slots.has(slot)) {
+      throw Error('Invalid or duplicate regional seed for ' + name + '.');
     }
-
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
-
-    const text = await res.text();
-
-    // 1) Load into the app (no user upload required)
-    const { headers, rows } = parseCSV(text);
-    RAW_ROWS = rows;
-
-    buildTeamsFromCSV(headers, rows);
-
-    const count = (TEAM_LIST || []).length;
-    updatePreMatchupHubProgress();
-    refreshCompareButtonState();
-
-    if (preMatchup) {
-      const isLoaded = count > 0;
-      if (isLoaded) preMatchup.classList.add('csv-loaded');
-      else preMatchup.classList.remove('csv-loaded');
-
-      // move the “next action” halo to the Steps card after dataset loads
-      syncNextHalo();
-    }
-
-    if (count > 0 && typeof miRenderFieldLeaders === 'function') {
-      miRenderFieldLeaders();
-    } else if (typeof miClearFieldLeaders === 'function') {
-      miClearFieldLeaders();
-    }
-
-    if (statusEl) {
-      if (count > 0) {
-        statusEl.className = 'status ok';
-        statusEl.textContent = `Loaded ${count} teams (${filename || 'dataset'})`;
-      } else {
-        statusEl.className = 'status warn';
-        statusEl.textContent = 'Dataset loaded, but 0 teams detected.';
+    slots.add(slot);
+    let games = 0;
+    for (const key of required) {
+      if (key === 'name' || key === 'region') continue;
+      const raw = row[index[key]];
+      const value = Number(raw);
+      const quadrant = /^q[1-4][wl]$/.test(key);
+      if (!raw.trim() || !Number.isFinite(value) || (quadrant && !Number.isInteger(value)) ||
+          (key !== 'scpg' && value < 0) || (key === 'sos' && value < 1) ||
+          (!quadrant && !unbounded.has(key) && value > 1)) {
+        throw Error('Invalid ' + key + ' for ' + name + '.');
+      }
+      if (quadrant) games += value;
+      // Free throws per field goal attempt is a ratio. Flag outliers without changing them.
+      if ((key === 'ftr' || key === 'opp_ftr') && value > 1) {
+        warnings.push(name + ' has an unusual ' + key.toUpperCase() + ' of ' + raw + '.');
       }
     }
-
-  } catch (err) {
-    console.error('[MI] Dataset load error:', err);
-    if (statusEl) {
-      statusEl.className = 'status error';
-      statusEl.textContent = `Dataset load error: ${err.message}`;
-    }
-    if (preMatchup) preMatchup.classList.remove('csv-loaded');
-
-    if (typeof miClearFieldLeaders === 'function') {
-      miClearFieldLeaders();
-    }
-
-    syncNextHalo();
+    if (!games) throw Error('Missing quadrant record for ' + name + '.');
   }
+  return { field, warnings };
 }
+
+let loadedFieldMeta = null;
 
 async function miHandleCanonicalDatasetChange() {
-  const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
-  const matchupBar = document.getElementById('matchupBar');
-
-  if (!datasetSelect) return;
-
-  const requestId = ++__MI_DATASET_CHANGE_SEQ;
-  const wasQuickEditing =
-    !!matchupBar &&
-    matchupBar.classList.contains('is-editing');
-
-  const url = datasetSelect.value;
-  const opt = datasetSelect.options[datasetSelect.selectedIndex];
-  const filename = opt?.getAttribute('data-filename') || 'MadnessIndex_Dataset.csv';
-
-  const syncDatasetDownloadState = () => {
-    if (!datasetDownloadBtn || !datasetSelect) return;
-
-    const hasSelection = !!datasetSelect.value;
-    datasetDownloadBtn.disabled = !hasSelection;
-    datasetDownloadBtn.classList.toggle('hidden', !hasSelection);
-
-    if (hasSelection) {
-      const selectedOpt = datasetSelect.options[datasetSelect.selectedIndex];
-      const niceName = selectedOpt?.textContent?.trim() || 'dataset';
-      datasetDownloadBtn.textContent = `Download: ${niceName}`;
-    } else {
-      datasetDownloadBtn.textContent = 'Download Dataset';
-    }
-  };
-
-  // Prevent overlapping dataset loads from fighting each other.
-  // The newest request always wins.
+  const select = document.getElementById('datasetSelect');
+  const status = document.getElementById('status');
+  const url = select.value;
+  const bar = document.getElementById('matchupBar');
+  const quick = bar?.classList.contains('is-editing');
+  hardResetWorkflow({
+    clearDatasetSelection: !url, preserveDatasetSelection: !!url,
+    statusText: url ? 'Loading tournament…' : 'Select a dataset to begin.'
+  });
+  if (!url) return false;
+  const requestId = __MI_DATASET_CHANGE_SEQ;
+  const current = () => requestId === __MI_DATASET_CHANGE_SEQ && select.value === url;
   __MI_DATASET_CHANGE_IN_FLIGHT = true;
-
   try {
-    // If the user clears the selection, return fully to pre-dataset state
-    if (!url) {
-      hardResetWorkflow({
-        clearDatasetSelection: true,
-        preserveDatasetSelection: false,
-        statusText: 'Select a dataset to begin.'
-      });
-
-      syncDatasetDownloadState();
-
-      if (wasQuickEditing && requestId === __MI_DATASET_CHANGE_SEQ) {
-        requestAnimationFrame(() => {
-          enterMatchupQuickEdit();
-
-          const quickDataset = document.getElementById('datasetSelectQuick');
-          if (quickDataset) quickDataset.value = '';
-        });
-      }
-
-      return;
+    const meta = miGetCurrentDatasetMeta();
+    if (!meta.season || url !== 'data/csvs/mi_' + meta.season + '_official.csv') {
+      throw Error('Invalid official season.');
     }
-
-    // Tear down old workflow first, but preserve the newly selected dataset value
-    hardResetWorkflow({
-      clearDatasetSelection: false,
-      preserveDatasetSelection: true,
-      statusText: 'Loading dataset…'
-    });
-
-    syncDatasetDownloadState();
-
-    await loadOfficialDatasetFromUrl(url, filename);
-
-    // Ignore stale completions if the user already picked another dataset
-    if (requestId !== __MI_DATASET_CHANGE_SEQ) return;
-
+    const path = url + '?v=' + MI_BUILD;
+    const response = await fetch(path, { cache: 'no-store' });
+    if (!response.ok) throw Error('Request failed (' + response.status + ').');
+    const text = await response.text();
+    if (!current()) return false;
+    const { headers, rows } = parseCSV(text);
+    const { field, warnings } = validateOfficialField(headers, rows);
+    loadedFieldMeta = Object.freeze(meta);
+    RAW_ROWS = field;
+    buildTeamsFromCSV(headers, field);
+    document.getElementById('preMatchup')?.classList.add('csv-loaded');
+    updatePreMatchupHubProgress();
+    refreshCompareButtonState();
+    syncNextHalo();
+    miRenderFieldLeaders();
+    const offline = response.headers.get('X-MI-Offline') === '1';
+    status.className = 'status ' + (warnings.length || offline ? 'warn' : 'ok');
+    status.textContent = [meta.season + ' · 64 teams', offline ? 'Offline copy' : '', ...warnings].filter(Boolean).join(' · ');
+    if (!offline && navigator.serviceWorker?.controller && window.caches) {
+      caches.open('mi-cache-' + MI_BUILD).then(cache => {
+        if (current()) return cache.put(path, new Response(text, { headers: { 'Content-Type': 'text/csv' } }));
+      }).catch(err => console.warn('Offline field refresh failed', err));
+    }
+    __MI_DATASET_CHANGE_IN_FLIGHT = false;
     persistWorkflowState();
-
-    // Rebuild quick edit only after the new dataset is fully canonical
-    if (wasQuickEditing) {
-      requestAnimationFrame(() => {
-        enterMatchupQuickEdit();
-
-        const quickDataset = document.getElementById('datasetSelectQuick');
-        if (quickDataset) {
-          quickDataset.value = datasetSelect.value || '';
-        }
-      });
-    }
+    if (quick) requestAnimationFrame(() => {
+      if (current() && bar.classList.contains('is-editing')) enterMatchupQuickEdit();
+    });
+    return true;
+  } catch (err) {
+    if (!current()) return false;
+    if (quick) exitMatchupQuickEdit();
+    hardResetWorkflow();
+    status.className = 'status error';
+    status.textContent = 'Could not load tournament. ' + err.message + ' Select a season to retry.';
+    return false;
   } finally {
-    if (requestId === __MI_DATASET_CHANGE_SEQ) {
-      __MI_DATASET_CHANGE_IN_FLIGHT = false;
-    }
+    if (requestId === __MI_DATASET_CHANGE_SEQ) __MI_DATASET_CHANGE_IN_FLIGHT = false;
   }
-}
-
-function triggerCsvDownload(csvText, filename) {
-  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename || 'MadnessIndex_Dataset.csv';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(a.href);
-}
-
-async function downloadDatasetFromUrl(url, filename) {
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
-  const text = await res.text();
-  triggerCsvDownload(text, filename);
 }
 
 /* =========================================================
@@ -13031,6 +12172,7 @@ function miFormatSnapDelta(value) {
 }
 
 function miGetCurrentDatasetMeta() {
+  if (loadedFieldMeta) return loadedFieldMeta;
   const datasetSelect = document.getElementById('datasetSelect');
   if (!datasetSelect) {
     return {
@@ -13068,9 +12210,7 @@ function miGetCurrentDatasetMeta() {
 function miGetResumeSystemForSeason(season) {
   const yr = Number(season);
 
-  if (!Number.isFinite(yr)) {
-    return 'quadrant';
-  }
+  if (!Number.isInteger(yr) || yr < 2011 || yr === 2020) return null;
 
   return yr <= 2019 ? 'legacy' : 'quadrant';
 }
@@ -13082,10 +12222,6 @@ function miGetCurrentResumeSystem() {
 
 function miDatasetUsesLegacyResume() {
   return miGetCurrentResumeSystem() === 'legacy';
-}
-
-function miDatasetUsesQuadrantResume() {
-  return miGetCurrentResumeSystem() === 'quadrant';
 }
 
 function miGetRoundLabelSafe(roundCode) {
@@ -13722,16 +12858,6 @@ function miGetCurrentResultForShare() {
   return window.LAST_RESULT || null;
 }
 
-function miRoundLabelFromCode(code) {
-  if (!code) return 'Round N/A';
-  if (typeof getRoundLabelFromCode === 'function') return getRoundLabelFromCode(code);
-  return code;
-}
-
-function miSafeNum(v, fallback = 0) {
-  return Number.isFinite(v) ? v : fallback;
-}
-
 function miCanvasToBlob(canvas, type = 'image/png', quality = 0.92) {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -13827,17 +12953,7 @@ async function miShareCurrentSnap() {
 // ========== EVENT WIRING & DOM READY ==========
 
 function setupEventListeners() {
-  // ---- CSV upload ----
-  const fileInput =
-    document.getElementById('csvFile') ||
-    document.getElementById('csvUpload') ||
-    document.getElementById('dataFile') ||
-    document.querySelector('input[type="file"]');
-
-  const statusEl = document.getElementById('status');
-
   const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
 
   const datasetWrap = document.querySelector('.dataset-select-wrap');
   if (datasetSelect && datasetWrap) {
@@ -13854,130 +12970,7 @@ function setupEventListeners() {
     );
   }
 
-  // --- Helper: sync download button (only if it exists) ---
-  const syncDatasetDownloadState = () => {
-    if (!datasetDownloadBtn || !datasetSelect) return;
-
-    const hasSelection = !!datasetSelect.value;
-    datasetDownloadBtn.disabled = !hasSelection;
-    datasetDownloadBtn.classList.toggle('hidden', !hasSelection);
-
-    if (hasSelection) {
-      const opt = datasetSelect.options[datasetSelect.selectedIndex];
-      const niceName = opt?.textContent?.trim() || 'dataset';
-      datasetDownloadBtn.textContent = `Download: ${niceName}`;
-    }
-  };
-
-  // ✅ ALWAYS auto-load when a dataset is selected (download button not required)
-  if (datasetSelect) {
-    datasetSelect.addEventListener('change', async () => {
-      await miHandleCanonicalDatasetChange();
-    });
-  }
-
-  // ✅ ONLY wire download behavior if the button exists
-  if (datasetSelect && datasetDownloadBtn) {
-    // initialize state (hidden until selection)
-    syncDatasetDownloadState();
-
-    datasetDownloadBtn.addEventListener('click', async () => {
-      const url = datasetSelect.value;
-      const opt = datasetSelect.options[datasetSelect.selectedIndex];
-      const filename = opt?.getAttribute('data-filename') || 'MadnessIndex_Dataset.csv';
-      if (!url) return;
-
-      try {
-        datasetDownloadBtn.disabled = true;
-        await downloadDatasetFromUrl(url, filename);
-      } catch (err) {
-        console.error('[MI] Dataset download error:', err);
-        const statusEl = document.getElementById('status');
-        if (statusEl) {
-          statusEl.className = 'status error';
-          statusEl.textContent = `Download error: ${err.message}`;
-        }
-      } finally {
-        datasetDownloadBtn.disabled = false;
-      }
-    });
-  }
-
-  if (!fileInput) {
-    console.warn('[MI] No file input found.');
-    if (statusEl) {
-      statusEl.className = 'status error';
-      statusEl.textContent = 'No file input found in HTML.';
-    }
-  } else {
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const preMatchup = document.getElementById('preMatchup');
-
-        try {
-          const { headers, rows } = parseCSV(ev.target.result);
-          RAW_ROWS = rows;
-          console.log('[MI] CSV headers:', headers);
-          console.log('[MI] First data row:', rows[0]);
-
-          buildTeamsFromCSV(headers, rows);
-
-          const count = (TEAM_LIST || []).length;
-          console.log('[MI] Teams parsed:', count);
-          updatePreMatchupHubProgress();
-          refreshCompareButtonState();
-
-          if (preMatchup) {
-            const isLoaded = count > 0;
-
-            if (isLoaded) preMatchup.classList.add('csv-loaded');
-            else preMatchup.classList.remove('csv-loaded');
-          }
-
-          syncNextHalo();
-
-          if (count > 0 && typeof miRenderFieldLeaders === 'function') {
-            miRenderFieldLeaders();
-          } else if (typeof miClearFieldLeaders === 'function') {
-            miClearFieldLeaders();
-          }
-
-          if (statusEl) {
-            if (count > 0) {
-              statusEl.className = 'status ok';
-              statusEl.textContent = `Loaded ${count} teams`;
-            } else {
-              statusEl.className = 'status warn';
-              statusEl.textContent = 'CSV parsed, but 0 teams detected. Check the Team column header.';
-            }
-          }
-        } catch (err) {
-          console.error('[MI] CSV parse error:', err);
-
-          if (preMatchup) {
-            preMatchup.classList.remove('csv-loaded');
-          }
-
-          if (typeof miClearFieldLeaders === 'function') {
-            miClearFieldLeaders();
-          }
-
-          syncNextHalo();
-
-          if (statusEl) {
-            statusEl.className = 'status error';
-            statusEl.textContent = `CSV parse error: ${err.message}`;
-          }
-        }
-      };
-
-      reader.readAsText(file);
-    });
-  }
+  datasetSelect?.addEventListener('change', miHandleCanonicalDatasetChange);
 
   const compareBtn =
     document.getElementById('compareBtn') ||
@@ -14960,7 +13953,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '45';
+const MI_BUILD = '46';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
@@ -14992,7 +13985,7 @@ function bootMadnessIndex() {
     }
 
     miSyncGlossaryToMatchupState();
-    restoreWorkflowState();
+    await restoreWorkflowState();
     updatePreMatchupHubProgress();
   };
 
@@ -15001,7 +13994,7 @@ function bootMadnessIndex() {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
       .then((registration) => {
         console.log('[MI] Service worker registered:', registration.scope);
       })

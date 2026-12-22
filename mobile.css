@@ -323,14 +323,6 @@
     display: none;
   }
 
-  .or-divider {
-    display: none;
-  }
-
-  .controls-card.is-primary-entry .file-label.file-label--manual {
-    display: none;
-  }
-
   #preMatchupHub .pre-step{
     grid-template-columns: 22px minmax(0, 1fr) !important;
     grid-template-areas: "num copy status"!important;
@@ -390,7 +382,6 @@
   .round-btn,
   .sandbox-toggle,
   select,
-  input[type="file"],
   .matchup-quick-run,
   .matchup-quick-cancel {
     min-height: 44px !important;
@@ -3397,14 +3388,10 @@
     padding: 0 !important;
   }
 
-  #datasetCard #status {
+  #datasetCard #status.ok {
     display: none;
   }
   
-  .file-label {
-    display: none;
-  }
-
   #interactionsSection .volatility-threshold-text {
    display: none !important
   }

@@ -1,99 +1,72 @@
-const MI_BUILD = '45';
+const MI_BUILD = '46';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
-
-const MI_ASSETS = [
-  './',
-  './index.html',
-  './styles2.css?v=45',
-  './mobile.css?v=45',
-  './madness_index.js?v=45',
-  './copy.json?v=45',
-  './manifest.json?v=45',
-  './data/branding/team_branding.json?v=45',
-  './assets/img/logos/madness-index-home-logo.png',
-  './assets/img/logos/mi-app-icon-192.png',
-  './assets/img/logos/mi-app-icon-512.png',
-  './data/csvs/mi_2016_official.csv',
-  './data/csvs/mi_2017_official.csv',
-  './data/csvs/mi_2018_official.csv',
-  './data/csvs/mi_2019_official.csv',
-  './data/csvs/mi_2021_official.csv',
-  './data/csvs/mi_2022_official.csv',
-  './data/csvs/mi_2023_official.csv',
-  './data/csvs/mi_2024_official.csv',
-  './data/csvs/mi_2025_official.csv',
-  './data/csvs/mi_2026_official.csv'
+const asset = name => new URL(name, self.registration.scope).href;
+const versioned = name => asset(name + '?v=' + MI_BUILD);
+const fields = new Set(
+  Array.from({ length: 16 }, (_, i) => 2011 + i)
+    .filter(year => year !== 2020)
+    .map(year => versioned('data/csvs/mi_' + year + '_official.csv'))
+);
+const shell = [
+  asset('index.html'),
+  ...['styles2.css', 'mobile.css', 'madness_index.js', 'copy.json', 'manifest.json',
+    'data/branding/team_branding.json', 'data/metadata/seed_displacement_benchmarks.json'
+  ].map(versioned),
+  ...['madness-index-home-logo.png', 'mi-app-icon-192.png', 'mi-app-icon-512.png']
+    .map(name => asset('assets/img/logos/' + name))
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(MI_CACHE_NAME);
-    const results = await Promise.allSettled(
-      MI_ASSETS.map(async (asset) => {
-        const req = new Request(asset, { cache: 'reload' });
-        const res = await fetch(req);
-        if (!res.ok) throw new Error(`${asset} -> ${res.status}`);
-        await cache.put(req, res.clone());
-      })
-    );
-    const failures = results.filter(r => r.status === 'rejected');
-    if (failures.length) {
-      console.warn('[MI SW] Precache failures:', failures.map(f => f.reason));
-    }
-    self.skipWaiting(); // ← MOVE IT HERE, inside the waitUntil
+    // Activate only after every required response has arrived.
+    await cache.addAll([...shell, ...fields].map(url => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
   })());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) => {
-          if (key !== MI_CACHE_NAME) return caches.delete(key);
-        })
-      )
-    ).then(() => self.clients.claim()) // ← MOVE claim() here, AFTER cache cleanup
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => /^mi-cache-\d+$/.test(name) && name !== MI_CACHE_NAME)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  const url = new URL(req.url);
-
-  // Only handle normal web GET requests
-  if (req.method !== 'GET') return;
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-  // For page navigations: network first, then fall back to cached index.html
+async function serve(req) {
+  const cache = await caches.open(MI_CACHE_NAME);
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).catch(() => caches.match('./index.html'))
-    );
-    return;
+    try {
+      return await fetch(req, { cache: 'no-cache' });
+    } catch (error) {
+      return (await cache.match(asset('index.html'))) || Response.error();
+    }
   }
-
-  // For same-origin static assets/data: cache first, then network, no HTML fallback
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-
-        return fetch(req).then((response) => {
-          // Only cache successful basic responses
-          if (
-            response &&
-            response.status === 200 &&
-            response.type === 'basic'
-          ) {
-            const clone = response.clone();
-            caches.open(MI_CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return response;
-        });
-      })
-    );
-    return;
+  if (fields.has(req.url)) {
+    // The page refreshes the offline copy only after validating the response.
+    try {
+      return await fetch(req, { cache: 'no-store' });
+    } catch (error) {
+      const saved = await cache.match(req);
+      if (!saved) return Response.error();
+      return new Response(saved.body, {
+        headers: { 'Content-Type': 'text/csv', 'X-MI-Offline': '1' }
+      });
+    }
   }
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const response = await fetch(req);
+  if (response.ok && response.type === 'basic' && req.destination === 'image') {
+    await cache.put(req, response.clone()).catch(() => {});
+  }
+  return response;
+}
 
-  // Ignore cross-origin requests entirely
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method === 'GET' && req.url.startsWith(self.registration.scope)) {
+    event.respondWith(serve(req));
+  }
 });
