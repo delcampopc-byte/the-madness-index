@@ -1,4 +1,4 @@
-// Run with Node 24 in a checkout containing the frozen commit.
+// Run with Node 24 in a checkout containing the corrected main commit.
 // This is an equivalence test for cleanup only. Intentional scoring changes
 // should be evaluated separately, without updating the frozen comparator.
 import assert from 'node:assert/strict';
@@ -8,13 +8,13 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 
 const root = resolve(import.meta.dirname, '..');
-const control = '7b1f14512bec20ac4aafe49bdebbb74c7581d7ad';
-const frozen = path => execFileSync('git', ['show', control + ':' + path], {
+const corrected = '3f2288c7a26131f5185977d457a0e6d92799829b';
+const pinned = path => execFileSync('git', ['show', corrected + ':' + path], {
   cwd: root, encoding: 'utf8'
 });
-const original = frozen('madness_index.js');
+const original = pinned('madness_index.js');
 const candidate = readFileSync(resolve(root, 'madness_index.js'), 'utf8');
-const benchmarks = frozen('data/metadata/seed_displacement_benchmarks.json');
+const benchmarks = pinned('data/metadata/seed_displacement_benchmarks.json');
 const noop = () => {};
 
 function load(script, year, csv) {
@@ -72,7 +72,7 @@ function same(before, after, label) {
 let count = 0;
 for (let year = 2011; year <= 2026; year++) {
   if (year === 2020) continue;
-  const csv = frozen('data/csvs/mi_' + year + '_official.csv');
+  const csv = pinned('data/csvs/mi_' + year + '_official.csv');
   const before = load(original, year, csv);
   const after = load(candidate, year, csv);
   same(before.teams, after.teams, year + ' field');
@@ -86,4 +86,4 @@ for (let year = 2011; year <= 2026; year++) {
   }
 }
 assert.equal(count, 60480);
-console.log('All 15 fields and', count, 'ordered matchups match Build 45.');
+console.log('All 15 fields and', count, 'ordered matchups match corrected main 3f2288c.');

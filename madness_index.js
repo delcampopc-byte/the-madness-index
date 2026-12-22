@@ -4287,7 +4287,7 @@ function resolveInteractionChannel({
 
 function computeTurnoverPressure(a, b, gate) {
   const forceA =
-    0.55 * getZ(a, 'opp_to') +
+    0.55 * getZ(a, 'otpp') +
     0.25 * getZ(a, 'spp') +
     0.20 * getZ(a, 'opp_ast_poss', true);
 
@@ -4296,7 +4296,7 @@ function computeTurnoverPressure(a, b, gate) {
     0.25 * getZ(b, 'opp_ast_poss');
 
   const forceB =
-    0.55 * getZ(b, 'opp_to') +
+    0.55 * getZ(b, 'otpp') +
     0.25 * getZ(b, 'spp') +
     0.20 * getZ(b, 'opp_ast_poss', true);
 
