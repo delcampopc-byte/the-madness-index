@@ -1181,11 +1181,11 @@
 
   "bellarmine": {
     "team": "Bellarmine",
-    "aliases": ["", ""],
-    "shortName": "",
-    "primary": "#",
-    "secondary": "#",
-    "tertiary": "#",
+    "aliases": ["Bellarmine", "Bellarmine Knights"],
+    "shortName": "Bellarmine",
+    "primary": "#752936",
+    "secondary": "#B3B3B3",
+    "tertiary": "#FFFFFF",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/91.png"
   },
 
@@ -1394,7 +1394,7 @@
     "aliases": ["FAU", "Florida Atlantic", "FAU Owls", "Florida Atlantic Owls"],
     "shortName": "FAU",
     "primary": "#003366",
-    "secondary": "#CC00000",
+    "secondary": "#CC0000",
     "tertiary": "#8A8D8F",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2226.png"
   },
@@ -1600,11 +1600,12 @@
   },
 
   "le-moyne": {
-    "team": "",
-    "aliases": ["", ""],
-    "shortName": "",
-    "primary": "#",
-    "secondary": "#",
+    "team": "Le Moyne",
+    "aliases": ["Le Moyne", "Le Moyne Dolphins"],
+    "shortName": "Le Moyne",
+    "primary": "#006838",
+    "secondary": "#B09247",
+    "tertiary": "#FFFFFF",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/.png"
   },
 
@@ -1659,12 +1660,12 @@
   },
 
   "lindenwood": {
-    "team": "",
-    "aliases": ["", ""],
-    "shortName": "",
-    "primary": "#",
-    "secondary": "#",
-    "tertiary": "#",
+    "team": "Lindenwood",
+    "aliases": ["Lindenwood", "Lindenwood Lions"],
+    "shortName": "Lindenwood",
+    "primary": "#B5A36A",
+    "secondary": "#000000",
+    "tertiary": "#FFFFFF",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2518.png"
   },
 
@@ -1829,11 +1830,12 @@
   },
 
   "north-florida": {
-    "team": "",
-    "aliases": ["", ""],
-    "shortName": "",
-    "primary": "#",
-    "secondary": "#",
+    "team": "North Florida",
+    "aliases": ["North Florida", "North Florida Osprey"],
+    "shortName": "North Florida",
+    "primary": "#0A233F",
+    "secondary": "#A7A8A9",
+    "tertiary": "#FFFFFF",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2451.png"
   },
 
@@ -1978,12 +1980,12 @@
   },
 
   "south-dakota": {
-    "team": "",
-    "aliases": ["", ""],
-    "shortName": "",
-    "primary": "#",
-    "secondary": "#",
-    "tertiary": "#",
+    "team": "South Dakota",
+    "aliases": ["South Dakota", "South Dakota Coyotes"],
+    "shortName": "South Dakota",
+    "primary": "#D21533",
+    "secondary": "#B4B6B8",
+    "tertiary": "#000000",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2583.png"
   },
 
@@ -2283,7 +2285,7 @@
     "shortName": "Winthrop",
     "primary": "#660000",
     "secondary": "#F0B323",
-    "tertiary": "#FFFFF",
+    "tertiary": "#FFFFFF",
     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2737.png"
   },
 
