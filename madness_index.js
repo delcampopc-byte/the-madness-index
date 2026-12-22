@@ -6442,6 +6442,7 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   renderVolatilityMeter(result);
   renderInteractionsConsole(result);
   renderSummary(result);
+  renderCourtside(result);
   
   miApplyCanonicalTeamHeaderBranding(a.name, b.name);
   miApplyScorebugAmbientBranding(a.name, b.name);
@@ -13268,7 +13269,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '49';
+const MI_BUILD = '50';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");

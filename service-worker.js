@@ -1,4 +1,4 @@
-const MI_BUILD = '49';
+const MI_BUILD = '50';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = name => new URL(name, self.registration.scope).href;
 const versioned = name => asset(name + '?v=' + MI_BUILD);
@@ -9,7 +9,7 @@ const fields = new Set(
 );
 const shell = [
   asset('index.html'),
-  ...['styles2.css', 'mobile.css', 'madness_index.js', 'copy.json', 'manifest.json',
+  ...['courtside.css', 'courtside.js', 'styles2.css', 'mobile.css', 'madness_index.js', 'copy.json', 'manifest.json',
     'data/branding/team_branding.json', 'data/metadata/seed_displacement_benchmarks.json'
   ].map(versioned),
   ...['madness-index-home-logo.png', 'mi-app-icon-192.png', 'mi-app-icon-512.png']
