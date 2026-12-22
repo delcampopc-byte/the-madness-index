@@ -1126,25 +1126,6 @@ body{
 
 /* ========== TOP CONTROLS LAYOUT ========== */
 
-/* CSV spec reveal button */
-.csv-spec-btn{
-  margin-top: 6px;
-  padding: 6px 10px;
-  border-radius: var(--mi-radius-pill);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(2, 6, 23, 0.35);
-  color: rgba(226, 232, 240, 0.92);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-}
-
-.csv-spec-btn:hover{
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.08);
-}
-
 .top-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1167,7 +1148,7 @@ body{
 
 .controls-card { position: relative; overflow: visible; }
 
-/* ===== Primary Entry Card (CSV Upload) ===== */
+/* ===== Primary Entry Card (Official tournament) ===== */
 .controls-card.is-primary-entry {
   display: flex;
   flex-direction: column;
@@ -1212,25 +1193,6 @@ body{
   height: 44px;            /* match button */
   padding: 10px 12px;
   border-radius: 12px;
-}
-
-/* Quiet fallback upload (still available, not the headline) */
-.controls-card.is-primary-entry .file-label.file-label--manual{
-  width: 100%;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.controls-card.is-primary-entry .file-label.file-label--manual::before{
-  display: none;
 }
 
 /* Controls */
@@ -1325,13 +1287,6 @@ body{
   margin: 0;
 }
 
-/* Header variant: tighter, sits cleanly on the right */
-.csv-spec-btn.csv-spec-btn--head{
-  margin-top: 0;                 /* overrides existing margin-top */
-  padding: 6px 10px;
-  white-space: nowrap;
-}
-
 .controls-card.is-primary-entry .status:empty{
   display: none;
 }
@@ -1388,139 +1343,6 @@ body{
   background: rgba(34, 197, 94, 0.95);
   box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
 }
-
-/* ============================= */
-/*   Advanced Upload Button UI   */
-/* ============================= */
-
-.controls-card.is-primary-entry .file-label{
-  --btn-bg: rgba(12, 18, 36, 0.85);
-
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 8px;
-  height: 100%;
-  min-height: 180px;
-  gap: 5px;
-
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.015em;
-  color: rgba(230, 236, 243, 0.98);
-
-  background:
-    radial-gradient(120% 140% at 50% -20%,
-      var(--mi-brand-blue-a08),
-      transparent 62%
-    ),
-    var(--btn-bg);
-
-  border: 1px solid var(--mi-brand-blue-a28);
-  border-radius: 14px;
-
-  /* critical: remove glass sampling drift */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-
-  box-sizing: border-box;
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.40),
-    0 0 0 1px rgba(255,255,255,0.06) inset;
-
-  cursor: pointer;
-  user-select: none;
-  overflow: hidden;
-
-  transition:
-    transform 180ms ease-in-out,
-    box-shadow 180ms ease,
-    border-color 180ms ease,
-    background 180ms ease;
-}
-
-/* Subtle highlight pulse */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Hover interactions */
-.controls-card.is-primary-entry .file-label:hover {
-  transform: translateY(-3px) scale(1.02);
-  border-color: var(--border-glow);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.5),
-    0 0 12px var(--border-glow),
-    0 0 2px rgba(56, 189, 248, 0.25) inset;
-  background: rgba(10, 15, 32, 0.90);
-}
-
-/* Press feedback */
-.controls-card.is-primary-entry .file-label:active {
-  transform: scale(0.98);
-  box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.35),
-    0 0 8px rgba(56, 189, 248, 0.4);
-}
-
-.controls-card.is-primary-entry .file-label:focus-within{
-  border-color: var(--mi-brand-blue-a45);
-  box-shadow:
-    0 0 0 3px var(--mi-brand-blue-a18),
-    0 12px 25px rgba(0, 0, 0, 0.40);
-}
-
-/* Secondary button: make it look intentionally “optional,” but still premium */
-.controls-card.is-primary-entry .csv-spec-btn{
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 999px;
-
-  border: 1px solid rgba(148,163,184,0.22);
-  background:
-    linear-gradient(180deg, rgba(2,6,23,0.40), rgba(2,6,23,0.22));
-
-  color: rgba(226,232,240,0.86);
-  font-size: 12px;
-  font-weight: 650;
-
-  transition:
-    transform 160ms ease,
-    border-color 160ms ease,
-    background 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.controls-card.is-primary-entry .csv-spec-btn:hover{
-  transform: translateY(-1px);
-  border-color: var(--mi-brand-blue-a28);
-  background:
-    linear-gradient(180deg, var(--mi-brand-blue-a08), rgba(2,6,23,0.22));
-  box-shadow: 0 10px 22px rgba(0,0,0,0.40);
-}
-
-.controls-card.is-primary-entry .csv-spec-btn:active{
-  transform: translateY(0);
-}
-
-.file-label {
-  display: inline-flex;
-  text-align: center;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px dashed var(--mi-brand-blue-a12, 0.22);
-  cursor: pointer;
-  font-size: 12px;
-  color: #cbd5f5;
-  background: rgba(15, 23, 42, 0.96);
-}
-.file-label input[type="file"] { display: none; }
 
 .btn {
   border: none;
@@ -5220,14 +5042,7 @@ explain-table td:first-child{
   line-height: 1.1;
 }
 
-.controls-card.is-primary-entry .csv-spec-btn{
-  margin-top: -2px;      /* lifts pill into the same “header row” */
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-}
-
-/* Two-column control grid */
+/* Tournament selector */
 .controls-card.is-primary-entry .controls-grid{
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -5250,21 +5065,6 @@ explain-table td:first-child{
   width: 100%;
   height: 44px;
   border-radius: 12px;
-}
-
-/* Right: manual upload (match size/weight of select) */
-.controls-card.is-primary-entry .file-label.file-label--manual{
-  width: 100%;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: nowrap;
 }
 
 /* ===========================
@@ -5357,23 +5157,10 @@ explain-table td:first-child{
   justify-content: center;
 }
 
-/* Stack dropdown + upload button vertically (tighter + cleaner) */
 .controls-card.is-primary-entry .controls-grid{
   grid-template-columns: 1fr;    /* was 1fr 1fr */
   gap: 10px;
   align-items: start;
-}
-
-/* Shrink the upload button text so it doesn't dominate */
-.controls-card.is-primary-entry .file-label.file-label--manual span{
-  font-size: 14px;
-  letter-spacing: 0.02em;
-}
-
-/* Optional: make the upload button feel less “billboard” */
-.controls-card.is-primary-entry .file-label.file-label--manual{
-  height: 42px;
-  min-height: 42px;
 }
 
 /* ================================
@@ -5638,30 +5425,6 @@ explain-table td:first-child{
 
 /* 1) While NOT loaded, keep the halo on the primary entry (you already do this) */
 /* .controls-card.is-primary-entry is currently your “halo” card via border/box-shadow. :contentReference[oaicite:3]{index=3} */
-
-/* OR divider between dataset dropdown and manual upload */
-.or-divider{
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0 2px;
-  opacity: 0.9;
-}
-
-.or-divider::before,
-.or-divider::after{
-  content: "";
-  height: 1px;
-  background: rgba(148, 163, 184, 0.22);
-}
-
-.or-divider span{
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: rgba(226, 232, 240, 0.70);
-}
 
 /* ================================
    PRE-SETUP RIGHT TILE: single-box 3-row layout
@@ -10923,7 +10686,7 @@ body{
   margin: 0;
 }
 
-/* ===== Primary Entry Card (CSV Upload) — Tier 2 with restrained brand emphasis ===== */
+/* ===== Primary Entry Card (Official tournament) — Tier 2 with restrained brand emphasis ===== */
 .controls-card.is-primary-entry{
   display: flex;
   flex-direction: column;
@@ -22666,15 +22429,6 @@ section.profile-section.flip-tile .subtotal-row.profile-subtotal-row {
   border-color: rgba(16, 185, 129, 0.60) !important;
 }
 
-#preSetupRow:has(#mcRow1.is-primary-entry) #datasetCard .or-divider,
-#preSetupRow:has(#mcRow1.is-primary-entry) #datasetCard .file-label.file-label--manual,
-#preSetupRow:has(#mcRow2.is-primary-entry) #datasetCard .or-divider,
-#preSetupRow:has(#mcRow2.is-primary-entry) #datasetCard .file-label.file-label--manual,
-#preSetupRow:has(#mcRow3.is-primary-entry) #datasetCard .or-divider,
-#preSetupRow:has(#mcRow3.is-primary-entry) #datasetCard .file-label.file-label--manual {
-  display: none !important;
-}
-
 #entry-screen #miInstallBtn,
 #entry-screen #miInstallHelp {
   display: none !important;
@@ -24463,4 +24217,14 @@ section.profile-section.flip-tile .subtotal-row.profile-subtotal-row {
 
 .pre-hub-steps.pre-hub-status-grid {
   margin-top: 0 !important;
+}
+
+#datasetCard .controls-grid { grid-template-columns: minmax(0, 1fr); }
+#datasetCard #status:is(.error, .warn) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  color: #ffe5ac;
+  background: #352812;
 }

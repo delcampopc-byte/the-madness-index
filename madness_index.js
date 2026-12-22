@@ -38,7 +38,7 @@ async function loadTeamBranding() {
 
 async function loadSeedDisplacementBenchmarks() {
   try {
-    const res = await fetch('data/metadata/seed_displacement_benchmarks.json', { cache: 'no-store' });
+    const res = await fetch(`data/metadata/seed_displacement_benchmarks.json?v=${MI_BUILD}`, { cache: 'no-store' });
 
     if (!res.ok) {
       throw new Error(`Seed displacement benchmark load failed: ${res.status}`);
@@ -1013,7 +1013,9 @@ function showVerdictShell() {
   vs.classList.remove('hidden');
 }
 
+let workflowReady = false;
 function persistWorkflowState() {
+  if (!workflowReady || __MI_DATASET_CHANGE_IN_FLIGHT) return;
   const datasetSelect = document.getElementById('datasetSelect');
   const teamASelect = document.getElementById('teamA');
   const teamBSelect = document.getElementById('teamB');
@@ -1028,7 +1030,8 @@ function persistWorkflowState() {
   localStorage.setItem('miWorkflowState', JSON.stringify(state));
 }
 
-function restoreWorkflowState() {
+async function restoreWorkflowState() {
+  workflowReady = true;
   const raw = localStorage.getItem('miWorkflowState');
   if (!raw) return;
 
@@ -1042,22 +1045,31 @@ function restoreWorkflowState() {
 
     if (datasetSelect && state.dataset) {
       datasetSelect.value = state.dataset;
+      datasetSelect.dispatchEvent(new Event('mi:sync'));
+      if (!datasetSelect.value || !(await miHandleCanonicalDatasetChange())) return;
+    } else {
+      return;
     }
 
     if (teamASelect && state.teamA) {
       teamASelect.value = state.teamA;
+      teamASelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     if (teamBSelect && state.teamB) {
       teamBSelect.value = state.teamB;
+      teamBSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    if (state.round) {
+    if (state.round && teamASelect?.value && teamBSelect?.value) {
       CURRENT_ROUND = state.round;
+      updateRoundOptionsForCurrentSeeds();
       if (roundBtn && typeof getRoundLabelFromCode === 'function') {
         roundBtn.textContent = getRoundLabelFromCode(CURRENT_ROUND);
       }
     }
+    refreshCompareButtonState();
+    persistWorkflowState();
   } catch (err) {
     console.warn('[MI] Workflow state restore failed:', err);
   }
@@ -1277,6 +1289,7 @@ function ensureCustomDatasetDropdown(selectEl, wrapEl, placeholderText = 'Select
       }
     });
 
+    selectEl.addEventListener('mi:sync', () => { syncLabel(); rebuildPanel(); });
     selectEl.addEventListener('change', () => {
       syncLabel();
       rebuildPanel();
@@ -1300,6 +1313,9 @@ function ensureCustomDatasetDropdown(selectEl, wrapEl, placeholderText = 'Select
 }
 
 function hardResetWorkflow(options = {}) {
+  ++__MI_DATASET_CHANGE_SEQ;
+  __MI_DATASET_CHANGE_IN_FLIGHT = false;
+  loadedFieldMeta = null;
   const {
     clearDatasetSelection = true,
     preserveDatasetSelection = false,
@@ -1340,18 +1356,12 @@ function hardResetWorkflow(options = {}) {
   // 3) Reset dataset controls
   // -----------------------------
   const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
   const statusEl = document.getElementById('status');
   const preMatchup = document.getElementById('preMatchup');
 
   if (datasetSelect && !preserveDatasetSelection && clearDatasetSelection) {
     datasetSelect.value = '';
-  }
-
-  if (datasetDownloadBtn) {
-    datasetDownloadBtn.disabled = true;
-    datasetDownloadBtn.classList.add('hidden');
-    datasetDownloadBtn.textContent = 'Download Dataset';
+    datasetSelect.dispatchEvent(new Event('mi:sync'));
   }
 
   if (statusEl) {
@@ -1477,7 +1487,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Version 2.0 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.33 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -2962,6 +2972,7 @@ function parseCSV(text) {
       cur += ch;
     }
   }
+  if (inQuotes) throw Error('Unclosed CSV field.');
   if (cur.length || row.length) { pushCell(); rows.push(row); }
 
   const headers = (rows.shift() || []).map(h => h.trim());
@@ -10555,8 +10566,17 @@ function exitMatchupQuickEdit() {
 
   slotA && (slotA.innerHTML = '');
   slotB && (slotB.innerHTML = '');
-  slotD?.setAttribute('aria-hidden', 'true');
+  if (slotD) slotD.replaceChildren();
   slotR && (slotR.innerHTML = '');
+
+  // After a season change there is no previous matchup to return to.
+  if (!window.LAST_RESULT) {
+    matchupBar.classList.remove('visible');
+    document.getElementById('preSetupRow')?.classList.remove('collapsed');
+    document.getElementById('postMatchup')?.classList.add('hidden');
+    document.getElementById('preMatchup')?.classList.remove('hidden');
+    miSyncGlossaryToMatchupState();
+  }
 
   const roundDropdown = document.getElementById('roundDropdown');
   if (roundDropdown) roundDropdown.classList.add('hidden');
@@ -12019,181 +12039,116 @@ function syncNextHalo() {
   }
 }
 
-async function loadOfficialDatasetFromUrl(url, filename) {
-  const statusEl = document.getElementById('status');
-  const preMatchup = document.getElementById('preMatchup');
+// Validate the complete post-First Four field before publishing any team.
+function validateOfficialField(headers, rows) {
+  const keys = headers.map(h => HEADER_MAP.get(_normHeader(h))).filter(Boolean);
+  const required = new Set(HEADER_MAP.values());
+  if (keys.length !== new Set(keys).size) throw Error('Duplicate field columns.');
+  const absent = [...required].filter(k => !keys.includes(k));
+  if (absent.length) throw Error('Missing column ' + absent[0] + '.');
 
-  try {
-    if (statusEl) {
-      statusEl.className = 'status warn';
-      statusEl.textContent = 'Loading dataset…';
+  const field = rows.filter(row => row.some(cell => cell.trim()));
+  if (field.length !== 64) throw Error('Expected 64 teams, received ' + field.length + '.');
+  const index = makeHeaderIndex(headers);
+  const names = new Set();
+  const slots = new Set();
+  const warnings = [];
+  const unbounded = new Set(['seed','ts','tempo','epr','scpg','sos','ftr','opp_ftr']);
+  for (const row of field) {
+    if (row.length !== headers.length) throw Error('Unexpected column count.');
+    const name = miDecodeEntities(row[index.name]).trim();
+    const id = name.toLowerCase();
+    if (!name || names.has(id) || id === '__proto__') throw Error('Missing or duplicate team name.');
+    names.add(id);
+    const region = normalizeRegionValue(row[index.region]);
+    const seed = Number(row[index.seed]);
+    const slot = region + '-' + seed;
+    if (!region || !Number.isInteger(seed) || seed < 1 || seed > 16 || slots.has(slot)) {
+      throw Error('Invalid or duplicate regional seed for ' + name + '.');
     }
-
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
-
-    const text = await res.text();
-
-    // 1) Load into the app (no user upload required)
-    const { headers, rows } = parseCSV(text);
-    RAW_ROWS = rows;
-
-    buildTeamsFromCSV(headers, rows);
-
-    const count = (TEAM_LIST || []).length;
-    updatePreMatchupHubProgress();
-    refreshCompareButtonState();
-
-    if (preMatchup) {
-      const isLoaded = count > 0;
-      if (isLoaded) preMatchup.classList.add('csv-loaded');
-      else preMatchup.classList.remove('csv-loaded');
-
-      // move the “next action” halo to the Steps card after dataset loads
-      syncNextHalo();
-    }
-
-    if (count > 0 && typeof miRenderFieldLeaders === 'function') {
-      miRenderFieldLeaders();
-    } else if (typeof miClearFieldLeaders === 'function') {
-      miClearFieldLeaders();
-    }
-
-    if (statusEl) {
-      if (count > 0) {
-        statusEl.className = 'status ok';
-        statusEl.textContent = `Loaded ${count} teams (${filename || 'dataset'})`;
-      } else {
-        statusEl.className = 'status warn';
-        statusEl.textContent = 'Dataset loaded, but 0 teams detected.';
+    slots.add(slot);
+    let games = 0;
+    for (const key of required) {
+      if (key === 'name' || key === 'region') continue;
+      const raw = row[index[key]];
+      const value = Number(raw);
+      const quadrant = /^q[1-4][wl]$/.test(key);
+      if (!raw.trim() || !Number.isFinite(value) || (quadrant && !Number.isInteger(value)) ||
+          (key !== 'scpg' && value < 0) || (key === 'sos' && value < 1) ||
+          (!quadrant && !unbounded.has(key) && value > 1)) {
+        throw Error('Invalid ' + key + ' for ' + name + '.');
+      }
+      if (quadrant) games += value;
+      // Free throws per field goal attempt is a ratio. Flag outliers without changing them.
+      if ((key === 'ftr' || key === 'opp_ftr') && value > 1) {
+        warnings.push(name + ' has an unusual ' + key.toUpperCase() + ' of ' + raw + '.');
       }
     }
-
-  } catch (err) {
-    console.error('[MI] Dataset load error:', err);
-    if (statusEl) {
-      statusEl.className = 'status error';
-      statusEl.textContent = `Dataset load error: ${err.message}`;
-    }
-    if (preMatchup) preMatchup.classList.remove('csv-loaded');
-
-    if (typeof miClearFieldLeaders === 'function') {
-      miClearFieldLeaders();
-    }
-
-    syncNextHalo();
+    if (!games) throw Error('Missing quadrant record for ' + name + '.');
   }
+  return { field, warnings };
 }
+
+let loadedFieldMeta = null;
 
 async function miHandleCanonicalDatasetChange() {
-  const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
-  const matchupBar = document.getElementById('matchupBar');
-
-  if (!datasetSelect) return;
-
-  const requestId = ++__MI_DATASET_CHANGE_SEQ;
-  const wasQuickEditing =
-    !!matchupBar &&
-    matchupBar.classList.contains('is-editing');
-
-  const url = datasetSelect.value;
-  const opt = datasetSelect.options[datasetSelect.selectedIndex];
-  const filename = opt?.getAttribute('data-filename') || 'MadnessIndex_Dataset.csv';
-
-  const syncDatasetDownloadState = () => {
-    if (!datasetDownloadBtn || !datasetSelect) return;
-
-    const hasSelection = !!datasetSelect.value;
-    datasetDownloadBtn.disabled = !hasSelection;
-    datasetDownloadBtn.classList.toggle('hidden', !hasSelection);
-
-    if (hasSelection) {
-      const selectedOpt = datasetSelect.options[datasetSelect.selectedIndex];
-      const niceName = selectedOpt?.textContent?.trim() || 'dataset';
-      datasetDownloadBtn.textContent = `Download: ${niceName}`;
-    } else {
-      datasetDownloadBtn.textContent = 'Download Dataset';
-    }
-  };
-
-  // Prevent overlapping dataset loads from fighting each other.
-  // The newest request always wins.
+  const select = document.getElementById('datasetSelect');
+  const status = document.getElementById('status');
+  const url = select.value;
+  const bar = document.getElementById('matchupBar');
+  const quick = bar?.classList.contains('is-editing');
+  hardResetWorkflow({
+    clearDatasetSelection: !url, preserveDatasetSelection: !!url,
+    statusText: url ? 'Loading tournament…' : 'Select a dataset to begin.'
+  });
+  if (!url) return false;
+  const requestId = __MI_DATASET_CHANGE_SEQ;
+  const current = () => requestId === __MI_DATASET_CHANGE_SEQ && select.value === url;
   __MI_DATASET_CHANGE_IN_FLIGHT = true;
-
   try {
-    // If the user clears the selection, return fully to pre-dataset state
-    if (!url) {
-      hardResetWorkflow({
-        clearDatasetSelection: true,
-        preserveDatasetSelection: false,
-        statusText: 'Select a dataset to begin.'
-      });
-
-      syncDatasetDownloadState();
-
-      if (wasQuickEditing && requestId === __MI_DATASET_CHANGE_SEQ) {
-        requestAnimationFrame(() => {
-          enterMatchupQuickEdit();
-
-          const quickDataset = document.getElementById('datasetSelectQuick');
-          if (quickDataset) quickDataset.value = '';
-        });
-      }
-
-      return;
+    const meta = miGetCurrentDatasetMeta();
+    if (!meta.season || url !== 'data/csvs/mi_' + meta.season + '_official.csv') {
+      throw Error('Invalid official season.');
     }
-
-    // Tear down old workflow first, but preserve the newly selected dataset value
-    hardResetWorkflow({
-      clearDatasetSelection: false,
-      preserveDatasetSelection: true,
-      statusText: 'Loading dataset…'
-    });
-
-    syncDatasetDownloadState();
-
-    await loadOfficialDatasetFromUrl(url, filename);
-
-    // Ignore stale completions if the user already picked another dataset
-    if (requestId !== __MI_DATASET_CHANGE_SEQ) return;
-
+    const path = url + '?v=' + MI_BUILD;
+    const response = await fetch(path, { cache: 'no-store' });
+    if (!response.ok) throw Error('Request failed (' + response.status + ').');
+    const text = await response.text();
+    if (!current()) return false;
+    const { headers, rows } = parseCSV(text);
+    const { field, warnings } = validateOfficialField(headers, rows);
+    loadedFieldMeta = Object.freeze(meta);
+    RAW_ROWS = field;
+    buildTeamsFromCSV(headers, field);
+    document.getElementById('preMatchup')?.classList.add('csv-loaded');
+    updatePreMatchupHubProgress();
+    refreshCompareButtonState();
+    syncNextHalo();
+    miRenderFieldLeaders();
+    const offline = response.headers.get('X-MI-Offline') === '1';
+    status.className = 'status ' + (warnings.length || offline ? 'warn' : 'ok');
+    status.textContent = [meta.season + ' · 64 teams', offline ? 'Offline copy' : '', ...warnings].filter(Boolean).join(' · ');
+    if (!offline && navigator.serviceWorker?.controller && window.caches) {
+      caches.open('mi-cache-' + MI_BUILD).then(cache => {
+        if (current()) return cache.put(path, new Response(text, { headers: { 'Content-Type': 'text/csv' } }));
+      }).catch(err => console.warn('Offline field refresh failed', err));
+    }
+    __MI_DATASET_CHANGE_IN_FLIGHT = false;
     persistWorkflowState();
-
-    // Rebuild quick edit only after the new dataset is fully canonical
-    if (wasQuickEditing) {
-      requestAnimationFrame(() => {
-        enterMatchupQuickEdit();
-
-        const quickDataset = document.getElementById('datasetSelectQuick');
-        if (quickDataset) {
-          quickDataset.value = datasetSelect.value || '';
-        }
-      });
-    }
+    if (quick) requestAnimationFrame(() => {
+      if (current() && bar.classList.contains('is-editing')) enterMatchupQuickEdit();
+    });
+    return true;
+  } catch (err) {
+    if (!current()) return false;
+    if (quick) exitMatchupQuickEdit();
+    hardResetWorkflow();
+    status.className = 'status error';
+    status.textContent = 'Could not load tournament. ' + err.message + ' Select a season to retry.';
+    return false;
   } finally {
-    if (requestId === __MI_DATASET_CHANGE_SEQ) {
-      __MI_DATASET_CHANGE_IN_FLIGHT = false;
-    }
+    if (requestId === __MI_DATASET_CHANGE_SEQ) __MI_DATASET_CHANGE_IN_FLIGHT = false;
   }
-}
-
-function triggerCsvDownload(csvText, filename) {
-  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename || 'MadnessIndex_Dataset.csv';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(a.href);
-}
-
-async function downloadDatasetFromUrl(url, filename) {
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
-  const text = await res.text();
-  triggerCsvDownload(text, filename);
 }
 
 /* =========================================================
@@ -12217,6 +12172,7 @@ function miFormatSnapDelta(value) {
 }
 
 function miGetCurrentDatasetMeta() {
+  if (loadedFieldMeta) return loadedFieldMeta;
   const datasetSelect = document.getElementById('datasetSelect');
   if (!datasetSelect) {
     return {
@@ -12254,9 +12210,7 @@ function miGetCurrentDatasetMeta() {
 function miGetResumeSystemForSeason(season) {
   const yr = Number(season);
 
-  if (!Number.isFinite(yr)) {
-    return 'quadrant';
-  }
+  if (!Number.isInteger(yr) || yr < 2011 || yr === 2020) return null;
 
   return yr <= 2019 ? 'legacy' : 'quadrant';
 }
@@ -12999,17 +12953,7 @@ async function miShareCurrentSnap() {
 // ========== EVENT WIRING & DOM READY ==========
 
 function setupEventListeners() {
-  // ---- CSV upload ----
-  const fileInput =
-    document.getElementById('csvFile') ||
-    document.getElementById('csvUpload') ||
-    document.getElementById('dataFile') ||
-    document.querySelector('input[type="file"]');
-
-  const statusEl = document.getElementById('status');
-
   const datasetSelect = document.getElementById('datasetSelect');
-  const datasetDownloadBtn = document.getElementById('datasetDownloadBtn');
 
   const datasetWrap = document.querySelector('.dataset-select-wrap');
   if (datasetSelect && datasetWrap) {
@@ -13026,130 +12970,7 @@ function setupEventListeners() {
     );
   }
 
-  // --- Helper: sync download button (only if it exists) ---
-  const syncDatasetDownloadState = () => {
-    if (!datasetDownloadBtn || !datasetSelect) return;
-
-    const hasSelection = !!datasetSelect.value;
-    datasetDownloadBtn.disabled = !hasSelection;
-    datasetDownloadBtn.classList.toggle('hidden', !hasSelection);
-
-    if (hasSelection) {
-      const opt = datasetSelect.options[datasetSelect.selectedIndex];
-      const niceName = opt?.textContent?.trim() || 'dataset';
-      datasetDownloadBtn.textContent = `Download: ${niceName}`;
-    }
-  };
-
-  // ✅ ALWAYS auto-load when a dataset is selected (download button not required)
-  if (datasetSelect) {
-    datasetSelect.addEventListener('change', async () => {
-      await miHandleCanonicalDatasetChange();
-    });
-  }
-
-  // ✅ ONLY wire download behavior if the button exists
-  if (datasetSelect && datasetDownloadBtn) {
-    // initialize state (hidden until selection)
-    syncDatasetDownloadState();
-
-    datasetDownloadBtn.addEventListener('click', async () => {
-      const url = datasetSelect.value;
-      const opt = datasetSelect.options[datasetSelect.selectedIndex];
-      const filename = opt?.getAttribute('data-filename') || 'MadnessIndex_Dataset.csv';
-      if (!url) return;
-
-      try {
-        datasetDownloadBtn.disabled = true;
-        await downloadDatasetFromUrl(url, filename);
-      } catch (err) {
-        console.error('[MI] Dataset download error:', err);
-        const statusEl = document.getElementById('status');
-        if (statusEl) {
-          statusEl.className = 'status error';
-          statusEl.textContent = `Download error: ${err.message}`;
-        }
-      } finally {
-        datasetDownloadBtn.disabled = false;
-      }
-    });
-  }
-
-  if (!fileInput) {
-    console.warn('[MI] No file input found.');
-    if (statusEl) {
-      statusEl.className = 'status error';
-      statusEl.textContent = 'No file input found in HTML.';
-    }
-  } else {
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const preMatchup = document.getElementById('preMatchup');
-
-        try {
-          const { headers, rows } = parseCSV(ev.target.result);
-          RAW_ROWS = rows;
-          console.log('[MI] CSV headers:', headers);
-          console.log('[MI] First data row:', rows[0]);
-
-          buildTeamsFromCSV(headers, rows);
-
-          const count = (TEAM_LIST || []).length;
-          console.log('[MI] Teams parsed:', count);
-          updatePreMatchupHubProgress();
-          refreshCompareButtonState();
-
-          if (preMatchup) {
-            const isLoaded = count > 0;
-
-            if (isLoaded) preMatchup.classList.add('csv-loaded');
-            else preMatchup.classList.remove('csv-loaded');
-          }
-
-          syncNextHalo();
-
-          if (count > 0 && typeof miRenderFieldLeaders === 'function') {
-            miRenderFieldLeaders();
-          } else if (typeof miClearFieldLeaders === 'function') {
-            miClearFieldLeaders();
-          }
-
-          if (statusEl) {
-            if (count > 0) {
-              statusEl.className = 'status ok';
-              statusEl.textContent = `Loaded ${count} teams`;
-            } else {
-              statusEl.className = 'status warn';
-              statusEl.textContent = 'CSV parsed, but 0 teams detected. Check the Team column header.';
-            }
-          }
-        } catch (err) {
-          console.error('[MI] CSV parse error:', err);
-
-          if (preMatchup) {
-            preMatchup.classList.remove('csv-loaded');
-          }
-
-          if (typeof miClearFieldLeaders === 'function') {
-            miClearFieldLeaders();
-          }
-
-          syncNextHalo();
-
-          if (statusEl) {
-            statusEl.className = 'status error';
-            statusEl.textContent = `CSV parse error: ${err.message}`;
-          }
-        }
-      };
-
-      reader.readAsText(file);
-    });
-  }
+  datasetSelect?.addEventListener('change', miHandleCanonicalDatasetChange);
 
   const compareBtn =
     document.getElementById('compareBtn') ||
@@ -14132,7 +13953,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '45';
+const MI_BUILD = '46';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
@@ -14164,7 +13985,7 @@ function bootMadnessIndex() {
     }
 
     miSyncGlossaryToMatchupState();
-    restoreWorkflowState();
+    await restoreWorkflowState();
     updatePreMatchupHubProgress();
   };
 
@@ -14173,7 +13994,7 @@ function bootMadnessIndex() {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
       .then((registration) => {
         console.log('[MI] Service worker registered:', registration.scope);
       })

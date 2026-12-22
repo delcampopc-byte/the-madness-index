@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const noop = () => {};
+const app = vm.createContext({
+  window: { addEventListener: noop }, navigator: {},
+  document: {
+    readyState: 'loading', addEventListener: noop,
+    getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+    createElement: () => ({ set innerHTML(text) { this.value = text.replaceAll('&amp;', '&'); } })
+  }
+});
+vm.runInContext(read('madness_index.js'), app);
+const parse = path => app.parseCSV(read(path));
+const files = readdirSync(new URL('data/csvs/', root))
+  .filter(name => /^mi_\d{4}_official\.csv$/.test(name)).map(name => 'data/csvs/' + name);
+
+test('the selector, worker and official fields cover the same tournaments', () => {
+  const html = read('index.html');
+  assert.doesNotMatch(html, /type="file"|csvFile/);
+  assert.ok(files.length >= 15);
+  const menu = [...html.matchAll(/<option value="(data\/csvs\/[^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(menu.sort(), files.sort());
+  const worker = vm.createContext({ self: { registration: { scope: 'https://example.test/' }, addEventListener: noop }, URL });
+  vm.runInContext(read('service-worker.js'), worker);
+  const build = vm.runInContext('MI_BUILD', app);
+  assert.ok(html.includes('madness_index.js?v=' + build));
+  const urls = Array.from(vm.runInContext('fields', worker)).sort();
+  assert.deepEqual(urls, files.map(path => 'https://example.test/' + path + '?v=' + build));
+  for (const path of files) {
+    const { headers, rows } = parse(path);
+    assert.equal(app.validateOfficialField(headers, rows).field.length, 64, path);
+  }
+});
+
+test('reject invalid fields before scoring while allowing empty spreadsheet padding', () => {
+  const { headers, rows } = parse('data/csvs/mi_2026_official.csv');
+  const validate = (h, r) => app.validateOfficialField(h, r);
+  const { field } = validate(headers, rows);
+  assert.throws(() => validate(headers.slice(1), rows), /Missing column/);
+  assert.throws(() => validate([...headers, 'Seed'], rows), /Duplicate/);
+  assert.throws(() => validate(headers, field.slice(1)), /64 teams/);
+  assert.throws(() => validate(headers, [field[1], ...field.slice(1)]), /duplicate team/);
+  const index = app.makeHeaderIndex(headers);
+  for (const [key, value] of [['efg',''], ['otpp','abc'], ['wp','75'], ['q1w','1.5'], ['seed','17'], ['region','unknown']]) {
+    const bad = structuredClone(field);
+    bad[0][index[key]] = value;
+    assert.throws(() => validate(headers, bad), /Invalid/, key);
+  }
+  const duplicate = structuredClone(field);
+  for (const key of ['seed','region']) duplicate[0][index[key]] = duplicate[1][index[key]];
+  assert.throws(() => validate(headers, duplicate), /duplicate regional seed/);
+  assert.throws(() => app.parseCSV('Team,Seed\n"broken,1'), /Unclosed/);
+});
+
+test('missing years cannot activate the legacy formula', () => {
+  assert.equal(app.miGetResumeSystemForSeason(null), null);
+  assert.equal(app.miGetResumeSystemForSeason(2019), 'legacy');
+  assert.equal(app.miGetResumeSystemForSeason(2021), 'quadrant');
+});

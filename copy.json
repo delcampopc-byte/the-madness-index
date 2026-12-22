@@ -39,9 +39,18 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.32 (Build 45)",
+    "badge": "Ver. 5.33 (Build 46)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 46",
+        "date": "2026-12-22",
+        "bullets": [
+          "Choose an official tournament from 2011 through 2026, excluding 2020.",
+          "Each field is checked before comparison. Offline copies are labeled.",
+          "Manual uploads have been retired. The corrected turnover calculation and season data are included."
+        ]
+      },
       {
         "build": "Build 45",
         "date": "2026-05-01",
@@ -519,11 +528,6 @@
     "data_title": "STEP 1: Load Tournament Data",
     "dataset_label": "Dataset",
     "dataset_placeholder": "Select a dataset...",
-    "csv_label_manual": "Upload CSV manually",
-    "csv_label": "Upload the Tournament Dataset",
-    "csv_spec_show": "Data format required (optional)", 
-    "csv_spec_hide": "Hide data format", 
-    "template_btn": "Download CSV Template",
     "matchup_title": "Select Matchup",
     "teamA_label": "Team A",
     "teamB_label": "Team B",
@@ -2057,7 +2061,7 @@
     "help": "Shows parsed inputs and rule evaluations for QA. Only visible when Debug View is enabled."
   },
   "footer": {
-    "note": "All logic is deterministic and based solely on the uploaded season stats.",
+    "note": "All logic is deterministic and based solely on the selected official tournament field.",
     "contact_label": "Questions or feedback:   ",
     "contact_email": "themadnessindex@gmail.com"
   }

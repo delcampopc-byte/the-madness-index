@@ -11,12 +11,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Core styles -->
-  <link rel="stylesheet" href="styles2.css?v=45" />
-  <link rel="stylesheet" href="mobile.css?v=45" />
+  <link rel="stylesheet" href="styles2.css?v=46" />
+  <link rel="stylesheet" href="mobile.css?v=46" />
   <link rel="icon" type="image/png" href="assets/img/logos/madness-index-app-logo.PNG" />
 
   <!-- PWA manifest -->
-  <link rel="manifest" href="manifest.json?v=45" />
+  <link rel="manifest" href="manifest.json?v=46" />
 </head>
 <body>
 
@@ -95,7 +95,7 @@
       aria-expanded="false"
     >
       <span class="vb-line1">
-        <span id="versionBadgeText">Version 1.0 (Build 4.0)</span>
+        <span id="versionBadgeText">Ver. 5.33 (Build 46)</span>
         <span class="vb-new" aria-hidden="true">NEW</span>
       </span>
       <span class="vb-hint">Click for Patch Notes</span>
@@ -247,18 +247,9 @@
               </option>
             </select>
           </div>
-
-          <div class="or-divider" aria-hidden="true">
-            <span>OR</span>
-          </div>
-
-          <label for="csvFile" class="file-label file-label--manual">
-            <span data-copy="controls.csv_label_manual">Upload CSV manually</span>
-            <input type="file" id="csvFile" accept=".csv" />
-          </label>
         </div>
 
-        <div id="status" class="status"></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
       </div>
 
       <!-- COL 3: Team / Round / Run (3-row grid) -->
@@ -1632,7 +1623,7 @@
     </div>
 </footer>
 
-<script src="madness_index.js?v=45"></script>
+<script src="madness_index.js?v=46"></script>
 
 <script>
 (function () {
