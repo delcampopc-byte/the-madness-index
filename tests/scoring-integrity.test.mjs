@@ -2,34 +2,14 @@
 // of the historical cleanup parity test. No outcomes are used here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import vm from 'node:vm';
+import { field, read, root } from '../scripts/official-field.mjs';
+import { seedHistory } from '../scripts/seed-history.mjs';
 
-const root = new URL('../', import.meta.url);
-const read = path => readFileSync(new URL(path, root), 'utf8');
-const script = new vm.Script(read('madness_index.js'));
-const noop = () => {};
-function field(year) {
-  const path = 'data/csvs/mi_' + year + '_official.csv';
-  const menu = { value: path, selectedIndex: 0, options: [
-    { textContent: String(year), getAttribute: () => path }
-  ] };
-  const document = {
-    readyState: 'loading', addEventListener: noop,
-    getElementById: id => id === 'datasetSelect' ? menu : null,
-    querySelector: () => null, querySelectorAll: () => [],
-    createElement: () => ({ set innerHTML(s) { this.value = s.replaceAll('&amp;', '&'); } })
-  };
-  const app = vm.createContext({ document, window: { addEventListener: noop },
-    navigator: {}, csv: read(path) });
-  script.runInContext(app);
-  const teams = vm.runInContext(`
-    const data = parseCSV(csv);
-    buildTeamsFromCSV(data.headers, validateOfficialField(data.headers, data.rows).field);
-    TEAM_LIST.map(name => TEAMS[name])
-  `, app);
-  return { app, teams };
-}
+
+const benchmarks = JSON.parse(read('data/metadata/seed_displacement_benchmarks.json'));
+const copy = JSON.parse(read('copy.json'));
 
 function score(app, a, b) {
   const channels = app.computeInteractions(a, b);
@@ -80,16 +60,39 @@ for (const file of readdirSync(new URL('data/csvs/', root))) {
   const year = /^mi_(\d{4})_official\.csv$/.exec(file)?.[1];
   if (!year) continue;
   test(year + ' swaps preserve team scores and winner', () => {
-    const { app, teams } = field(Number(year));
+    const { app, teams } = field(Number(year), benchmarks);
+    app.window.MI_COPY = copy;
     for (const [i, a] of teams.entries()) {
       for (const b of teams.slice(i + 1)) {
-        const ab = score(app, a, b);
-        const ba = score(app, b, a);
-        const label = a.name + ' / ' + b.name;
-        assert.equal(ab.left, ba.right, label);
-        assert.equal(ab.right, ba.left, label);
-        assert(ab.delta === -ba.delta, label);
-        assert.equal(ab.winner, ba.winner, label);
+        const label = year + ' ' + a.name + ' / ' + b.name;
+        const ab = app.miEvaluatePair(a, b, 'R64');
+        const ba = app.miEvaluatePair(b, a, 'R64');
+        assert.equal(ab.miA_raw, ba.miB_raw, label);
+        assert.equal(ab.miB_raw, ba.miA_raw, label);
+        assert(ab.final_delta === -ba.final_delta, label);
+        assert(ab.base_diff === -ba.base_diff && ab.int_diff === -ba.int_diff, label);
+        assert(Math.abs(ab.final_delta - (ab.base_diff + ab.int_diff)) < 1e-9, label);
+        assert.equal(ab.predicted, ba.predicted, label);
+        assert.equal(ab.predicted, ab.final_delta > 0 ? a.name : ab.final_delta < 0 ? b.name : 'Push', label);
+        assert.equal(ab.volatility.score01, ba.volatility.score01, label);
+        assert.equal(ab.volatility.chaos.liveSide, ba.volatility.chaos.liveSide, label);
+        assert.equal(ab.volatility.chaos.thresholdScore, ba.volatility.chaos.thresholdScore, label);
+        assert.equal(ab.seedDisplacementA?.displacement_z, ba.seedDisplacementB?.displacement_z, label);
+        assert.equal(ab.seedDisplacementB?.displacement_z, ba.seedDisplacementA?.displacement_z, label);
+        assert.deepEqual(ab.seedMeta.possible, ba.seedMeta.possible, label);
+        for (const [k, x] of Object.entries(ab.interactions.channels)) {
+          const y = ba.interactions.channels[k];
+          assert(x.aAdj === y.bAdj && x.bAdj === y.aAdj && x.contribution === -y.contribution, label + k);
+        }
+        for (const round of ['First4', 'R64', 'R32', 'S16', 'E8', 'F4', 'Champ']) {
+          const x = app.resolveIdentityContext(a, b, round);
+          const y = app.resolveIdentityContext(b, a, round);
+          assert.equal(x.mode, y.mode, label);
+          for (const key of ['role', 'metric', 'value']) {
+            assert.equal(x[key + 'A'], y[key + 'B'], label + round);
+            assert.equal(x[key + 'B'], y[key + 'A'], label + round);
+          }
+        }
       }
     }
   });
@@ -124,4 +127,107 @@ test('the quadrant of a win matters with the same record and schedule in 2011', 
   app.computeAllTeamLayers();
   assert(a.resumeBreakdown.qwc > b.resumeBreakdown.qwc);
   assert(a.resumeBreakdown.blr < b.resumeBreakdown.blr);
+});
+
+test('Seed Fit history is current, strictly earlier and never zero-filled', () => {
+  assert.deepEqual(seedHistory(), benchmarks, 'Regenerate with node scripts/seed-history.mjs');
+  const { app } = field(2026, benchmarks);
+  assert.equal(app.getSeedDisplacementBenchmark(1, 2011), null);
+  assert.equal(app.getSeedDisplacementBenchmark(1, 2012).count, 4);
+  assert.equal(app.getSeedDisplacementBenchmark(1, 2027).count, 60);
+  for (const year of Object.keys(benchmarks.seasons)) {
+    const prior = Object.keys(benchmarks.seasons).filter(y => y < year);
+    for (let seed = 1; seed <= 16; seed++) {
+      const ref = app.getSeedDisplacementBenchmark(seed, Number(year));
+      if (!prior.length) { assert.equal(ref, null); continue; }
+      const values = prior.flatMap(y => benchmarks.seasons[y][seed]);
+      assert.equal(ref.count, values.length);
+      assert.equal(ref.mean, values.reduce((a, b) => a + b) / values.length);
+      assert(ref.end_year < Number(year));
+    }
+  }
+  const bad = structuredClone(benchmarks);
+  bad.seasons[2011][1] = [1, 1, 1, 1];
+  const early = field(2012, bad);
+  assert.equal(early.app.getSeedDisplacementBenchmark(1), null);
+  assert.equal(early.app.getSeedDisplacementTier(null), 'Unavailable');
+});
+
+test('identity counts eight traits, ties share rank, and diagnostics do not move scores', () => {
+  const { app, teams: [a, b] } = field(2026, benchmarks);
+  assert.equal(a.coreDetails.length, 8);
+  assert.equal(a.coreStrongCount, a.coreDetails.filter(row => row.value >= 0.8).length);
+  assert.equal(a.coreWeakCount, a.coreDetails.filter(row => row.value < 0.5).length);
+  const before = app.miEvaluatePair(a, b, 'R64');
+  Object.assign(a, { cisStatic: 100, fasStatic: 0, profileMarks: [], seedDisplacement: null });
+  const after = app.miEvaluatePair(a, b, 'Champ');
+  assert.equal(before.final_delta, after.final_delta);
+  assert.equal(before.miA_raw, after.miA_raw);
+  b.mi_base = a.mi_base;
+  app.computeStaticIdentities();
+  assert.equal(a.performancePercentile, b.performancePercentile);
+});
+
+test('profile marks handle decimal cutoffs and both severities have matching explanations', () => {
+  const { app, teams: [a] } = field(2026);
+  for (const [rate, accuracy, severity] of [[0.41, 0.35, 'Moderate'], [0.42, 0.32, 'Severe'], [0.399, 0.28, null]]) {
+    Object.assign(a, { threepr: rate, threepp: accuracy });
+    app.computeProfileMarks(a);
+    const mark = a.profileMarks.find(m => m.startsWith('Unstable Perimeter'));
+    assert.equal(mark, severity ? 'Unstable Perimeter — ' + severity : undefined);
+  }
+  for (const name of Object.keys(copy.marks.descriptions)) {
+    for (const level of ['moderate', 'severe']) assert(copy.marks.back[name][level]);
+  }
+});
+
+test('shares, logs and verdicts agree at exact ties, tiny gaps and every lean boundary', () => {
+  const { app, teams: [a, b] } = field(2026, benchmarks);
+  app.window.MI_COPY = copy;
+  const clone = { ...a, name: b.name };
+  for (const [left, right] of [[a, clone], [clone, a]]) {
+    const match = app.miEvaluatePair(left, right, 'E8');
+    const snap = app.miBuildSnapPayload(match);
+    assert.equal(match.predicted, 'Push');
+    assert.equal(snap.verdict.winnerSide, null);
+    assert.equal(snap.verdict.winnerName, null);
+    assert.equal(snap.branding.winner.logo, '');
+    assert.match(snap.export.shareText, /Push/);
+  }
+  for (const d of [0.00001, 0.25, 0.50, 0.75, 1, 2, 4]) {
+    const ab = app.miBuildSnapPayload({ a, b, miA_raw: d, miB_raw: 0 });
+    const ba = app.miBuildSnapPayload({ a: b, b: a, miA_raw: 0, miB_raw: d });
+    assert.equal(ab.verdict.winnerName, a.name);
+    assert.equal(ba.verdict.winnerName, a.name);
+    assert.equal(ab.verdict.edgeLabel, copy.summary_phrases[app.getSummaryGapKey(-d)].label);
+    assert.equal(ab.verdict.subline, ba.verdict.subline);
+    assert.equal(ab.metrics.teamA.matchupMiDisplay, app.miFormatMI(d));
+    assert.notEqual(ab.metrics.delta.display, '0.0');
+  }
+});
+
+test('the same named teams receive the same channel narratives in either slot', () => {
+  const { app, teams } = field(2026, benchmarks);
+  app.window.MI_COPY = copy;
+  const node = () => ({
+    children: [], dataset: {}, classList: { add() {} },
+    appendChild(child) { this.children.push(child); }
+  });
+  app.document.createElement = node;
+  const narrative = (a, b) => {
+    const result = app.miEvaluatePair(a, b, 'E8');
+    const host = node();
+    const original = app.document.getElementById;
+    app.document.getElementById = id => id === 'interactionsNarrativeHost' ? host : original(id);
+    app.renderInteractionsConsole(result);
+    app.document.getElementById = original;
+    return host.children.map(card => [card.dataset.intKey, card.children[0].children[1].textContent,
+      card.children[1].textContent]);
+  };
+  for (const b of teams.slice(1)) {
+    const forward = narrative(teams[0], b);
+    assert.equal(forward.length, 5);
+    assert(forward.every(([, , text]) => text && text !== '—' && !text.includes('{{')));
+    assert.deepEqual(forward, narrative(b, teams[0]));
+  }
 });
