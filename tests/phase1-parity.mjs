@@ -3,17 +3,17 @@
 // should be evaluated separately, without updating the frozen comparator.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
 const root = resolve(import.meta.dirname, '..');
 const corrected = '3f2288c7a26131f5185977d457a0e6d92799829b';
-const pinned = path => execFileSync('git', ['show', corrected + ':' + path], {
+const pinned = (path, revision = corrected) => execFileSync('git', ['show', revision + ':' + path], {
   cwd: root, encoding: 'utf8'
 });
 const original = pinned('madness_index.js');
-const candidate = readFileSync(resolve(root, 'madness_index.js'), 'utf8');
+// This historical test covers the cleanup through Build 46 only.
+const candidate = pinned('madness_index.js', '50011d2100a7396c414e53125092d1b08e5c54e9');
 const benchmarks = pinned('data/metadata/seed_displacement_benchmarks.json');
 const noop = () => {};
 

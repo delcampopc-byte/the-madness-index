@@ -1487,7 +1487,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.33 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.34 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -3952,7 +3952,8 @@ function prepareResumeContextStatsV2() {
     const zWp       = _zFromStats(p.wp, wpStats);
     const zSos      = _zFromStats(p.sos, sosStats);
 
-    const scheduleHardness = 0.65 * zSos + 0.35 * zOppShare;
+    // SOS is a rank (1 is toughest). Preserve raw zSos for the breakdown.
+    const scheduleHardness = 0.65 * (-zSos) + 0.35 * zOppShare;
 
     const raw =
       0.30 * zQwc +
@@ -4225,7 +4226,8 @@ const INTERACTION_CHANNEL_META = {
 
 function softGapScore(edge, slope = 1.35, cap = 1.0) {
   const x = Number(edge) || 0;
-  const y = (2 / (1 + Math.exp(-slope * x))) - 1; // [-1, 1]
+  // Apply the sign after compression so swapped edges are exact opposites.
+  const y = Math.sign(x) * (2 / (1 + Math.exp(-slope * Math.abs(x))) - 1);
   return Math.max(-cap, Math.min(cap, y * cap));
 }
 
@@ -4265,8 +4267,9 @@ function resolveInteractionChannel({
   const penalty = Number(meta.penalty) || 1.00;
 
   const contribution = soft_edge * weight * gate;
-  const aAdj = contribution * gain;
-  const bAdj = -contribution * penalty;
+  // The side with the edge receives the gain. Its opponent takes the penalty.
+  const aAdj = contribution * (contribution >= 0 ? gain : penalty);
+  const bAdj = -contribution * (contribution >= 0 ? penalty : gain);
 
   return {
     key,
@@ -4352,15 +4355,14 @@ function computeFoulPressure(a, b, gate) {
     0.85 * getZ(a, 'ftr') +
     0.15 * getZ(a, 'pct_pts_ft');
 
-  const vulnB =
-    getZ(b, 'opp_ftr', true); // invert discipline -> vulnerability
+  // More opponent free throws allowed increases the attacking team's edge.
+  const vulnB = getZ(b, 'opp_ftr');
 
   const drawB =
     0.85 * getZ(b, 'ftr') +
     0.15 * getZ(b, 'pct_pts_ft');
 
-  const vulnA =
-    getZ(a, 'opp_ftr', true);
+  const vulnA = getZ(a, 'opp_ftr');
 
   const a_on_b = 0.60 * drawA + 0.40 * vulnB;
   const b_on_a = 0.60 * drawB + 0.40 * vulnA;
@@ -13953,7 +13955,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '46';
+const MI_BUILD = '47';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
