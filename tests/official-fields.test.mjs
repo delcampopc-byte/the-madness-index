@@ -57,8 +57,12 @@ test('reject invalid fields before scoring while allowing empty spreadsheet padd
   assert.throws(() => app.parseCSV('Team,Seed\n"broken,1'), /Unclosed/);
 });
 
-test('missing years cannot activate the legacy formula', () => {
-  assert.equal(app.miGetResumeSystemForSeason(null), null);
-  assert.equal(app.miGetResumeSystemForSeason(2019), 'legacy');
-  assert.equal(app.miGetResumeSystemForSeason(2021), 'quadrant');
+test('older fields require a complete quadrant record before scoring', () => {
+  const { headers, rows } = parse('data/csvs/mi_2011_official.csv');
+  const index = app.makeHeaderIndex(headers);
+  const { field } = app.validateOfficialField(headers, rows);
+  field[0][index.q4l] = '';
+  assert.throws(() => app.validateOfficialField(headers, field), /Invalid q4l/);
+  for (const key of ['q1w','q1l','q2w','q2l','q3w','q3l','q4w','q4l']) field[0][index[key]] = '0';
+  assert.throws(() => app.validateOfficialField(headers, field), /Missing quadrant record/);
 });

@@ -94,3 +94,34 @@ for (const file of readdirSync(new URL('data/csvs/', root))) {
     }
   });
 }
+
+test('each field uses quadrant records for all three trust factors', () => {
+  for (const file of readdirSync(new URL('data/csvs/', root))) {
+    const year = /^mi_(\d{4})_official\.csv$/.exec(file)?.[1];
+    if (!year) continue;
+    const { app, teams } = field(year);
+    for (const t of teams) {
+      const d = t.resumeBreakdown;
+      assert.equal(d.system, 'quadrant');
+      assert.equal(d.qwvRaw, t.q1w + 0.60 * t.q2w);
+      assert.equal(d.blr, -(0.45 * t.q3l + t.q4l));
+      assert.equal(d.raw, 0.30 * d.zQwc + 0.20 * d.zQwvAdj + 0.25 * d.zBlr +
+        0.15 * d.scheduleHardness + 0.10 * d.zWp);
+      assert(Number.isFinite(t.resumeIndex));
+      const tier = app.getResumeTierFromIndexV2(t.resumeIndex);
+      assert.equal(t.resumeBaseTrust, app.getResumeBaseTrustFactorV2(tier));
+      assert.equal(t.resumeIntTrust, app.getResumeInteractionFactorV2(tier));
+      assert.equal(t.resumeConfidenceTrust, app.getResumeConfidenceFactorV2(tier));
+    }
+  }
+});
+
+test('the quadrant of a win matters with the same record and schedule in 2011', () => {
+  const { app, teams: [a, b] } = field(2011);
+  Object.assign(a, { q1w: 5, q1l: 2, q4w: 6, q4l: 1 });
+  Object.assign(b, a, { name: b.name, q1w: 4, q1l: 3, q4w: 7, q4l: 0 });
+  // Both teams have opponent mix and overall record identical.
+  app.computeAllTeamLayers();
+  assert(a.resumeBreakdown.qwc > b.resumeBreakdown.qwc);
+  assert(a.resumeBreakdown.blr < b.resumeBreakdown.blr);
+});

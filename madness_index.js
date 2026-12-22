@@ -1343,10 +1343,6 @@ function hardResetWorkflow(options = {}) {
     RESUME_CONTEXT_STATS_V2 = null;
   }
 
-  if (typeof RESUME_CONTEXT_STATS_LEGACY !== 'undefined') {
-    RESUME_CONTEXT_STATS_LEGACY = null;
-  }
-
   // -----------------------------
   // 2) Clear persisted workflow state
   // -----------------------------
@@ -1487,7 +1483,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.34 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.35 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -1561,7 +1557,7 @@ function loadCopyJSON() {
 }
 
 
-// populateBackExplanations(copy) { Uses copy.back to fill the big back-of-card explainer paragraphs and the smaller “mini-tile” explanations for Core, Breadth, Résumé, Marks, Identity, and formula.
+// populateBackExplanations(copy) { Uses copy.back to fill the big back-of-card explainer paragraphs and the smaller “mini-tile” explanations for Core, Breadth, Marks, and Identity.
 
 function populateBackExplanations(copy) {
   if (!copy || !copy.back) return;
@@ -1575,14 +1571,10 @@ function populateBackExplanations(copy) {
   };
 
   // ----- Whole-card backs: Cinderella (A) & Favorite (B) -----
-  setText('backFormulaA', b.formula && b.formula.card);
-  setText('backFormulaB', b.formula && b.formula.card);
 
   setText('backBreadthA', b.breadth && b.breadth.card);
   setText('backBreadthB', b.breadth && b.breadth.card);
 
-  setText('backResumeA',  b.resume  && b.resume.card);
-  setText('backResumeB',  b.resume  && b.resume.card);
 
   setText('backMarksA',   b.marks   && b.marks.card);
   setText('backMarksB',   b.marks   && b.marks.card);
@@ -1593,9 +1585,6 @@ function populateBackExplanations(copy) {
   setText('backBreadthTileA', b.breadth && b.breadth.tile);
   setText('backBreadthTileB', b.breadth && b.breadth.tile);
 
-  // Résumé mini-tiles
-  setText('backResumeTileA',  b.resume  && b.resume.tile);
-  setText('backResumeTileB',  b.resume  && b.resume.tile);
 }
 
 function updateMarksBacksForResult(result) {
@@ -2256,75 +2245,6 @@ function updateBreadthBacksForResult(result) {
   if (elB) elB.textContent = textB || '';
 }
 
-function buildResumeBackTextForTeam(team, copy) {
-  if (!team || !copy || !copy.resume_explain) return '';
-
-  const rx = copy.resume_explain;
-
-  const tier = team.resumeTier || 'Average';
-  const rIndex = (typeof team.resumeIndex === 'number' && Number.isFinite(team.resumeIndex))
-    ? team.resumeIndex
-    : 0;
-
-  const baseTrust = (typeof team.resumeBaseTrust === 'number' && Number.isFinite(team.resumeBaseTrust))
-    ? team.resumeBaseTrust
-    : 1.00;
-
-  const isPositive = baseTrust >= 1.00;
-
-  const template =
-    (isPositive ? rx.template_positive : rx.template_negative) ||
-    rx.fallback_template ||
-    "{{team}} shows a roughly average résumé once record and schedule are blended together.";
-
-  const recordPhrase =
-    rx.record_phrases && rx.record_phrases[tier]
-      ? rx.record_phrases[tier]
-      : '';
-
-  const schedulePhrase =
-    rx.schedule_phrases && rx.schedule_phrases[tier]
-      ? rx.schedule_phrases[tier]
-      : '';
-
-  const impactPhrase =
-    rx.impact_phrases && rx.impact_phrases[tier]
-      ? rx.impact_phrases[tier]
-      : '';
-
-  // If we somehow have nothing résumé-specific to say, fall back to generic
-  if (!recordPhrase && !schedulePhrase && !impactPhrase) {
-    return (rx.fallback_template || "{{team}} shows a roughly average résumé once record and schedule are blended together.")
-      .replace('{{team}}', team.name || 'This team')
-      .replace('{{tier}}', tier)
-      .replace('{{resume_index}}', fmt(rIndex, 3))
-      .replace('{{resume_trust}}', fmt(baseTrust, 3));
-  }
-
-  return template
-    .replace('{{team}}', team.name || 'This team')
-    .replace('{{tier}}', tier)
-    .replace('{{record}}', recordPhrase)
-    .replace('{{schedule}}', schedulePhrase)
-    .replace('{{impact}}', impactPhrase)
-    .replace('{{resume_index}}', fmt(rIndex, 3))
-    .replace('{{resume_trust}}', fmt(baseTrust, 3));
-}
-
-function updateResumeBacksForResult(result) {
-  const copy = window.MI_COPY;
-  if (!copy || !copy.resume_explain || !result || !result.a || !result.b) return;
-
-  const textA = buildResumeBackTextForTeam(result.a, copy);
-  const textB = buildResumeBackTextForTeam(result.b, copy);
-
-  const elA = document.getElementById('backResumeA');
-  const elB = document.getElementById('backResumeB');
-
-  if (elA && textA) elA.textContent = textA;
-  if (elB && textB) elB.textContent = textB;
-}
-
 // ========== PROFILE MARKS EXPLANATION (from profileMarks + copy.json) ==========
 
 function parseProfileMark(markStr) {
@@ -2335,107 +2255,6 @@ function parseProfileMark(markStr) {
   const severity = parts[1] ? parts[1].trim() : 'Moderate';
   if (!base) return null;
   return { base, severity };
-}
-
-function buildFormulaBackTextForSide(side, result, copy) {
-  const team = side === 'A' ? result.a : result.b;
-  if (!team || !result) return '';
-
-  const tpl =
-    (copy && copy.formula_explain && copy.formula_explain.template_v2) ||
-    (copy && copy.formula_explain && copy.formula_explain.template) ||
-    "Team Total ({{total}}) = MI Base ({{mi_base}}) + Matchup Interactions ({{interactions}}). MI Base now starts with Foundation ({{foundation}}), which is the team’s internal MI Efficiency Margin, and Breadth ({{breadth}}), which rewards balance across the eight possession battlefields. Those combine into Raw Base ({{raw_base}}). Raw Base is then calibrated by Résumé Base Trust ({{resume_base_trust}}) toward the field mean baseline ({{field_mean_base}}).";
-
-  const foundation =
-    (typeof team.foundation === 'number' && Number.isFinite(team.foundation))
-      ? team.foundation
-      : ((typeof team.mi_eff_margin === 'number' && Number.isFinite(team.mi_eff_margin))
-          ? team.mi_eff_margin
-          : 0);
-
-  const breadth =
-    (typeof team.breadth === 'number' && Number.isFinite(team.breadth))
-      ? team.breadth
-      : 0;
-
-  const rawBase =
-    (typeof team.raw_base === 'number' && Number.isFinite(team.raw_base))
-      ? team.raw_base
-      : (foundation + breadth);
-
-  const resumeBaseTrust =
-    (typeof team.resumeBaseTrust === 'number' && Number.isFinite(team.resumeBaseTrust))
-      ? team.resumeBaseTrust
-      : 1.00;
-
-  const fieldMeanBase =
-    (typeof team.field_mean_base === 'number' && Number.isFinite(team.field_mean_base))
-      ? team.field_mean_base
-      : (typeof result?.v2?.fieldMean === 'number' && Number.isFinite(result.v2.fieldMean)
-          ? result.v2.fieldMean
-          : rawBase);
-
-  const miBase =
-    (typeof team.mi_base === 'number' && Number.isFinite(team.mi_base))
-      ? team.mi_base
-      : ((resumeBaseTrust * rawBase) + ((1 - resumeBaseTrust) * fieldMeanBase));
-
-  const total =
-    side === 'A'
-      ? (result.miA_raw ?? result.miA ?? 0)
-      : (result.miB_raw ?? result.miB ?? 0);
-
-  const interactions =
-    side === 'A'
-      ? ((typeof result.intA === 'number' && Number.isFinite(result.intA))
-          ? result.intA
-          : (result.interactions?.a ?? 0))
-      : ((typeof result.intB === 'number' && Number.isFinite(result.intB))
-          ? result.intB
-          : (result.interactions?.b ?? 0));
-
-  return miFillTemplate(tpl, {
-    total: fmt(total, 3),
-    mi_base: fmt(miBase, 3),
-    foundation: fmt(foundation, 3),
-    breadth: fmt(breadth, 3),
-    raw_base: fmt(rawBase, 3),
-    resume_base_trust: fmt(resumeBaseTrust, 3),
-    field_mean_base: fmt(fieldMeanBase, 3),
-    interactions: fmt(interactions, 3),
-
-    // new explicit V4 baseline pieces
-    mi_off_eff: fmt(
-      (typeof team.mi_off_eff === 'number' && Number.isFinite(team.mi_off_eff)) ? team.mi_off_eff : 0,
-      3
-    ),
-    mi_def_eff: fmt(
-      (typeof team.mi_def_eff === 'number' && Number.isFinite(team.mi_def_eff)) ? team.mi_def_eff : 0,
-      3
-    ),
-    mi_eff_margin: fmt(
-      (typeof team.mi_eff_margin === 'number' && Number.isFinite(team.mi_eff_margin)) ? team.mi_eff_margin : foundation,
-      3
-    ),
-    breadth_sd: fmt(
-      (typeof team.breadthSD === 'number' && Number.isFinite(team.breadthSD)) ? team.breadthSD : 0,
-      3
-    ),
-
-    // legacy placeholder preserved so old template tokens do not break hard
-    identity_edge: fmt(0, 3)
-  });
-}
-
-function updateFormulaBacksForResult(result) {
-  const copy = window.MI_COPY;
-  if (!copy || !result) return;
-
-  const elA = document.getElementById('backFormulaA');
-  const elB = document.getElementById('backFormulaB');
-
-  if (elA) elA.textContent = buildFormulaBackTextForSide('A', result, copy) || '';
-  if (elB) elB.textContent = buildFormulaBackTextForSide('B', result, copy) || '';
 }
 
 function updateIdentityBacksForResult(result) {
@@ -3212,45 +3031,6 @@ function computeFieldStats() {
     const sd = computeSD(vals, mean);
     FIELD_STATS[key] = { mean, sd };
   });
-
-  // wp & P for resume / resume-pressure
-  const wpArr = [];
-  const pArr = [];
-  const sosArr = [];
-
-  Object.values(TEAMS).forEach(t => {
-    if (t.wp != null && !isNaN(t.wp)) {
-      wpArr.push(t.wp);
-    }
-    if (t.sos != null) {
-      sosArr.push(t.sos);
-    }
-  });
-
-  if (sosArr.length) {
-    // Convert SOS rank/index into hardness percentile P: lower SOS -> tougher -> higher P
-    const minSOS = Math.min(...sosArr);
-    const maxSOS = Math.max(...sosArr);
-    Object.values(TEAMS).forEach(t => {
-      if (t.sos != null && maxSOS > minSOS) {
-        const norm = (t.sos - minSOS) / (maxSOS - minSOS); // 0 = toughest, 1 = weakest
-        t.P = 1 - norm; // 1 = toughest schedule
-        pArr.push(t.P);
-      }
-    });
-  }
-
-  if (wpArr.length) {
-    const mean = computeMean(wpArr);
-    const sd = computeSD(wpArr, mean);
-    FIELD_STATS.wp = { mean, sd };
-  }
-
-  if (pArr.length) {
-    const mean = computeMean(pArr);
-    const sd = computeSD(pArr, mean);
-    FIELD_STATS.P = { mean, sd };
-  }
 }
 
 // ============================================================
@@ -3990,150 +3770,13 @@ function prepareResumeContextStatsV2() {
   };
 }
 
-let RESUME_CONTEXT_STATS_LEGACY = null;
-
-function miStabilizeResumeZ(value, strength = 0.35) {
-  const z = Number(value);
-  if (!Number.isFinite(z)) return 0;
-  return z / (1 + (Math.abs(z) * strength));
-}
-
-function prepareResumeContextStatsLegacy() {
-  const teams = (TEAM_LIST || [])
-    .map(name => TEAMS[name])
-    .filter(Boolean);
-
-  if (!teams.length) {
-    RESUME_CONTEXT_STATS_LEGACY = null;
-    return;
-  }
-
-  const rawVals = [];
-
-  teams.forEach(team => {
-    const wp = Number.isFinite(team.wp) ? team.wp : null;
-    const P = Number.isFinite(team.P) ? team.P : null;
-
-    const zWp = _zFromStats(wp, FIELD_STATS.wp);
-    const zP = _zFromStats(P, FIELD_STATS.P);
-
-    const zWpStable = miStabilizeResumeZ(zWp, 0.35);
-    const zPStable = miStabilizeResumeZ(zP, 0.35);
-
-    const raw =
-      0.45 * zWpStable +
-      0.55 * zPStable;
-
-    team._resumeLegacyParts = {
-      wp,
-      P,
-      zWp,
-      zP,
-      zWpStable,
-      zPStable,
-      raw
-    };
-
-    rawVals.push(raw);
-  });
-
-  RESUME_CONTEXT_STATS_LEGACY = {
-    rawStats: _makeStats(rawVals)
-  };
-}
-
-function computeResumeContextForTeamLegacy(team, opts = MI_V2_DEFAULTS) {
-  const S = RESUME_CONTEXT_STATS_LEGACY;
-  const p = team?._resumeLegacyParts || null;
-
-  if (!team || !S || !p) {
-    team.resumeIndex = 0;
-    team.resumeTier = 'Average';
-    team.resumeRTier = 'Average';
-
-    team.resumeBaseTrust = 1.00;
-    team.resumeIntTrust = 1.00;
-    team.resumeConfidenceTrust = 1.00;
-
-    team.resumeR = 0;
-
-    team.resumeIndex_v2 = 0;
-    team.resumeTier_v2 = 'Average';
-    team.resumeBaseTrust_v2 = 1.00;
-    team.resumeIntTrust_v2 = 1.00;
-    team.resumeConfidenceTrust_v2 = 1.00;
-
-    team.resumeBreakdown = null;
-    team.resumeBreakdown_v2 = null;
-    team.resumeSystem = 'legacy';
-    return;
-  }
-
-  const R = _zFromStats(p.raw, S.rawStats);
-  const tier = getResumeTierFromIndexV2(R);
-
-  const baseTrust = opts.useResumeBaseTrust ? getResumeBaseTrustFactorV2(tier) : 1.00;
-  const intTrust  = opts.useResumeInteractionTrust ? getResumeInteractionFactorV2(tier) : 1.00;
-  const confTrust = opts.useResumeConfidenceTrust ? getResumeConfidenceFactorV2(tier) : 1.00;
-
-  team.resumeIndex = R;
-  team.resumeTier = tier;
-  team.resumeRTier = tier;
-
-  team.resumeBaseTrust = baseTrust;
-  team.resumeIntTrust = intTrust;
-  team.resumeConfidenceTrust = confTrust;
-
-  team.resumeR = R;
-
-  team.resumeIndex_v2 = R;
-  team.resumeTier_v2 = tier;
-  team.resumeBaseTrust_v2 = baseTrust;
-  team.resumeIntTrust_v2 = intTrust;
-  team.resumeConfidenceTrust_v2 = confTrust;
-
-  team.resumeBreakdown = {
-    system: 'legacy',
-    wp: p.wp,
-    P: p.P,
-    zWp: p.zWp,
-    zP: p.zP,
-    zWpStable: p.zWpStable,
-    zPStable: p.zPStable,
-    raw: p.raw,
-    finalResumeIndex: R
-  };
-
-  team.resumeBreakdown_v2 = { ...team.resumeBreakdown };
-  team.resumeSystem = 'legacy';
-}
-
 // ---------- Résumé Context Score (R) V2 ----------
 
 function computeResumeContextForTeam(team, opts = MI_V2_DEFAULTS) {
   const S = RESUME_CONTEXT_STATS_V2;
 
-  if (!team || !S || !team._resumeV2Parts) {
-    team.resumeIndex = 0;
-    team.resumeTier = 'Average';
-    team.resumeRTier = 'Average';
-
-    team.resumeBaseTrust = 1.00;
-    team.resumeIntTrust = 1.00;
-    team.resumeConfidenceTrust = 1.00;
-
-    team.resumeR = 0;
-
-    team.resumeIndex_v2 = 0;
-    team.resumeTier_v2 = 'Average';
-    team.resumeBaseTrust_v2 = 1.00;
-    team.resumeIntTrust_v2 = 1.00;
-    team.resumeConfidenceTrust_v2 = 1.00;
-
-    team.resumeBreakdown = null;
-    team.resumeBreakdown_v2 = null;
-    team.resumeSystem = 'quadrant';
-    return;
+  if (!S || !team?._resumeV2Parts) {
+    throw Error('Prepare the full quadrant field before scoring a résumé.');
   }
 
   const p = team._resumeV2Parts;
@@ -4584,14 +4227,9 @@ function computeProfileMarks(team) {
 // Two-pass baseline orchestration
 // ------------------------------------------------------------
 function computeAllTeamLayers(opts = MI_V2_DEFAULTS) {
-  const useLegacyResume = miDatasetUsesLegacyResume();
   const teams = Object.values(TEAMS || {});
 
-  if (useLegacyResume) {
-    prepareResumeContextStatsLegacy();
-  } else {
-    prepareResumeContextStatsV2();
-  }
+  prepareResumeContextStatsV2();
 
   // PASS 1: résumé trust + raw baseline pieces
   teams.forEach(team => {
@@ -4599,12 +4237,7 @@ function computeAllTeamLayers(opts = MI_V2_DEFAULTS) {
       team.opp_ast_poss = team.oapp;
     }
 
-    if (useLegacyResume) {
-      computeResumeContextForTeamLegacy(team, opts);
-    } else {
-      computeResumeContextForTeam(team, opts);
-    }
-
+    computeResumeContextForTeam(team, opts);
     computeCoreForTeam(team, opts);
 
     team.raw_base = Number.isFinite(team.foundation) ? team.foundation : 0;
@@ -4681,21 +4314,14 @@ function computeStaticIdentities() {
   const n = teams.length;
   if (!n) return;
 
-  const useLegacyResume = miDatasetUsesLegacyResume();
-
   // 1) Make sure baseline + résumé trust are populated
   const needsResumeRefresh = teams.some(team =>
     typeof team.resumeBaseTrust !== 'number' || !Number.isFinite(team.resumeBaseTrust)
   );
 
   if (needsResumeRefresh) {
-    if (useLegacyResume) {
-      prepareResumeContextStatsLegacy();
-      teams.forEach(team => computeResumeContextForTeamLegacy(team));
-    } else {
-      prepareResumeContextStatsV2();
-      teams.forEach(team => computeResumeContextForTeam(team));
-    }
+    prepareResumeContextStatsV2();
+    teams.forEach(team => computeResumeContextForTeam(team));
   }
 
   teams.forEach(team => {
@@ -6687,23 +6313,10 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   if (a.opp_ast_poss == null && a.oapp != null) a.opp_ast_poss = a.oapp;
   if (b.opp_ast_poss == null && b.oapp != null) b.opp_ast_poss = b.oapp;
 
-  const useLegacyResume = miDatasetUsesLegacyResume();
-
-  // Ensure full-field résumé stats exist
-  if (useLegacyResume) {
-    prepareResumeContextStatsLegacy();
-  } else {
-    prepareResumeContextStatsV2();
-  }
-
-  // Refresh selected teams
-  if (useLegacyResume) {
-    computeResumeContextForTeamLegacy(a, opts);
-    computeResumeContextForTeamLegacy(b, opts);
-  } else {
-    computeResumeContextForTeam(a, opts);
-    computeResumeContextForTeam(b, opts);
-  }
+  // Normalize against the entire field, even for a single comparison.
+  prepareResumeContextStatsV2();
+  computeResumeContextForTeam(a, opts);
+  computeResumeContextForTeam(b, opts);
 
   // Canonical core pass now includes split breadth inside foundation
   computeCoreForTeam(a, opts);
@@ -6867,9 +6480,7 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   updateMatchupBarFromDOM();
   updateCoreBacksForResult(result);
   updateBreadthBacksForResult(result);
-  updateResumeBacksForResult(result);
   updateMarksBacksForResult(result);
-  updateFormulaBacksForResult(result);
   updateIdentityBacksForResult(result);
 
   const copy = window.MI_COPY;
@@ -6881,7 +6492,6 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   miPushLogFromResult(result);
   syncCoreTraitsProfileSectionHeights();
 
-  console.log(`${useLegacyResume ? 'LEGACY' : 'QUADRANT'} RESULT`, result);
   return result;
 }
 
@@ -11234,32 +10844,12 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
   const resumeTile   = document.getElementById(`resumeTile${suffix}`);
   const resumeAdjEl  = document.getElementById(`resumeAdj${suffix}`);
   const resumeTierEl = document.getElementById(`resumeTier${suffix}`);
-  const backResumeEl = document.getElementById(`backResumeTile${suffix}`);
 
   if (resumeTile && resumeAdjEl && resumeTierEl) {
-    let tier = team.resumeRTier || team.resumeTier || team.resumeTier_v2;
-
-    const tierRules = window.MI_COPY?.resume_tile_ui?.tier_rules || [];
-
-    if (!tier) {
-      if (Array.isArray(tierRules) && tierRules.length) {
-        const hit = tierRules.find(r => typeof r.min === 'number' && resume >= r.min);
-        tier = hit?.label || 'Average';
-      } else {
-        tier =
-          (resume >= 1.00 ? 'Elite' :
-           resume >= 0.80 ? 'Strong' :
-           resume >= 0.60 ? 'Above Average' :
-           resume > -0.80 ? 'Average' :
-           resume > -1.20 ? 'Weak' : 'Fragile');
-      }
-    }
-
-    const tierRule = Array.isArray(tierRules)
-      ? tierRules.find(r => r && r.label === tier)
-      : null;
-
-    const tierClass = tierRule?.class || (
+    const tier = team.resumeTier || getResumeTierFromIndexV2(resume);
+    const records = [1, 2, 3, 4].map(q => `Q${q} ${team['q' + q + 'w']}–${team['q' + q + 'l']}`);
+    resumeTile.title = records.join(' · ') + ` · Schedule rank ${team.sos}`;
+    const tierClass = (
       tier === 'Elite' ? 'resume-tier-strong' :
       tier === 'Strong' ? 'resume-tier-strong' :
       tier === 'Above Average' ? 'resume-tier-above' :
@@ -11282,35 +10872,6 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
     );
 
     resumeTile.classList.add(tierClass);
-
-    if (backResumeEl) {
-      const tierTileCopy =
-        window.MI_COPY?.back?.resume?.tier_tile?.[tier];
-
-      const candidates = Array.isArray(tierTileCopy)
-        ? tierTileCopy
-        : (typeof tierTileCopy === 'string' ? [tierTileCopy] : []);
-
-      const fallbackPool =
-        window.MI_COPY?.back?.resume?.tier_tile?.fallback;
-
-      const fallbackCandidates = Array.isArray(fallbackPool)
-        ? fallbackPool
-        : (typeof fallbackPool === 'string' ? [fallbackPool] : []);
-
-      const genericFallback =
-        window.MI_COPY?.back?.resume?.tile || '';
-
-      const pool = candidates.length
-        ? candidates
-        : (fallbackCandidates.length ? fallbackCandidates : [genericFallback]);
-
-      const chosen = pool.filter(Boolean).length
-        ? pool.filter(Boolean)[Math.floor(Math.random() * pool.filter(Boolean).length)]
-        : '';
-
-      backResumeEl.textContent = chosen || '';
-    }
   }
 
   // =========================
@@ -11466,55 +11027,9 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
   }
 }
 
-function renderNeutralTable(team, mi, interactionsTotal, tableId, subtotalSpanId) {
-  const table = document.getElementById(tableId);
-  const subtotalSpan = document.getElementById(subtotalSpanId);
-  if (!table || !subtotalSpan) return;
-
-  const core    = team.mibs    || 0;
-  const breadth = team.breadth || 0;
-  const resume  = team.resumeR || 0;
-
-  // interactionAdj = whatever is left after core + breadth + resume
-  const interactionAdj = (mi || 0) - (core + breadth + resume);
-
-  // Use the explicit interactions.a / interactions.b if available for display
-  const shownInt = (interactionsTotal != null ? interactionsTotal : interactionAdj);
-
-  const neutralSubtotal = resume + interactionAdj;
-
-  table.innerHTML = `
-    <tr class="table-header">
-      <th>Category</th>
-      <th>Thresholds</th>
-      <th>Team Value</th>
-      <th>Tier</th>
-      <th>Points Given</th>
-    </tr>
-    <tr>
-      <td>Résumé Context (R)</td>
-      <td>Field-relative W/L &amp; Schedule</td>
-      <td>${fmt(resume, 3)}</td>
-      <td>${resume >= 0 ? 'Favorable' : 'Skeptical'}</td>
-      <td>${fmt(resume, 3)}</td>
-    </tr>
-    <tr>
-      <td>Interaction Metrics</td>
-      <td>3P, FT, Paint, TO, Glass, Résumé Pressure</td>
-      <td>${fmt(shownInt, 3)}</td>
-      <td>${interactionAdj >= 0 ? 'Leverage' : 'Headwind'}</td>
-      <td>${fmt(interactionAdj, 3)}</td>
-    </tr>
-  `;
-
-  subtotalSpan.textContent = fmt(neutralSubtotal, 3);
-}
-
 function renderTeamSide(side, result) {
   const isA    = side === 'A';
   const team   = isA ? result.a   : result.b;
-  const mi     = isA ? result.miA : result.miB; // matchup MI (still used elsewhere if needed)
-  const intTot = isA ? result.interactions.a : result.interactions.b;
 
   if (!team) return;
 
@@ -11530,66 +11045,14 @@ function renderTeamSide(side, result) {
   const profileSubtotalEl = document.getElementById(isA ? 'cindSubtotalA' : 'favSubtotalB');
   const teamTotalEl       = document.getElementById(isA ? 'teamTotalA'    : 'teamTotalB');
   const coreTableId       = isA ? 'cindProfileTableA' : 'favProfileTableB';
-  const neutralTableId    = isA ? 'neutralTableA'     : 'neutralTableB';
-  const neutralSubtotalId = isA ? 'neutralSubtotalA'  : 'neutralSubtotalB';
-
-  const offBreadth = Number(team.offBreadth || 0);
-  const defBreadth = Number(team.defBreadth || 0);
-  const totalBreadth = offBreadth + defBreadth;
-  const resume   = Number(team.resumeR || 0);
-  const opponent = isA ? result.b : result.a;
 
   const miBase = (typeof team.mi_base === 'number' && Number.isFinite(team.mi_base))
     ? team.mi_base
     : computeMIBase(team);
 
-  // -------------------------------------------------
-  // V2 display bridge:
-  // raw profile (pre-trust) -> resume trust -> adjusted base
-  // -------------------------------------------------
-
-    const coreRows = Array.isArray(team.coreDetails) ? team.coreDetails : [];
-
-  // Visible table row sum (debug / optional future use only)
-  const visibleRowSum = coreRows.reduce((sum, row) => {
-    const pts =
-      Number(row?.points ?? row?.point ?? row?.score ?? row?.value ?? 0);
-    return sum + (Number.isFinite(pts) ? pts : 0);
-  }, 0) + totalBreadth;
-
-  // Canonical V2 résumé trust must come from the résumé context pipeline,
-  // not from reverse-engineering mi_base against the visible row sum.
-  let resumeTrust = Number(team.resumeBaseTrust);
-
-  if (!Number.isFinite(resumeTrust)) {
-    resumeTrust = 1.00;
-  }
-
-  // This is the actual pre-résumé baseline layer that feeds mi_base.
-  const rawProfile = Number.isFinite(team.raw_base) ? team.raw_base : 0;
-
-  // =========================================================
-  // Profile Subtotal (UI-facing scaled version)
-  // Uses the same scaled signal system shown in MI Efficiency Metrics:
-  // (offensive signal + defensive signal) * résumé trust
-  // =========================================================
-  const coreRowsForSubtotal = Array.isArray(team?.coreDetails) ? team.coreDetails : [];
-
-  const offBreadthDisplay = miDisplayImpactRaw(team?.offBreadth ?? 0);
-  const defBreadthDisplay = miDisplayImpactRaw(team?.defBreadth ?? 0);
-
-  const offSignalDisplay = coreRowsForSubtotal
-    .filter(row => MI_CORE_OFF_KEYS.has(row?.key))
-    .reduce((sum, row) => sum + miDisplayImpactRaw(row?.points), 0) + offBreadthDisplay;
-
-  const defSignalDisplay = coreRowsForSubtotal
-    .filter(row => MI_CORE_DEF_KEYS.has(row?.key))
-    .reduce((sum, row) => sum + miDisplayImpactRaw(row?.points), 0) + defBreadthDisplay;
-
-  const combinedSignalDisplay = offSignalDisplay + defSignalDisplay;
-
-  // UI subtotal = scaled combined margin × résumé trust
-  const profileSubtotal = combinedSignalDisplay * resumeTrust;
+  // Display the same field-centered résumé calibration used for scoring.
+  const resumeTrust = team.baseTrustApplied ?? team.resumeBaseTrust ?? 1;
+  const profileSubtotal = miDisplayImpactRaw(miBase);
 
   // Build display name with seed prefix (e.g., "#1 Seed Florida")
   const baseName = team.name || (isA ? 'Team A' : 'Team B');
@@ -11638,9 +11101,6 @@ function renderTeamSide(side, result) {
 
   // Core Traits big table
   renderCoreProfileTable(team, coreTableId);
-
-  // Neutral Modifiers table (Résumé + Interactions)
-  renderNeutralTable(team, mi, intTot, neutralTableId, neutralSubtotalId);
 }
 
 function renderTeamCards(result) {
@@ -12207,23 +11667,6 @@ function miGetCurrentDatasetMeta() {
     season,
     filename
   };
-}
-
-function miGetResumeSystemForSeason(season) {
-  const yr = Number(season);
-
-  if (!Number.isInteger(yr) || yr < 2011 || yr === 2020) return null;
-
-  return yr <= 2019 ? 'legacy' : 'quadrant';
-}
-
-function miGetCurrentResumeSystem() {
-  const meta = miGetCurrentDatasetMeta();
-  return miGetResumeSystemForSeason(meta?.season);
-}
-
-function miDatasetUsesLegacyResume() {
-  return miGetCurrentResumeSystem() === 'legacy';
 }
 
 function miGetRoundLabelSafe(roundCode) {
@@ -13955,7 +13398,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '47';
+const MI_BUILD = '48';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");

@@ -39,9 +39,17 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.34 (Build 47)",
+    "badge": "Ver. 5.35 (Build 48)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 48",
+        "date": "2026-12-22",
+        "bullets": [
+          "Every season now uses Q1 through Q4 records to evaluate team résumés.",
+          "Profile Subtotal now shows the same calibrated baseline used in matchup scoring."
+        ]
+      },
       {
         "build": "Build 47",
         "date": "2026-12-22",
@@ -391,20 +399,6 @@
     "rating_missing_fallback": "01",
     "dash": "—"
   },
-  "resume_tile_ui": {
-    "tier_rules": [
-      { "min": 0.10, "label": "Strong", "class": "resume-tier-strong" },
-      { "min": 0.05, "label": "Above Average", "class": "resume-tier-above" },
-      { "min": -0.05, "label": "Average", "class": "resume-tier-average" },
-      { "min": -0.10, "label": "Weak", "class": "resume-tier-weak" },
-      { "min": -999, "label": "Fragile", "class": "resume-tier-fragile" }
-    ],
-    "sign_classes": {
-      "positive": "context-positive",
-      "negative": "context-negative",
-      "neutral": "context-neutral"
-    }
-  },
   "identity_tile_ui": {
     "headers": {
       "standard": "Tournament Identity — {{ROUND}}",
@@ -437,9 +431,6 @@
       "unavailable": "No seed-fit interpretation is available."
     }
   },
-  "formula_explain": {
-    "template": "Team Total ({{total}}) = Core Traits ({{core}}) + Breadth Bonus ({{breadth}}) + Résumé Context ({{resume}}) + Matchup Interactions ({{interactions}})."
-  }, 
   "card": {
     "cinderella_label": "Cinderella",
     "favorite_label": "Favorite",
@@ -775,7 +766,7 @@
       "term": "Résumé Context",
       "abbr": "",
       "category": "Résumé Context",
-      "definition": "A field-normalized résumé quality signal built from stabilized Q1/Q2 performance, weighted quality-win volume, bad-loss resistance, opponent-quality share, win percentage, and schedule hardness. In the current engine, résumé context does not directly replace baseline performance; instead it produces trust factors that calibrate baseline, interactions, and confidence."
+      "definition": "MI compares each team with its tournament field. The résumé blends Q1 and Q2 win rates adjusted for sample size (30%), weighted quality wins (20%), avoiding Q3 and Q4 losses (25%), schedule rank and opponent mix (15%), and overall win percentage (10%). The resulting tier sets trust factors for the baseline, matchup adjustments and confidence."
     },
     {
       "term": "Résumé Tier",
@@ -958,33 +949,6 @@
     "breadth": {
       "card": "Breadth rewards teams that are strong in multiple core areas at once rather than leaning on a single spike. More overlapping strengths create a larger Breadth bonus.",
       "tile": "The Breadth summary highlights how many core metrics clear the above-average threshold and how much bonus that coverage adds."
-    },
-    "resume": {
-      "card": "Résumé Context Score V2 evaluates how a team’s results hold up under competitive context. It blends stabilized Q1 and Q2 performance, quality-win volume, bad-loss resistance, opponent-quality share, win percentage, and strength of schedule into a single field-relative résumé index.",
-      "tile": "This tile summarizes how the team’s résumé reads against the tournament field once quality wins, bad-loss resistance, opponent mix, win percentage, and schedule strength are standardized together. That résumé index then determines the team’s résumé trust tier.",
-      "tier_tile": {
-        "Elite": [
-          "This résumé combines high-end win quality, meaningful quality-win volume, and strong resistance to damaging losses. It reflects a profile that remains highly credible once schedule hardness and opponent mix are fully accounted for."
-        ],
-        "Strong": [
-          "This résumé shows durable quality through strong upper-quadrant performance and solid contextual support. It reflects a profile whose results continue to hold up well after schedule strength and résumé depth are standardized."
-        ],
-        "Above Average": [
-          "This résumé carries legitimate strength through a healthy mix of quality wins and stable contextual support. It reflects a profile that is supported more often than challenged once the full résumé environment is weighed."
-        ],
-        "Average": [
-          "This résumé lands near the middle of the field once quality, volume, schedule, and loss resistance are blended together. It reflects a profile with neither especially strong validation nor especially strong résumé fragility."
-        ],
-        "Weak": [
-          "This résumé shows limited contextual strength once upper-end results, bad-loss resistance, and schedule quality are evaluated together. It reflects a profile that does not gain much trust from its full résumé composition relative to the field."
-        ],
-        "Fragile": [
-          "This résumé struggles to establish strong contextual credibility once quality-win signals and damaging-loss pressure are fully incorporated. It reflects a profile whose résumé support weakens meaningfully when compared against the full tournament field."
-        ],
-        "fallback": [
-          "This résumé tier reflects how the team’s full Résumé Context Score compares with the rest of the tournament field."
-        ]
-      }
     },
     "marks": {
       "card": "Profile Marks are diagnostic flags. They do not change the score directly, but they reveal structural strengths or vulnerabilities that may matter in specific matchups.",
@@ -1306,35 +1270,6 @@
       "medium": "The breadth is good enough to survive most matchups, but extreme opponents can still drag the game into narrow territory.",
       "low": "With limited overlap, this team leans heavily on its primary strengths and can feel brittle when those are taken away.",
       "none": "Without notable breadth, this profile is highly dependent on matchup and game script."
-    }
-  },
-  "resume_explain": {
-    "template_positive": "{{team}} carries a {{tier}} résumé, pairing {{record}} with {{schedule}}. {{impact}}",
-    "template_negative": "{{team}} brings a {{tier}} résumé, with {{record}} and {{schedule}}. {{impact}}",
-    "fallback_template": "{{team}} shows a roughly average résumé once record and schedule are blended together.",
-    "record_phrases": {
-      "Elite": "an elite win–loss profile versus the field",
-      "Strong": "a strong overall record",
-      "Above Average": "an above-average win–loss mark",
-      "Average": "a solid but unspectacular record",
-      "Weak": "a shaky record that lags behind true contenders",
-      "Fragile": "a fragile win–loss profile that raises questions"
-    },
-    "schedule_phrases": {
-      "Elite": "a very demanding schedule that has already stress-tested this team",
-      "Strong": "a clearly challenging schedule",
-      "Above Average": "a reasonably tough slate of opponents",
-      "Average": "a middle-of-the-pack schedule",
-      "Weak": "a softer schedule that may inflate the numbers",
-      "Fragile": "one of the softer schedules in the field"
-    },
-    "impact_phrases": {
-      "Elite": "The model treats this as real evidence-of-quality and adds a notable credibility bump, while still keeping core efficiency in charge.",
-      "Strong": "This earns a meaningful nudge in their favor, reinforcing what the efficiency data already suggests.",
-      "Above Average": "This grants a modest positive adjustment, but core and breadth remain the primary drivers.",
-      "Average": "This is effectively neutral — the résumé neither boosts nor penalizes the core profile.",
-      "Weak": "The model applies a light skepticism penalty, trimming back any inflated stat profile.",
-      "Fragile": "The résumé drives a clear skepticism penalty; strong-looking efficiency here needs more proof before the model buys in."
     }
   },
   "marks_explain": {
@@ -1798,71 +1733,6 @@
       "Against each other’s rebounding profiles, {{TEAM_A}} and {{TEAM_B}} can keep the second-chance economy from settling into a clear direction in this specific interaction."], 
             "s2": ["That dynamic can make small rebounding sequences feel amplified, since {{TEAM_A}} and {{TEAM_B}} aren’t projecting a built-in possession edge here.",
       "If one team earns extra looks in this matchup, it may come from tactical emphasis rather than an inherent glass advantage for {{TEAM_A}} or {{TEAM_B}}."] 
-          }
-        }
-      }
-    },
-
-    "resume_pressure": {
-      "label": "Résumé Pressure",
-      "pov": "control",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this pairing, the game can carry a résumé-weighted texture where {{TEAM_A}}’s steadiness can compress {{TEAM_B}}’s margin for sloppy stretches.",
-              "When {{TEAM_A}}’s proven baseline meets {{TEAM_B}}’s profile, early runs can feel more consequential, shaping how each side manages tempo and risk."
-            ],
-            "s2": [
-              "If momentum flips, {{TEAM_B}} may feel compelled to chase cleaner answers faster, while {{TEAM_A}} can stay patient and protect possession value.",
-              "That environment can make late-clock choices sharper, since {{TEAM_A}} and {{TEAM_B}} are reacting to the same run-risk in different ways."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this pairing, the broader game context can amplify stretches where {{TEAM_A}} plays clean, pressuring {{TEAM_B}} to respond efficiently.",
-              "When {{TEAM_A}}’s steadier baseline meets {{TEAM_B}}’s profile, momentum pockets can shape decision-making pace."
-            ],
-            "s2": [
-              "That environment can make missed opportunities feel heavier for {{TEAM_B}}, while {{TEAM_A}} stays within its comfort script.",
-              "As runs form, both teams may manage risk differently, subtly changing how possessions unfold."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this pairing, the game can carry a résumé-weighted texture where {{TEAM_B}}’s steadiness can compress {{TEAM_A}}’s margin for sloppy stretches.",
-      "When {{TEAM_B}}’s proven baseline meets {{TEAM_A}}’s profile, early runs can feel more consequential, shaping how each side manages tempo and risk."
-            ],
-            "s2": [
-              "If momentum flips, {{TEAM_A}} may feel compelled to chase cleaner answers faster, while {{TEAM_B}} can stay patient and protect possession value.",
-      "That environment can make late-clock choices sharper, since {{TEAM_A}} and {{TEAM_B}} are reacting to the same run-risk in different ways."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this pairing, the broader game context can amplify stretches where {{TEAM_B}} plays clean, pressuring {{TEAM_A}} to respond efficiently.",
-      "When {{TEAM_B}}’s steadier baseline meets {{TEAM_A}}’s profile, momentum pockets can shape decision-making pace."
-            ],
-            "s2": [
-              "That environment can make missed opportunities feel heavier for {{TEAM_A}}, while {{TEAM_B}} stays within its comfort script.",
-      "As runs form, both teams may manage risk differently, subtly changing how possessions unfold."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} project similar résumé-weighted context, making composure and execution more defining than a built-in toughness gap in this specific pairing.",
-      "When {{TEAM_A}}’s baseline meets {{TEAM_B}}’s baseline in this head-to-head context, neither side appears to carry a clear résumé-driven advantage that reshapes game texture on its own."], 
-            "s2": ["That balance can keep momentum management and risk decisions symmetrical, with {{TEAM_A}} and {{TEAM_B}} reacting to runs from a similar footing in this matchup.",
-      "If the moment feels heavy here, it may show up as tactical conservatism on both sides rather than a structural résumé mismatch between {{TEAM_A}} and {{TEAM_B}}."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may meet with comparable contextual profiles, limiting how much résumé texture separates decision-making in this matchup.",
-      "Against each other’s scheduling and performance context, {{TEAM_A}} and {{TEAM_B}} can enter on similar footing, keeping this interaction relatively neutral in this head-to-head setup."], 
-            "s2": ["That dynamic can place more weight on tactical edges and shot execution for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If one side looks steadier here, it may reflect in-game control rather than a built-in résumé gap between {{TEAM_A}} and {{TEAM_B}}."] 
           }
         }
       }
