@@ -6442,6 +6442,7 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   renderVolatilityMeter(result);
   renderInteractionsConsole(result);
   renderSummary(result);
+  renderCourtside(result);
   
   miApplyCanonicalTeamHeaderBranding(a.name, b.name);
   miApplyScorebugAmbientBranding(a.name, b.name);
@@ -9028,10 +9029,10 @@ function renderInteractionsTable(result) {
     totalsBar.innerHTML = `
       <div class="totals-inline">
         <span class="totals-team">${aName}</span>
-        <span class="totals-val ${totalAClass}">${miFormatUiPointsFromMiSpace(totalA)}</span>
+        <span class="totals-val ${totalAClass}">${miFormatSignedDecimal(totalA, 3)}</span>
         <span class="totals-sep">/</span>
         <span class="totals-team">${bName}</span>
-        <span class="totals-val ${totalBClass}">${miFormatUiPointsFromMiSpace(totalB)}</span>
+        <span class="totals-val ${totalBClass}">${miFormatSignedDecimal(totalB, 3)}</span>
       </div>
     `;
    }
@@ -13268,7 +13269,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '49';
+const MI_BUILD = '50';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
