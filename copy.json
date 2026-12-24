@@ -39,9 +39,17 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.36 (Build 49)",
+    "badge": "Ver. 5.37 (Build 50)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 50",
+        "date": "2026-12-24",
+        "bullets": [
+          "Historical fields use dated TeamRankings schedule ranks across all 15 tournaments. Some source and cutoff checks remain open.",
+          "Updated historical statistics and recalculated prior-season Seed Fit comparisons. Historical picks may change."
+        ]
+      },
       {
         "build": "Build 49",
         "date": "2026-12-22",
