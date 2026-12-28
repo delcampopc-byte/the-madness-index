@@ -977,6 +977,7 @@ function setEvidenceOpen(isOpen) {
   analysisShell.classList.remove('analysis-visible');
 
   setTimeout(() => {
+    if (btn.getAttribute('aria-expanded') === 'true') return;
     analysisShell.classList.add('hidden');
     verdict.classList.remove('scorecard-open');
   }, 280);
@@ -1000,6 +1001,7 @@ function showVerdictShell() {
   vs.classList.remove('hidden');
 }
 
+let miOpeningScorecard = false;
 let workflowReady = false;
 function persistWorkflowState() {
   if (!workflowReady || __MI_DATASET_CHANGE_IN_FLIGHT) return;
@@ -1014,18 +1016,37 @@ function persistWorkflowState() {
     round: (typeof CURRENT_ROUND !== 'undefined' && CURRENT_ROUND) ? CURRENT_ROUND : ''
   };
 
-  localStorage.setItem('miWorkflowState', JSON.stringify(state));
+  if (state.dataset) {
+    try { localStorage.setItem('miWorkflowState', JSON.stringify(state)); } catch {}
+  }
 }
 
 async function restoreWorkflowState() {
   workflowReady = true;
   const params = new URLSearchParams(location.search);
-  const linked = params.get('view') === 'scorecard' && /^20[0-9]{2}$/.test(params.get('year')) &&
-    ROUND_ORDER.includes(params.get('round'));
-  const raw = linked ? JSON.stringify({
+  const requestedYear = params.get('year');
+  const explicit = /^20[0-9]{2}$/.test(requestedYear) && Array.from(document.getElementById('datasetSelect').options)
+    .some(option => option.value === 'data/csvs/mi_' + requestedYear + '_official.csv');
+  const linked = explicit && params.get('view') === 'scorecard' && ROUND_ORDER.includes(params.get('round'));
+  let stored = null;
+  try { stored = localStorage.getItem('miWorkflowState'); } catch {}
+  if (!explicit && params.get('resume') !== '1') {
+    const resume = document.getElementById('resumeSetup');
+    try {
+      const previous = JSON.parse(stored);
+      if (resume && previous?.dataset && previous.teamA && previous.teamB) {
+        resume.hidden = false;
+        document.getElementById('datasetSelect').addEventListener('change', () => {
+          resume.hidden = true;
+        }, {once:true});
+      }
+    } catch {}
+    return;
+  }
+  const raw = explicit ? JSON.stringify({
     dataset: 'data/csvs/mi_' + params.get('year') + '_official.csv',
     teamA: params.get('a'), teamB: params.get('b'), round: params.get('round')
-  }) : localStorage.getItem('miWorkflowState');
+  }) : stored;
   if (!raw) return;
 
   try {
@@ -1054,16 +1075,23 @@ async function restoreWorkflowState() {
       teamBSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    if (state.round && teamASelect?.value && teamBSelect?.value) {
+    if (state.round && ROUND_ORDER.includes(state.round) && teamASelect?.value && teamBSelect?.value) {
       CURRENT_ROUND = state.round;
       updateRoundOptionsForCurrentSeeds();
       if (roundBtn && typeof getRoundLabelFromCode === 'function') {
-        roundBtn.textContent = getRoundLabelFromCode(CURRENT_ROUND);
+        roundBtn.textContent = CURRENT_ROUND ? getRoundLabelFromCode(CURRENT_ROUND) : 'Select Round';
+        if (CURRENT_ROUND) roundBtn.dataset.selected = CURRENT_ROUND;
       }
     }
     refreshCompareButtonState();
     if (linked && teamASelect?.value && teamBSelect?.value && teamASelect.value !== teamBSelect.value) {
-      document.getElementById('compareBtn')?.click();
+      if (CURRENT_ROUND === state.round && refreshCompareButtonState()) {
+        // Viewing the same comparison in detail is not a new log entry.
+        miOpeningScorecard = true;
+        try { document.getElementById('compareBtn')?.click(); }
+        finally { miOpeningScorecard = false; }
+        if (window.LAST_RESULT && params.get('expand') === '1') setEvidenceOpen(true);
+      }
     }
     persistWorkflowState();
   } catch (err) {
@@ -1332,6 +1360,10 @@ function hardResetWorkflow(options = {}) {
   if (typeof miClearFieldLeaders === 'function') {
     miClearFieldLeaders();
   }
+  const resume = document.getElementById('resumeSetup');
+  if (resume) resume.hidden = true;
+  const tools = document.getElementById('fieldActions');
+  if (tools) tools.hidden = true;
 
   try { window.LAST_RESULT = null; } catch (e) {}
 
@@ -1342,7 +1374,7 @@ function hardResetWorkflow(options = {}) {
   // -----------------------------
   // 2) Clear persisted workflow state
   // -----------------------------
-  localStorage.removeItem('miWorkflowState');
+  try { localStorage.removeItem('miWorkflowState'); } catch {}
 
   // -----------------------------
   // 3) Reset dataset controls
@@ -1479,7 +1511,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.36 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.38 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -6467,7 +6499,7 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
   }
 
   miSyncSnapButtons();
-  miPushLogFromResult(result);
+  if (!miOpeningScorecard) miPushLogFromResult(result);
   syncCoreTraitsProfileSectionHeights();
 
   return result;
@@ -11059,6 +11091,15 @@ function updatePreMatchupHubProgress() {
     ? window.MI_COPY.prematch.progress
     : null;
 
+  const tools = document.getElementById('fieldActions');
+  if (tools) {
+    const year = loadedFieldMeta?.season;
+    tools.hidden = !year || !isCSVLoaded();
+    if (!tools.hidden) {
+      document.getElementById('openBracket').href = 'matchup.html?year=' + year + '&open=bracket';
+      document.getElementById('openSaved').href = 'matchup.html?year=' + year + '&open=saved';
+    }
+  }
   const hub = document.getElementById('preMatchupHub');
   if (!hub) return;
 
@@ -12365,6 +12406,16 @@ function setupEventListeners() {
         }
       }
 
+      // Only an explicit Compare may open Courtside. Keep Sandbox and
+      // play-ins in the original analysis workflow, outside the 64-team tree.
+      if (!miOpeningScorecard && !SANDBOX_MODE && CURRENT_ROUND !== 'First4' && !detectMatchupVisible()) {
+        const args = new URLSearchParams({year:loadedFieldMeta.season,
+          a:teamA.name, b:teamB.name, round:CURRENT_ROUND, run:'1'});
+        persistWorkflowState();
+        location.assign('matchup.html?' + args);
+        return;
+      }
+
       // ----- Role routing: who goes on Cinderella vs Favorite card? -----
       // We now always auto-assign by seed.
       const roleMode = 'auto';
@@ -12391,6 +12442,19 @@ function setupEventListeners() {
       }
 
       compareTeams(cinderellaName, favoriteName, roleMode);
+      const nav = document.getElementById('scorecardNav');
+      if (nav) {
+        nav.hidden = false;
+        const back = document.getElementById('backToMatchup');
+        const args = new URLSearchParams({year:loadedFieldMeta.season,
+          a:teamA.name, b:teamB.name, round:CURRENT_ROUND});
+        back.hidden = SANDBOX_MODE || CURRENT_ROUND === 'First4';
+        back.href = 'matchup.html?' + args + (miOpeningScorecard ? location.hash : '');
+        if (!miOpeningScorecard) {
+          if (back.hidden) history.replaceState(null, '', 'index.html');
+          else history.replaceState(null, '', 'index.html?view=scorecard&' + args);
+        }
+      }
     });
   }
 
@@ -13279,7 +13343,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '51';
+const MI_BUILD = '52';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
@@ -13311,7 +13375,11 @@ function bootMadnessIndex() {
     }
 
     miSyncGlossaryToMatchupState();
-    await restoreWorkflowState();
+    try { await restoreWorkflowState(); }
+    finally {
+      document.documentElement.classList.remove('loading-scorecard');
+      if (!detectMatchupVisible() && location.search) history.replaceState(null, '', 'index.html');
+    }
     updatePreMatchupHubProgress();
   };
 

@@ -1,4 +1,4 @@
-const MI_BUILD = '51';
+const MI_BUILD = '52';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = name => new URL(name, self.registration.scope).href;
 const versioned = name => asset(name + '?v=' + MI_BUILD);
@@ -8,7 +8,9 @@ const fields = new Set(
     .map(year => versioned('data/csvs/mi_' + year + '_official.csv'))
 );
 const shell = [
-  asset('index.html'), asset('scorecard.html'),
+  asset('index.html'), asset('scorecard.html'), asset('matchup.html'),
+  asset('assets/img/background/plain-background-1.png'), asset('assets/img/background/plain-background-2.png'),
+  versioned('courtside/setup.css'),
   ...['style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
     .map(name => versioned('courtside/' + name)),
   ...['Inter_400Regular','Inter_700Bold','BarlowCondensed_700Bold','BarlowCondensed_700Bold_Italic']
@@ -44,7 +46,8 @@ async function serve(req) {
     try {
       return await fetch(req, { cache: 'no-cache' });
     } catch (error) {
-      const route = new URL(req.url).pathname.endsWith('/scorecard.html') ? 'scorecard.html' : 'index.html';
+      const page = new URL(req.url).pathname.split('/').pop();
+      const route = ['matchup.html','scorecard.html'].includes(page) ? page : 'index.html';
       return (await cache.match(asset(route))) || Response.error();
     }
   }

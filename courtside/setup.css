@@ -1,0 +1,53 @@
+/* Retain the entry, status rail, active-step effects and original scorecard. */
+.mi-return[hidden],.mi-return a[hidden]{display:none!important}
+.mi-return{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 24px;padding:6px 14px;color:#e7f2ff}
+.mi-return a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:600 16px/1.2 Rajdhani,system-ui,sans-serif;text-decoration:none}
+.mi-return a:hover,.mi-return a:focus-visible{color:#8ddaff;text-decoration:underline;text-underline-offset:4px}
+#scorecardNav{background:#0c1728;justify-content:space-between}
+#fieldActions{margin-top:8px;justify-content:flex-end}
+#fieldActions a::after{content:'›';margin-inline-start:8px;color:#74cfff}
+.loading-scorecard #preMatchup{visibility:hidden}
+#mi-entry-screen .mi-entry-logo{max-width:90vw}
+#mi-entry-screen .mi-entry-button:focus-visible{outline:3px solid #93d7ff;outline-offset:6px}
+@keyframes miSetupArrive{from{opacity:.15;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mi-setup-arrive{animation:miSetupArrive .48s ease-out both}
+@media(max-width:720px){#fieldActions{justify-content:center}}
+@media(prefers-reduced-motion:reduce){
+ #mi-entry-screen,#mi-entry-screen * ,#preMatchup,#preMatchup *,#preMatchup *::before,#preMatchup *::after{
+   animation:none!important;transition:none!important
+ }
+}
+#scorecardNav{justify-content:flex-end}
+#resumeSetup{justify-content:center}
+#resumeSetup a{color:#b8dffc}
+#resumeSetup a::before{content:'↺';margin-right:8px}
+@media(max-width:720px){
+ #scorecardNav{justify-content:space-between;gap:8px}
+ #scorecardNav a{font-size:14px}
+}
+@media(max-width:720px){
+ /* The analysis controls and optional Field Leaders share the final grid cell. */
+ #preMatchup #preSetupRow.pre-setup-row,
+ #preMatchup #preSetupRow #matchupSetupCard,
+ #preMatchup #preSetupRow #matchupSetupCard .matchup-steps{
+   height:auto!important;max-height:none!important;grid-template-rows:auto!important;
+   grid-auto-rows:auto!important;flex:none!important
+ }
+ #preMatchup #preSetupRow #matchupSetupCard .matchup-steps{width:100%!important}
+ #preMatchup #preSetupRow #matchupSetupCard .mc-row{flex:none!important}
+ #preMatchup #datasetCard [role=option],
+ #preMatchup #matchupSetupCard .mi-team-dd-item,
+ #preMatchup #roundDropdown .round-option{min-height:40px!important}
+ #preMatchup .mi-return{margin:6px auto 12px}
+}
+@media(min-width:721px) and (max-width:768px){
+ #preMatchup .header-zone-wrapper{height:auto!important;max-height:none!important}
+}
+#preMatchup #matchupSetupCard .home-team-select .mi-team-dd-btn{
+ min-width:0!important;width:100%!important;max-width:100%!important;
+}
+@media(max-width:370px){
+ #preMatchup #matchupSetupCard .home-team-select .mi-team-dd-btn{padding-inline:6px!important;gap:3px}
+ #preMatchup #matchupSetupCard .home-team-select .mi-team-dd-btn .mi-label{font-size:12px!important}
+ #preMatchup .header-zone-wrapper > .enhanced-header .hero-logo{max-width:57vw!important}
+}
