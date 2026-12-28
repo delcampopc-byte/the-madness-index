@@ -39,9 +39,18 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.37 (Build 51)",
+    "badge": "Ver. 5.38 (Build 52)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 52",
+        "date": "2026-12-28",
+        "bullets": [
+          "Enter the site and choose a tournament, two teams and a round before running a matchup.",
+          "Open the bracket and saved matchups from setup. Sandbox and First Four comparisons retain the original analysis tools.",
+          "Open the full scorecard and matchup log directly from Courtside. Existing shared links and saved matchups still work."
+        ]
+      },
       {
         "build": "Build 51",
         "date": "2026-12-28",

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-courtside><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchup | The Madness Index</title>
+<link rel="stylesheet" href="courtside/style.css?v=52"><link rel="stylesheet" href="courtside/matchup.css?v=52"><link rel="stylesheet" href="courtside/controls.css?v=52"><link rel="icon" href="assets/img/logos/mi-app-icon-192.png">
+<link rel="manifest" href="manifest.json?v=52"><meta name="theme-color" content="#101a2b">
+</head>
+<body>
+<header><div class="wrap top">
+<button data-act="home" class="brand" aria-label="New matchup"><img src="assets/img/logos/madness-index-home-logo.png" alt="The Madness Index"></button>
+<nav aria-label="Primary"><button data-act="match" class="active" aria-current="page">Matchup</button><button data-act="bracket">Bracket</button><button data-act="saved">Saved</button><button data-act="more" aria-haspopup="dialog">More</button></nav>
+<div class="tools"><button data-act="guide" aria-label="Model guide" data-tip="Model guide"></button><button data-act="theme" aria-label="Switch to dark mode"></button><button data-tip="Share matchup" data-act="share" class="share" aria-label="Share matchup"></button></div>
+</div></header>
+<main class="wrap" id="main"><p>Loading the tournament field…</p></main>
+<dialog aria-labelledby="title"><div id="modal"></div></dialog>
+<div id="hint" aria-hidden="true"></div><div id="toast" role="status"></div><div class="sr" id="announce" aria-live="polite"></div>
+<script src="madness_index.js?v=52"></script><script src="courtside/field.js?v=52"></script>
+<script src="courtside/model.js?v=52"></script><script src="courtside/display.js?v=52"></script><script src="courtside/language.js?v=52"></script><script src="courtside/app.js?v=52"></script>
+</body></html>

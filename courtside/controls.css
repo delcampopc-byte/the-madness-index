@@ -458,3 +458,19 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
  .arena .team{padding-left:2.5%}
  .arena .crest{max-height:62px;width:84%}
 }
+
+/* Matchup actions remain visible without opening More. */
+.resultTools{display:flex;gap:8px 22px;justify-content:flex-end;align-items:center;min-height:48px;margin-bottom:-6px}
+.resultTools button{color:var(--muted);font-size:.84rem;min-height:44px}
+.resultTools button[data-act=scorecard]{color:var(--text)}
+.resultTools button:hover{color:var(--accent)}
+.resultTools svg{width:17px;height:17px}
+.recover button{margin:4px}
+@media(max-width:720px){
+ .resultTools{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:5px 0 -6px}
+ .resultTools button{justify-content:start;font-size:.81rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes presentMatchup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ .board{animation:presentMatchup .24s ease-out}
+}

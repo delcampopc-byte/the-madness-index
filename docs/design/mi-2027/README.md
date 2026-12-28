@@ -1,6 +1,8 @@
 # Courtside · The Madness Index
 
-Courtside is the default matchup layout from Build 51 onward. Start new matchup work in [index.html](../../../index.html) and [courtside](../../../courtside). The [full scorecard](../../../scorecard.html) remains the detailed analysis and sandbox route. Both use the same engine.
+Start at [tournament setup](../../../index.html). The first visit in a tab shows the entry screen and installation options. The homepage must never choose teams, run a forecast or show a demo game automatically. Resume previous setup is an explicit action. Test with and without a prior workflow in browser storage.
+
+[Courtside](../../../matchup.html) is the default result after Compare. Preserve the selected year, team order and round. Opening a saved comparison, a shared link or a specific bracket game may also show a result. A year alone must never imply a matchup. The full scorecard, Sandbox and First Four use the original analysis workflow in index.html. Both views share the scoring engine.
 
 ## What a bracket player should see
 
@@ -12,7 +14,7 @@ Courtside is the default matchup layout from Build 51 onward. Start new matchup 
 
 ## Visual reference
 
-These Chrome captures use the official 2026 field on the production engine, Virginia first and Michigan second, original Midwest Elite Eight projection, light theme at 1×.
+These Build 51 result captures use the official 2026 field on the production engine, Virginia first and Michigan second, original Midwest Elite Eight projection, light theme at 1×.
 
 [Desktop · 1440 × 960](review/matchup-1440.jpg) · [Phone · 390 × 844](review/matchup-390.jpg)
 
@@ -24,7 +26,7 @@ Use the live registry for school colors, aliases and marks. Keep the full logo o
 - Calculate and classify at full precision. Display MI equals raw MI × 100. The gap plus the net shift equals Delta. Its sign determines the pick. Zero stays unresolved. A tie blocking a projected bracket stops advancement and leaves the scorecard available.
 - Strength labels describe magnitudes. Delta is neither a point spread nor a win probability. Historical input dates remain unverified. Validate any future model changes separately.
 - Build 45 is a frozen comparison fixture. Do not embed its outcomes or use them as production acceptance criteria. For this release, Michigan starts 57.1 MI ahead. Virginia gains 48.9 MI and Michigan keeps an 8.2 MI advantage.
-- Saved scenarios and links belong to their field and build. Preserve that boundary when changing the data or slot order. For future releases, plan migration before carrying choices forward. Review images stay outside the service worker cache.
+- Saved scenarios and links belong to their field and data version. Build 52 uses the Build 51 data and bracket slots, including its saved links. Preserve that boundary when changing the data or slot order. For future releases, plan migration before carrying choices forward. Review images stay outside the service worker cache.
 
 ## Before merging a presentation change
 
