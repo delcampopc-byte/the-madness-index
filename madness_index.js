@@ -1019,7 +1019,13 @@ function persistWorkflowState() {
 
 async function restoreWorkflowState() {
   workflowReady = true;
-  const raw = localStorage.getItem('miWorkflowState');
+  const params = new URLSearchParams(location.search);
+  const linked = params.get('view') === 'scorecard' && /^20[0-9]{2}$/.test(params.get('year')) &&
+    ROUND_ORDER.includes(params.get('round'));
+  const raw = linked ? JSON.stringify({
+    dataset: 'data/csvs/mi_' + params.get('year') + '_official.csv',
+    teamA: params.get('a'), teamB: params.get('b'), round: params.get('round')
+  }) : localStorage.getItem('miWorkflowState');
   if (!raw) return;
 
   try {
@@ -1056,6 +1062,9 @@ async function restoreWorkflowState() {
       }
     }
     refreshCompareButtonState();
+    if (linked && teamASelect?.value && teamBSelect?.value && teamASelect.value !== teamBSelect.value) {
+      document.getElementById('compareBtn')?.click();
+    }
     persistWorkflowState();
   } catch (err) {
     console.warn('[MI] Workflow state restore failed:', err);
@@ -7343,6 +7352,7 @@ function miPushLogFromResult(result) {
 
   const entry = {
     id: miBuildLogId(result),
+    season: miGetCurrentDatasetMeta().season,
     ts: Date.now(),
     sandbox,
     round,
@@ -7637,6 +7647,7 @@ function miInitShelf() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (document.documentElement?.hasAttribute?.("data-courtside")) return;
   miInitShelf();
   initVersionPatchNotes();
 });
@@ -13268,7 +13279,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '49';
+const MI_BUILD = '51';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
@@ -13319,7 +13330,9 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-if (document.readyState === 'loading') {
+if (document.documentElement?.hasAttribute?.('data-courtside')) {
+  // The matchup view shares the engine and service worker, with its own UI.
+} else if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', bootMadnessIndex, { once: true });
 } else {
   bootMadnessIndex();

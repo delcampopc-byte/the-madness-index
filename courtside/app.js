@@ -1,0 +1,459 @@
+'use strict';
+(()=>{
+const year=Courtside.year;
+const release=year+' field · Build '+MI_BUILD;
+function fallbackMark(name){
+ const short=getTeamBranding(name)?.shortName||name;
+ const letters=name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(v=>v[0]).join('').slice(0,3);
+ const text=short.length<=10 ? short : letters.length<2?name.replace(/[^A-Za-z]/g,'').slice(0,3):letters;
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="white" stroke="#ccd5e0" stroke-width="3"/><text fill="#152640" text-anchor="middle" x="50" y="61" font-family="sans-serif" font-size="'+Math.min(34,125/text.length)+'" font-weight="bold">'+miEscapeHtml(text)+'</text></svg>';
+ return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+document.addEventListener('error',e=>{
+ const img=e.target;
+ if(img.matches?.('img[data-school]')&&!img.src.startsWith('data:'))img.src=fallbackMark(img.dataset.school);
+},true);
+const $=s=>document.querySelector(s), dlg=$('dialog');
+const icons={
+ moon:'M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ down:'M6 9l6 6 6-6',next:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',
+ share:'M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.5',
+ guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.8 2.4Q12 12.5 12 14M12 17v.2',
+ bracket:'M3 4h5v6H3m5-3h5v10H8m-5-3h5v6H3m10-8h8',
+ lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+ save:'M6 3h12v18l-6-4-6 4Z', undo:'M4 6v6h6M4 12a8 8 0 1 1 3 7',
+ calc:'M3 7h8M7 3v8M14 7h7M4 15l6 6M4 21l6-6M14 16h7M14 20h7',
+ check:'M4 12l5 5L20 6',copy:'M8 8h13v13H8ZM4 16H3V3h13v1'};
+const icon=(id,fill=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>';
+
+const button=(act,title,cl='',other='')=>'<button class="'+cl+'" data-act="'+act+'" '+other+'>'+title+'</button>';
+const signed=(n,d=3)=>Math.abs(n)<.5*10**-d&&n!==0?(n>0?'+':'−')+'<'+(10**-d).toFixed(d):(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
+const score=n=>Math.abs(n)<.0005?'0.0':(100*n).toFixed(1).replace('-','−'), unit=n=>signed(100*n,1);
+const line=(a,b)=>'<div class="gridline"><span>'+a+'</span><b>'+b+'</b></div>';
+
+const terms=['perimeter shooting','finishing inside','second chances','forcing turnovers','getting to the line'];
+
+Object.assign(icons,{
+ back:'M15 5l-7 7 7 7',search:'M17 10A7 7 0 1 1 3 10a7 7 0 0 1 14 0m-2 5 6 6',
+ chart:'M3 20h18M6 16V9m6 7V4m6 12v-5',
+ trophy:'M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v2q0 5 4 5m10-7h4v2q0 5-4 5m-5 3v5m-5 1h10',
+ gauge:'M3 17a10 10 0 1 1 18 0M12 14l4-5M4 17h16',
+ link:'M10 13a4.5 4.5 0 0 0 7 0l3-3a4.5 4.5 0 0 0-6-7l-2 2M14 11a4.5 4.5 0 0 0-7 0l-3 3a4.5 4.5 0 0 0 6 7l2-2',
+ trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ route:'M5 5h11a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h11M4 3v4m15 10v4',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ people:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 20a7 6 0 0 1 14 0m1-15q5 3 0 7m1 3q3 1 3 5',
+ plus:'M12 5v14M5 12h14', minus:'M5 12h14', alert:'M12 3 2 21h20ZM12 9v5m0 3v.1',
+ filters:'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-7 2v4'
+});
+let timer;
+function toast(s,type='check'){
+ const box=$('#toast');clearTimeout(timer);
+ box.innerHTML=icon(type)+'<span></span>'+button('clearToast',icon('close'),'','aria-label="Dismiss message"');
+ box.querySelector('span').textContent=s;
+ timer=setTimeout(()=>box.replaceChildren(),3600)
+}
+const stack=[];
+const dialogBody=()=>$('#modal .dialogBody');
+function modal(title,body,{kicker=year+' tournament',kind='standard',symbol='chart',foot='',push=true,focus=''}={}){
+ const host=$('#modal'),transition=dlg.open;
+ if(!transition){stack.length=0;$('#toast').replaceChildren()}
+ if(transition&&push)stack.push({nodes:[...host.childNodes],kind:dlg.dataset.kind,scroll:dialogBody().scrollTop,focus:document.activeElement});
+ dlg.getAnimations().forEach(x=>x.cancel());dlg.dataset.kind=kind;
+ const left=stack.length?button('back',icon('back'),'circle','aria-label="Back"'):'<span class="symbol">'+icon(symbol)+'</span>';
+ host.innerHTML='<div class="sheetHead">'+left+'<div><span class="eyebrow">'+kicker+'</span><h2 id="title">'+title+'</h2></div>'+button('close',icon('close'),'circle','aria-label="Close"')+'</div><div class="dialogBody">'+body+'</div>'+(foot?'<div class="sheetFoot">'+foot+'</div>':'');
+ if(!transition)dlg.showModal();
+ if(!reduced.matches)host.animate([{opacity:.25,transform:transition?'translateX(9px)':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:155,easing:'ease-out'});
+ const target=(focus&&host.querySelector(focus))||host.querySelector('[autofocus]')||host.querySelector('[data-act=close]');
+ target.focus({preventScroll:true});
+}
+function popSheet(){
+ const prev=stack.pop();if(!prev)return dismissDialog(dlg);
+ dlg.dataset.kind=prev.kind;$('#modal').replaceChildren(...prev.nodes);dialogBody().scrollTop=prev.scroll;
+ prev.focus?.focus({preventScroll:true});
+ if(!reduced.matches)$('#modal').animate([{transform:'translateX(-8px)',opacity:.6},{transform:'none',opacity:1}],{duration:115});
+}
+dlg.addEventListener('close',()=>{if(!dlg.open){stack.length=0;$('#modal').replaceChildren()}});
+function disclosures(items){
+ return '<div class="folds">'+items.map(([title,contents,open])=>'<details '+(open?'open':'')+'><summary>'+title+icon('down')+'</summary><div>'+contents+'</div></details>').join('')+'</div>';
+}
+function segments(items,active,label,kind){
+ return '<div class="segments" role="group" aria-label="'+label+'">'+items.map((item,i)=>button(kind+i,item,'','aria-pressed="'+(active===i)+'"')).join('')+'</div>';
+}
+
+
+function gauge(v){
+ return '<svg class="gauge" viewBox="0 0 120 72" aria-hidden="true">'+['#5d819f','#77b5b6','#f3b52b','#ef762b','#ce3823'].map((color,i)=>{
+ const ticks=[0,30,50,70,85,100];
+ return '<path d="M8 58a52 52 0 0 1 104 0" fill="none" stroke="'+color+'" stroke-width="12" pathLength="100" stroke-dasharray="'+(ticks[i+1]-ticks[i]-.95)+' 100" stroke-dashoffset="-'+ticks[i]+'"/>'}).join('')+
+ '<path class="needle" d="M60 -1l-5 18h10Z" fill="#101a2b" stroke="white" stroke-width="1.6" style="transform:rotate('+(v*1.8-90)+'deg)"/><text x="59" y="61" text-anchor="middle" font-family="Barlow" font-size="34" font-weight="700" fill="#101a2b">'+v+'<tspan font-size="18" fill="#526179"> /100</tspan></text></svg>'
+}
+function start([data,stats,warnings]){
+const opened=new Set();
+let night=false;
+try{night=localStorage.getItem('mi-courtside')==='dark'}catch{}
+const themeButton=$('[data-act=theme]');
+function setTheme(){
+ document.body.classList.toggle('dark',night);
+ themeButton.innerHTML=icon(night?'sun':'moon');
+ themeButton.dataset.tip=night?'Light mode':'Dark mode';
+ themeButton.setAttribute('aria-label','Switch to '+themeButton.dataset.tip.toLowerCase());
+}
+setTheme();setupHints();
+const {names:n,info,original,rounds,starts,round,channelNames:ch,game,branch,path,meeting,slotFor}=buildModel(data);
+const main=$('main'), seed=t=>info[t][0],region=t=>info[t][1],color=t=>info[t][2];
+const title=t=>seed(t)+' '+n[t], mini=['R64','R32','Sweet 16','Elite Eight','Final Four','Title'];
+const nicknames=n.map((name,i)=>{
+ const brand=getTeamBranding(name)||{}, school=brand.team||name;
+ const full=(brand.aliases||[]).find(v=>v.startsWith(school+' ') && v!==name);
+ return full?miEscapeHtml(full.slice(school.length+1)):region(i)+' Region';
+});
+const logo=(t,cl='')=>'<img alt="" class="'+cl+'" data-school="'+n[t]+'" src="'+(info[t][4]||fallbackMark(n[t]))+'">';
+const [first,second]=year===2026&&n.includes('Virginia')&&n.includes('Michigan')?[n.indexOf('Virginia'),n.indexOf('Michigan')]:original[62];
+let a=first,b=second,follow=first,changes={},tree=original,undo=[],g,slot,route,plan,editSide,r=3,saved=[],storeOK=true;
+const key='mi-matchup.v2.'+year+'.'+MI_BUILD,snapshot=()=>({year,build:MI_BUILD,a,b,follow,changes}),serial=s=>JSON.stringify(s);
+const validTeam=t=>Number.isInteger(t)&&t>=0&&t<64;
+function valid(s){
+ if(!s||s.year!==year||s.build!==MI_BUILD||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
+ return Object.entries(s.changes).every(([i,p])=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&+i<63&&validTeam(p))&&!branch(original,s.changes).dropped.length
+}
+function restore(s){a=s.a;b=s.b;follow=s.follow;changes=s.changes;tree=branch(original,changes).tree}
+function write(){try{localStorage.setItem(key,serial(saved));storeOK=true}catch{storeOK=false}}
+try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(valid)}catch{saved=[];storeOK=false}
+if(location.hash.startsWith('#mi=')){try{let s=JSON.parse(decodeURIComponent(location.hash.slice(4)));if(!valid(s))throw Error();restore(s)}catch{toast('This comparison could not load. Showing the original matchup.')}} 
+function team(t,i){
+ const {ink}=palette(info[t],stats[n[t]].third);
+ return button('team'+i,logo(t,'crest')+'<span class="nameblock"><span class="seed">Seed '+seed(t)+icon('down')+'</span><span class="school">'+n[t]+'</span><span class="nick">'+nicknames[t]+'</span></span><span class="score"><strong>'+score(g.scores[i])+'</strong><span class="label">MI score</span></span>','team '+(i?'b ':'')+(n[t].length>9?'long':''),'style="--team:'+color(t)+';--ink:'+ink+'" aria-label="Change '+n[t]+', seed '+seed(t)+', MI score '+score(g.scores[i])+'"')
+}
+const strongest=Readout.biggest;
+function explanation(){return Readout.summary(g,n)}
+function insight(i){return Readout.evidence(g,i,n,stats)}
+const order=()=>ch.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
+const edgeName=v=>v===0?'Even':n[v>0?a:b];
+const gameContext=()=>slot===-1?'Quick comparison':(r<4?region(a)+' · ':'')+rounds[r];
+const pickLabel=m=>m.pick===null?'Push':n[m.pick];
+function badge(t,detail='',classes=''){
+ return '<span class="teamID '+classes+'">'+logo(t)+'<span><b>'+n[t]+'</b><small>'+detail+'</small></span></span>';
+}
+function boardlet(x=a,y=b,m=game(x,y),labels=['','']){
+ return '<div class="miniBoard">'+[x,y].map((t,i)=>'<div style="--stripe:'+color(t)+'">'+logo(t)+'<span><small>Seed '+seed(t)+'</small><strong>'+n[t]+'</strong><span>'+(labels[i]||score(m.scores[i])+' MI')+'</span></span></div>').join('')+'</div>';
+}
+function ledger(label,v,total=false,who=true){
+ return '<div class="ledgerRow '+(total?'total':'')+'"><span>'+label+'</span>'+(who?'<span class="sideName">'+(v===0?'Even':logo(v>0?a:b)+edgeName(v))+'</span>':'')+'<b>'+unit(v)+'</b></div>';
+}
+function metric(i=3){
+ const titles=['Baseline scores','Matchup shift','Final Delta','How it adds up'];
+ const tabs=segments(['Baseline','Shift','Delta','Full math'],i,'Calculation view','calc');
+ const rawValues=(rows,caption='')=>disclosures([[i===3?'Raw MI values and rounding':'Raw MI values','<p>Display MI = raw MI × 100.'+caption+'</p>'+rows.map(([label,value])=>line(label,value)).join('')]]);
+ const starting=()=>[a,b].map(t=>[n[t],baseline(t).toFixed(6)]);
+ const keyline=()=>'<div class="keyline"><span><b>+</b> '+n[a]+'</span><span><b>−</b> '+n[b]+'</span></div>';
+ const channels=()=>order().map(j=>ledger(ch[j],g.edges[j])).join('');
+ const rawChannels=()=>order().map(j=>[ch[j],signed(g.edges[j],6)]);
+ const signedNote=' Signed values use '+n[a]+'’s perspective. MI calculates totals before rounding each displayed value.';
+ let body='',raw='';
+ if(i===0){
+  body='<div class="scoreList">'+[a,b].map(t=>'<div>'+badge(t,'Seed '+seed(t))+'<b>'+score(baseline(t))+' MI</b></div>').join('')+'</div>';
+  raw=rawValues(starting());
+ }else if(i===1){
+  const target=g.shift===0?'No net shift':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift);
+  body='<div class="resultBox">'+(g.shift===0?'':logo(g.shift>0?a:b))+'<div><span class="eyebrow">'+Readout.edge(g.shift)+'</span><strong>'+target+'</strong></div></div>'+keyline()+channels();
+  raw=rawValues([...rawChannels(),['Net shift',signed(g.shift,6)]],signedNote);
+ }else if(i===2){
+  const tied=g.pick===null;
+  body='<div class="deltaResult">'+(tied?'':logo(g.pick))+'<div><span class="eyebrow">'+(tied?'No pick':Readout.lean(g.delta))+'</span><strong>'+pickLabel(g)+'</strong></div><b>'+(tied?'0.0':unit(Math.abs(g.delta)))+' <small>MI</small></b></div>';
+  raw=rawValues([[tied?'Tie':n[g.pick]+' lead',Math.abs(g.delta).toFixed(6)]]);
+ }else{
+  body=keyline()+ledger('Baseline gap',g.gap,true)+channels()+ledger('Net shift',g.shift,true)+ledger('Final Delta',g.delta,true);
+  raw=rawValues([...starting().map(([label,v])=>[label+' baseline',v]),['Baseline gap',signed(g.gap,6)],...rawChannels(),['Net shift',signed(g.shift,6)],[n[a]+' final',g.scores[0].toFixed(6)],[n[b]+' final',g.scores[1].toFixed(6)],['Final Delta',signed(g.delta,6)]],signedNote);
+ }
+ const replace=dlg.open&&dlg.dataset.kind==='calculation';
+ modal(titles[i],tabs+body+raw,{kind:'calculation',symbol:'calc',kicker:gameContext(),push:!replace,focus:replace?'[data-act=calc'+i+']':'',foot:button('guide',icon('book')+'Model guide','quiet')+button('close','Done','solid')});
+}
+function baseline(t){return data[2][Math.min(a,b)+'-'+Math.max(a,b)][t===Math.min(a,b)?0:1]}
+function vol(){
+ const levels=['Stable','Low','Moderate','High','Extreme'];
+ const descriptions=['The lowest level of variation.','Relatively little room for swings.','Some room for swings in play.','More room for swings in play.','The highest level of variation.'];
+ const scale='<div class="volScale">'+levels.map((t,i)=>'<span class="'+(g.tier===t?'marked':'')+'"><b>'+t+'</b><small>'+['1–29','30–49','50–69','70–84','85–100'][i]+'</small></span>').join('')+'</div>';
+ const body='<div class="volHero">'+gauge(g.vol)+'<div><strong>'+g.tier+'</strong><p>'+descriptions[levels.indexOf(g.tier)]+'</p></div></div>'+scale+
+ '<p class="copy">Volatility doesn’t change the pick or estimate win probability.</p>'+
+ disclosures([['Compare the inputs',inputTable(5,n[a],n[b],stats)],['How the rating works','<p>MI weights four measures equally. They describe pace, reliance on threes, effective possession ratio and extra scoring chances. MI combines the scaled measures and rounds the result to a 1–100 rating.</p>']]);
+ modal('Matchup volatility',body,{symbol:'gauge',kicker:n[a]+' vs '+n[b],kind:'volatility',foot:button('guide',icon('book')+'Model guide','quiet')+button('close','Done','solid')});
+}
+function guide(){
+ const bands=(list,tie)=>'<div class="rules">'+line(tie,'Exactly 0')+list.map(([val,label],i)=>line(label,(i===0?'Above 0':Math.round(list[i-1][0]*100))+(val===Infinity?' and up':' to under '+Math.round(val*100)))).join('')+'</div>';
+ modal('Model guide',disclosures([
+ ['How to read the pick','<p>Baseline shows each team’s starting score. Shift shows how the five matchup factors move the gap. Delta shows the final pick and its lead in MI. An exact tie is a Push.</p><p>In Full math, positive values favor the first team and negative values favor the second. The MI lead is neither a point spread nor a win probability.</p>'],
+ ['Final pick labels','<p>The size of the final MI gap determines the lean.</p>'+bands(Readout.leanBands,'Push')],
+ ['Interaction strength','<p>These labels compare the adjusted effects on both teams. The same thresholds apply to every channel and the combined shift. The center is even. Each side spans 175 MI and expands equally if a larger effect occurs.</p>'+bands(Readout.edgeBands,'Even')+'<p>Labels use full precision. An edge can round to a boundary without reaching it. Exact zero alone is even.</p>'],
+ ['Reading the title path','<p>The linked rounds show projected opponents. Each Delta is signed from the followed team’s perspective. A diamond means the opponent had the higher starting MI, but the matchup adjustments put the team you follow ahead. Repeated reliance on one factor cannot explain an actual loss.</p>'],
+ ['Scenarios and saved picks','<p>Try the other team to preview changes to later games. The original bracket remains intact. Undo reverses the last change. Save keeps the matchup and its picks in this browser. A shared link includes your scenario and tournament year.</p>'],
+ ['Field and limitations','<p>'+release+' uses the current model and official field data. Historical input cutoff dates are unverified. Bracket games are projections. Actual results are excluded.</p>']
+ ]),{symbol:'book',kicker:release,kind:'guide',foot:button('close','Done','solid')});
+}
+
+
+function channels(){
+ const scale=Math.max(1.75,...g.edges.map(Math.abs));
+ const sorted=order();
+ const items=sorted.map((i,rank)=>{
+ const e=g.edges[i],who=e>0?n[a]:e<0?n[b]:null;
+ const bar=(side,f)=>'<span data-bar="'+i+side+'" class="bar '+side+'" style="width:'+Math.max(0,50*e*f/scale)+'%"></span>';
+ const description='<div class="evidence"><p>'+insight(i)+'</p>'+inputTable(i,n[a],n[b],stats)+disclosures([['What MI compares','<p>'+channelMeanings[i]+'</p>']])+'<p class="raw"><b>'+signed(e,3)+' raw MI</b> from '+n[a]+'’s perspective. Multiply by 100 for display MI.</p></div>';
+ return button('explain'+i,'<span class="metricName">'+ch[i]+'<small>'+Readout.edge(e)+'</small></span><span class="track" aria-hidden="true">'+bar('left',1)+bar('right',-1)+'</span><span class="edge"><b>'+unit(Math.abs(e))+' MI</b><span>'+(who||'Even')+'</span></span>'+icon('next'),'channel'+(rank<2?' major':''),'aria-expanded="'+opened.has(i)+'" aria-controls="why'+i+'"')+
+ '<div class="detail" id="why'+i+'" '+(opened.has(i)?'':'hidden')+'>'+description+'</div>'
+ }).join('');
+ const [before,after]=Readout.scoringStory(g,n);
+ const inputs=button('metric0','<span class="label">Starting MI</span><span class="starts">'+[a,b].map(t=>'<span><span>'+n[t]+'</span><b>'+score(baseline(t))+'</b></span>').join('')+'</span>','metric baselineTile','aria-label="Starting MI before adjustments, '+[a,b].map(t=>n[t]+' '+score(baseline(t))+' MI').join(', ')+'. Show baseline scores."')+
+  button('metric1','<span class="label">Matchup shift</span><b>'+unit(Math.abs(g.shift))+' <small>MI</small></b><span class="toward">'+(g.shift===0?'No change':'Toward '+edgeName(g.shift))+'</span>','metric shiftTile','aria-label="Combined shift from five matchup adjustments, '+(g.shift===0?'no change':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift))+'. Show details."');
+ const outcome=button('metric2',(g.pick===null?'':logo(g.pick))+'<span class="verdict"><span class="label">'+(g.pick===null?'No pick':'Model pick')+'</span><strong>'+pickLabel(g)+'</strong></span><span class="finalLead"><span class="label">Final Delta</span><b>'+unit(Math.abs(g.delta))+'<small> MI</small></b></span>'+icon('next'),'metric finalPick','aria-label="Model pick after adjustments, '+(g.pick===null?'Push, tied':n[g.pick]+' by '+Readout.amount(g.delta)+' MI')+'. Show Final Delta."');
+ const story='<p class="scoreStory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v7a4 4 0 0 0 4 4h12m-5-5 5 5-5 5"/></svg><span><strong>'+before+'</strong> '+after+'</span></p>';
+ return '<section class="panel channels"><div class="cap"><h2>Interaction channels</h2>'+button('math',icon('calc')+'How it adds up','mathTrigger')+'</div><div class="names"><span>Channel</span><div class="row"><b>'+n[a]+'</b><b>'+n[b]+'</b></div><span>Edge</span></div>'+items+
+ '<div class="metrics" role="group" aria-label="How the five matchup adjustments affect the pick">'+inputs+outcome+'</div>'+story+'</section>';
+}
+
+function pathView(){
+ route=path(tree,follow);
+ const favorable=n.filter((_,i)=>i!==follow&&game(follow,i).pick===follow).length;
+ const flipped=route.filter(x=>x.win&&x.g.base===x.other&&x.g.pick===follow);
+ const lead=flipped.map(x=>strongest(x.g,follow));
+ const counts=terms.map((_,i)=>lead.filter(z=>z===i).length), max=Math.max(...counts);
+ const note=max>1?'In '+(max===flipped.length?'all '+max:max+' of '+flipped.length)+' marked games, <strong>'+terms[counts.indexOf(max)]+'</strong> gives '+n[follow]+' its biggest boost.':
+ (route.at(-1).win?'<strong>Projected champion.</strong> '+n[follow]+' wins all six games.':'<strong>Projected exit.</strong> '+n[follow]+' falls to '+n[route.at(-1).other]+' in the '+rounds[round(route.at(-1).i)]+'.');
+ const alt=slot<0?null:tree[slot][2]===a?b:a;
+ return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'MI favors '+n[follow]+' after starting behind in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' started ahead but MI favors '+n[follow]+' after adjustments':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===63?'MI favors '+n[follow]+' against all 63 opponents. ':'')+note+'</p>'+
+ (slot<0?'<p class="note">These teams do not meet on this path.</p>'+button('bracket',icon('bracket')+'View projected games','cta'):button('try',icon('route')+'Try '+n[alt]+' instead','cta'))+'</section>';
+}
+const savedIndex=()=>saved.findIndex(s=>serial(s)===serial(snapshot()));
+const isScenario=()=>Object.keys(changes).length>0;
+const mode=()=>isScenario()?'My scenario':'Original MI forecast';
+function render(focus,announce=true){
+ if(announce&&location.hash.startsWith('#mi='))history.replaceState(null,'',location.pathname+location.search);
+ g=game(a,b);slot=slotFor(tree,a,b);r=meeting(a,b);
+ const isSaved=savedIndex()>=0, old=Object.fromEntries([...main.querySelectorAll('.bar')].map(el=>[el.dataset.bar,el.style.width])),prev=main.querySelector('.needle')?.style.transform;
+ const side=slot<0?'Quick comparison':r<4?region(a):'National';
+ main.style.setProperty('--left',color(a));main.style.setProperty('--right',color(b));
+ const left=palette(info[a],stats[n[a]].third),right=palette(info[b],stats[n[b]].third);
+ main.style.setProperty('--lstroke',left.bar);main.style.setProperty('--rstroke',right.bar);
+ main.classList.toggle('pattern',contrast(color(a),color(b))<1.45);
+ main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+'<div class="context">'+button('bracket',icon('bracket')+year+' '+icon('next')+side+icon('next')+rounds[r]+icon('down'),'crumb')+'<div class="actions">'+(undo.length?button('undo',icon('undo')+'Undo'):'')+(isScenario()?button('reset',icon('lock')+'Original','','aria-label="Restore original forecast"'):'<span>'+icon('lock')+mode()+'</span>')+button('save',icon('save',isSaved)+'<span class="saveText">'+(isSaved?'Saved':'Save')+'</span>',isSaved?'isSaved':'','data-tip="'+(isSaved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(isSaved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+isSaved+'"')+'</div></div>'+
+ '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
+ (isScenario()?'<div class="status">My scenario · '+n[tree[62][2]]+' wins the title'+(slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:'')+'</div>':'')+
+ '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
+ '<div class="summary">'+button('metric2',(g.pick===null?'':logo(g.pick))+'<span><span class="label">Model pick '+icon('info')+'</span><strong>'+pickLabel(g)+'</strong><small>'+Readout.lean(g.delta)+'</small></span>','pick','aria-label="Model pick '+pickLabel(g)+', '+Readout.lean(g.delta)+'. Inspect the final gap"')+'<p>'+explanation()+'</p>'+
+ button('vol',gauge(g.vol)+'<span><span class="label">Volatility '+icon('info')+'</span><strong>'+g.tier+'</strong></span>','vol','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Learn more"')+'</div></section>'+
+ '<div class="grid">'+channels()+pathView()+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span>'+button('guide','Model guide '+icon('info'))+'</div>';
+ function animate(el,prop,before){if(!before||before===el.style[prop])return;const after=el.style[prop];el.style[prop]=before;void el.offsetWidth;el.style[prop]=after}
+ main.querySelectorAll('.bar').forEach((el,i)=>animate(el,'width',old[el.dataset.bar]));animate($('.needle'),'transform',prev);
+ if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
+ if(announce)$('#announce').textContent=n[a]+' versus '+n[b]+'. MI pick '+(n[g.pick]||'Push')+'. '+Readout.lean(g.delta)+'. '+g.tier+' volatility. '+mode()+'.';
+ main.querySelectorAll('button').forEach(el=>{if(/^(team[01]|follow|guide|try|share|bracket|vol|metric[0-2]|math)$/.test(el.dataset.act))el.setAttribute('aria-haspopup','dialog')});
+ document.title=n[a]+' vs '+n[b]+' | Madness Index';
+}
+
+function picker(i){
+ editSide=i;
+ const slots=[a,b];
+ const pair='<div class="selectPair">'+slots.map((t,j)=>button('edit'+j,badge(t,'Seed '+seed(t)+' · '+region(t))+icon('down'),'pickSide','aria-pressed="'+(i===j)+'"')).join('')+'</div>';
+ const search='<label class="find">'+icon('search')+'<input type="search" placeholder="School or nickname" autocomplete="off" aria-label="Search the '+year+' field" autofocus id="search"></label>';
+ const regions=['All','East','Midwest','South','West'];
+ modal('Change team',pair+search+segments(regions,0,'Filter by region','region')+'<div class="listHead" id="count" role="status"></div><div id="options" class="optionList"></div>',{kind:'picker',symbol:'people',kicker:year+' field · 64 teams',push:!dlg.open});
+ let filter=0;
+ const options=()=>{
+ const q=$('#search').value.toLowerCase().trim();
+ const matches=n.map((_,t)=>t).filter(t=>(!filter||region(t)===regions[filter])&&(n[t]+' '+nicknames[t]+' '+region(t)).toLowerCase().includes(q)).sort((x,y)=>n[x].localeCompare(n[y]));
+ $('#count').textContent=matches.length+' '+(matches.length===1?'team':'teams')+' · Replacing '+n[slots[i]];
+ $('#options').innerHTML=matches.map(t=>{
+   const current=t===slots[i],blocked=t===slots[1-i];
+   return button('select'+t,'<span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span class="optName">'+n[t]+'</span><span class="optMeta">'+(blocked?'Opponent':current?'Selected':region(t))+'</span>'+icon(current?'check':blocked?'lock':'next'),'teamOption'+(current?' current':''),blocked||current?'disabled':'');
+ }).join('')||'<div class="empty"><b>No matching teams</b><p>Try another name or region.</p>'+button('clearFilter','Show all teams','quiet')+'</div>';
+ $('#options').scrollTop=0;
+ if($('#modal [data-act=clearFilter]'))$('#modal [data-act=clearFilter]').onclick=()=>{$('#search').value='';setRegion(0);$('#search').focus()};
+ };
+ function setRegion(z){filter=z;$('#modal .segments').querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',k===z));options()}
+ $('#modal .segments').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>setRegion(k));
+ options();$('#search').oninput=options;
+ $('#search').onkeydown=e=>{if(['ArrowDown','Enter'].includes(e.key)&&!e.isComposing){e.preventDefault();const first=$('#options button:enabled');if(e.key==='Enter')first?.click();else first?.focus()}};
+ $('#options').onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+  const rows=[...$('#options').querySelectorAll('button:enabled')],p=rows.indexOf(e.target);e.preventDefault();
+  (rows[p+(e.key==='ArrowUp'?-1:1)]||(e.key==='ArrowUp'?$('#search'):e.target)).focus();
+ };
+}
+function gamesCard(x,y,p,i,z){
+ const match=game(x,y),override=changes[i]!==undefined;
+ return button('game'+i,'<span class="gameCardHeader"><span>'+(z<4?region(x):rounds[z])+'</span><span>'+Readout.lean(match.delta)+' · '+Readout.amount(match.delta)+' MI</span></span>'+
+ [x,y].map(t=>'<span class="gameTeam"><span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span>'+n[t]+'</span>'+(t===p?'<b>'+icon('check')+(override?'Your pick':'MI pick')+'</b>':'')+'</span>').join(''),'gameCard'+(i===slot?' current':''),i===slot?'aria-current="true"':'');
+}
+
+
+function bracket(){
+ let z=r;
+ const tabs=['R64','R32','S16','E8','F4','Title'].map((label,i)=>button('round'+i,label,'round','aria-label="'+rounds[i]+'" aria-pressed="'+(i===z)+'"')).join('');
+ modal(year+' bracket','<div class="champion">'+badge(tree[62][2],'Projected champion')+icon('trophy')+'</div><div id="rounds"  role="group" aria-label="Choose a round" style="--pos:'+z+'">'+tabs+'</div><div id="gamesTitle" aria-live="polite"></div><div id="games"></div>',{kind:'bracket',kicker:mode(),symbol:'bracket'});
+ const strip=$('#rounds'),buttons=[...strip.querySelectorAll('button')];
+ function games(next){
+ z=next;strip.style.setProperty('--pos',z);
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',i===z);b.tabIndex=i===z?0:-1});
+ $('#gamesTitle').textContent=rounds[z]+' · '+(32>>z)+(z===5?' game':' games');
+ $('#games').innerHTML=tree.map(([x,y,p],i)=>round(i)!==z?'':gamesCard(x,y,p,i,z)).join('');$('#games').scrollTop=0;
+ }
+ games(z);
+ buttons.forEach((b,i)=>b.onclick=()=>games(i));
+ strip.onkeydown=e=>{
+ const target={ArrowRight:Math.min(5,z+1),ArrowLeft:Math.max(0,z-1),Home:0,End:5}[e.key];
+ if(typeof target!=='number')return;
+ e.preventDefault();games(target);buttons[target].focus();
+ };
+ let startX=null,dragging=false,skip=false;
+ const nearest=x=>Math.max(0,Math.min(5,Math.floor(6*(x-strip.getBoundingClientRect().left)/strip.clientWidth)));
+ strip.onpointerdown=e=>{if(e.button===0){startX=e.clientX;skip=false}};
+ strip.onpointermove=e=>{
+ if(startX===null||!dragging&&Math.abs(e.clientX-startX)<6)return;
+ dragging=true;strip.setPointerCapture(e.pointerId);
+ strip.style.setProperty('--pos',nearest(e.clientX));
+ };
+ strip.onpointerup=e=>{if(dragging){games(nearest(e.clientX));buttons[z].focus();skip=true}dragging=false;startX=null};
+ strip.onpointercancel=()=>{dragging=false;startX=null;strip.style.setProperty('--pos',z)};
+ strip.addEventListener('click',e=>{if(skip&&e.detail){e.stopImmediatePropagation();skip=false}},true)
+}
+
+
+function attempt(){
+ const current=tree[slot][2],next=current===a?b:a, edits={...changes,[slot]:next};
+ if(g.pick===next) delete edits[slot];
+ const {tree:copy,dropped}=branch(tree,edits,changes);
+ dropped.forEach(i=>delete edits[i]);plan={copy,edits};
+ const diffs=copy.flatMap(([x,y,p],i)=>copy[i]===tree[i]?[]:[
+ '<div class="changeStep"><span class="stepRound">'+rounds[round(i)]+'</span>'+badge(p,n[x]+' vs '+n[y])+'<span class="stepMeta">'+(i===slot?'Your choice':edits[i]!==undefined?'Your pick':tree[i][2]===p?'Pick holds':'MI pick')+'</span></div>']);
+ const champ='<div class="beforeAfter"><div><small>Current champion</small>'+badge(tree[62][2])+'</div><div><small>New projection</small>'+badge(copy[62][2])+'</div></div>';
+ const warning=dropped.length?'<div class="notice">'+icon('alert')+'<div><b>These picks would be removed</b><p>'+dropped.map(i=>rounds[round(i)]+' · '+n[changes[i]]).join('<br>')+'</p>These teams can no longer advance.</div></div>':'';
+ const compactPreview=diffs.length>3||(diffs.length>1&&matchMedia('(max-width:660px) and (max-height:700px)').matches);
+ modal('Advance '+n[next]+'?',champ+(compactPreview?disclosures([[diffs.length+' games affected',diffs.join('')]]):'<div class="listHead">'+diffs.length+' of 63 games affected</div>'+diffs.join(''))+warning+'<p class="caption">'+(Object.keys(edits).length?'This changes your scenario only. You can undo it.':'This restores the original forecast.')+'</p>',{symbol:'route',kind:'scenario',kicker:'Scenario preview · '+rounds[r],foot:button('close','Cancel','quiet')+button('apply','Apply changes','solid')});
+}
+function followSheet(){
+ modal('Follow a team','<p class="copy">Choose a team to see its projected opponents. Positive Delta values favor the team you follow.</p>'+[a,b].map(t=>{
+  const trail=path(tree,t),last=trail.at(-1),wins=trail.filter(x=>x.win).length;
+  return button('track'+t,badge(t,wins+' '+(wins===1?'win':'wins')+' · '+(last.win?'Projected champion':'Out in the '+rounds[round(last.i)]))+icon(follow===t?'check':'next'),'followChoice'+(follow===t?' current':''),'aria-pressed="'+(follow===t)+'"');
+ }).join(''),{symbol:'route',kicker:'Path to the title',kind:'follow'});
+}
+function removeSheet(i){
+ const s=saved[i];if(!s)return;
+ modal('Remove saved matchup?',boardlet(s.a,s.b)+'<p class="copy">This removes the saved copy from this browser. Your open matchup and the original forecast stay intact.</p>',{symbol:'trash',kicker:'Saved matchups',kind:'remove',foot:button(stack.length||dlg.open?'back':'close','Cancel','quiet')+button('remove'+i,icon('trash')+'Remove','danger')});
+}
+function save(){
+ const at=savedIndex();if(at>=0)return removeSheet(at);
+ saved.unshift(snapshot());write();render('save',false);toast(storeOK?'Matchup saved in this browser.':'Storage unavailable. Saved for this session only.',storeOK?'save':'alert');
+}
+function savedSheet(){
+ const cards=saved.map((s,i)=>{
+ const match=game(s.a,s.b),scenario=Object.keys(s.changes).length,champ=branch(original,s.changes).tree[62][2];
+ return '<div class="savedRow">'+button('load'+i,'<span class="savedTeams">'+logo(s.a)+logo(s.b)+'</span><span class="savedText"><b>'+n[s.a]+' vs '+n[s.b]+'</b><small>'+(scenario?'Scenario':'Original')+' · '+pickLabel(match)+' · '+Readout.lean(match.delta)+'</small><small>Champion · '+n[champ]+'</small></span>'+icon('next'),'savedItem')+button('forget'+i,icon('trash'),'circle','aria-label="Remove '+n[s.a]+' vs '+n[s.b]+'"')+'</div>'
+ }).join('');
+ modal('Saved matchups',cards||'<div class="empty">'+icon('save')+'<b>Keep a matchup for later</b><p>Save both teams and all your bracket choices together in this browser.</p>'+boardlet()+'</div>',{kind:'saved',symbol:'save',kicker:saved.length+' saved · '+(storeOK?'This browser':'Session only'),push:false,foot:savedIndex()===-1?button('saveHere',icon('save')+'Save this matchup','solid'):button('close','Done','solid')});
+}
+function share(){
+ const text=n[a]+' '+score(g.scores[0])+' vs '+n[b]+' '+score(g.scores[1])+' MI\nModel pick · '+pickLabel(g)+' · '+Readout.lean(g.delta)+'\n'+explanation()+'\nVolatility · '+g.tier+' ('+g.vol+'/100)\n'+mode()+' · Champion '+n[tree[62][2]]+(slot>=0&&changes[slot]!==undefined?'\nYour pick · '+n[tree[slot][2]]:'')+'\n'+release;
+ const url=new URL('index.html?year='+year,location.href).href+'#mi='+encodeURIComponent(serial(snapshot()));
+ modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree[62][2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p><div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
+ const status=$('#copied');
+ for(const id of ['copy','link'])$('#modal [data-act='+id+']').onclick=async()=>{
+  const value=id==='copy'?text:url;try{await navigator.clipboard.writeText(value);status.innerHTML=icon('check')+(id==='copy'?'Summary copied':'Link copied')}
+  catch{status.innerHTML='<label>Use Copy on the selected text.<textarea readonly rows="4"></textarea></label>';const field=status.querySelector('textarea');field.value=value;field.focus();field.select()}
+ };
+}
+
+
+function openPair(x,y,t,f='team0'){if(x!==a||y!==b)miPushLogFromResult(Courtside.evaluate(n[x],n[y],meeting(x,y)));a=x;b=y;follow=t;dlg.close();render(f);window.scrollTo(0,0)}
+function openSaved(s){undo.push(snapshot());restore(s);dlg.close();render('team0');window.scrollTo(0,0)}
+function more(){
+ const item=(id,heading,desc,symbol)=>button(id,icon(symbol)+'<span><b>'+heading+'</b><small>'+desc+'</small></span>'+icon('next'),'menuLine');
+ modal('More',item('scorecard','Full scorecard','Tournament Identity, Seed Fit, Profile Marks and sandbox','chart')+
+  item('leaders','Field Leaders','Top teams in the '+year+' field','trophy')+
+  item('log','Matchup log','Recent comparisons on this device','undo')+
+  item('season','Tournament year',year+' · Change the field','bracket')+
+  item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
+}
+function scorecard(){
+ const params=new URLSearchParams({view:'scorecard',year,a:n[a],b:n[b],round:Courtside.rounds[r]});
+ location.assign('scorecard.html?'+params+'#mi='+encodeURIComponent(serial(snapshot())));
+}
+function leaders(){
+ const groups=miBuildFieldLeaderViewModels();
+ const rows=groups.map(group=>[miEscapeHtml(group.label),group.leaders.map(l=>{
+   const team=n.indexOf(l.team.name);
+   return '<div class="leaderRow">'+badge(team,'Seed '+seed(team)+' · '+region(team))+'<b>'+miEscapeHtml(l.valueText)+'</b></div>';
+ }).join('')]);
+ modal('Field Leaders',disclosures(rows),{symbol:'trophy'});
+}
+function log(){
+ const rows=miLoadLog().map(entry=>{
+   const x=n.indexOf(entry.teamA), y=n.indexOf(entry.teamB);
+   const label=miEscapeHtml(entry.teamA)+' vs '+miEscapeHtml(entry.teamB);
+   const detail=(Number(entry.season)||'Earlier entry')+' · '+(entry.sandbox?'Sandbox':miEscapeHtml(getRoundLabelFromCode(entry.round)||'Comparison'));
+   const body='<span><b>'+label+'</b><small>'+detail+'</small></span>';
+   return entry.season===year && x>=0 && y>=0 && x!==y && !entry.sandbox ?
+    button('recent'+(x*64+y),body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
+ }).join('');
+ modal('Matchup log',(rows||'<p>Choose a team or open a bracket game to start your log.</p>')+
+   '<p class="copy">Open a matchup from this field to compare it again. The full scorecard has the complete log and sandbox.</p>',
+   {symbol:'undo',foot:button('scorecard','Full scorecard','solid')});
+}
+function season(){
+ modal('Tournament year','<div class="yearGrid">'+Courtside.years.map(y=>button('year'+y,y,'','aria-pressed="'+(y===year)+'"')).join('')+'</div>'+
+ '<p class="copy">Saved matchups stay with their tournament year. Save your scenario before changing fields.</p>',{symbol:'bracket',
+ foot:isScenario()&&savedIndex()<0?button('saveHere','Save scenario','solid'):''});
+}
+const actions={
+ more,scorecard,leaders,log,season,
+ theme:()=>{night=!night;setTheme();try{localStorage.setItem('mi-courtside',night?'dark':'light')}catch{}render(null,false)},
+ close:()=>dismissDialog(dlg),home:()=>openPair(first,second,first),match:()=>{$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(3),bracket,save,
+ team0:()=>picker(0),team1:()=>picker(1),
+ vol,
+ follow:followSheet,
+ try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree[62][2]])},
+ undo:()=>{if(!undo.length)return;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree[62][2]])},
+ reset:()=>{undo.push(snapshot());changes={};tree=original;openPair(first,second,first);toast('Original forecast restored. Undo to return.')},
+ saved:savedSheet,back:popSheet,clearToast:()=>$('#toast').replaceChildren(),
+ saveHere:()=>{dlg.close();save()}
+};
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-act]');if(!btn||btn.disabled)return;
+ const id=btn.dataset.act;if(Object.hasOwn(actions,id)){actions[id]();return}
+ const m=id.match(/^([a-z]+)(\d+)$/);if(!m)return;const i=Number(m[2]);
+ switch(m[1]){
+ case 'recent':openPair(Math.floor(i/64),i%64,Math.floor(i/64));break;
+ case 'year':if(i===year)dlg.close();else if(Courtside.years.includes(i))location.assign('?year='+i);break;
+ case 'select':openPair(editSide?a:i,editSide?i:b,i,'team'+editSide);break;
+ case 'track':follow=i;dlg.close();render('follow');break;
+ case 'load':openSaved(saved[i]);break;
+ case 'game':openPair(tree[i][0],tree[i][1],tree[i][2]);break;
+ case 'route':openPair(follow,route.find(x=>x.i===i).other,follow);break;
+ case 'calc':case 'metric':metric(i);break;
+ case 'edit':picker(i);break;
+ case 'forget':removeSheet(i);break;
+ case 'remove':{
+   saved.splice(i,1);write();
+   if(stack.length){stack.length=0;savedSheet();render(null,false)}
+   else {dlg.close();render('save',false);toast(storeOK?'Removed from saved matchups.':'Browser storage unavailable.')}
+   break
+ }
+ case 'explain':{toggleDetail($('#why'+i),btn,opened,i);break}
+ }
+});
+dlg.addEventListener('cancel',e=>{e.preventDefault();popSheet()});
+dlg.addEventListener('click',e=>{if(e.target===dlg){const d=dlg.getBoundingClientRect();if(e.clientX<d.left||e.clientX>d.right||e.clientY<d.top||e.clientY>d.bottom)dismissDialog(dlg)}});
+document.addEventListener('keydown',e=>{if(!dlg.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&undo.length){e.preventDefault();actions.undo()}});
+$('.tools button').innerHTML=icon('book');$('.share').innerHTML=icon('share')+'<span>Share</span>';
+for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','save'],['more','down']]){
+ const el=$('nav [data-act='+key+']');el.innerHTML=icon(symbol)+el.textContent;
+}
+document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
+render(null,false);
+}
+Courtside.load().then(start).catch(err=>{
+ console.error(err);
+ $('#main').innerHTML='<section class="panel recover"><h1>Matchup unavailable</h1><p></p><button class="solid" onclick="location.reload()">Retry</button> <a href="index.html">Latest field</a> · <a href="scorecard.html">Full scorecard</a></section>';
+ $('#main p').textContent=err.message.startsWith('An exact tie')?err.message:'The field could not load. Saved picks are unchanged.';
+});
+})();
