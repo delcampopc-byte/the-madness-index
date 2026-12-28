@@ -1,0 +1,87 @@
+Season	Team	Log_date	Opponent	ESPN_opponent	ESPN_date	ESPN_game	Log_score	Log_opp	ESPN_score	ESPN_opp	Box variation	Follow_up
+2011	St. John's	2010-11-27	Arizona St	Arizona State Sun Devils	2010-11-28	303312599	67	58	67	58	no differences	game date offset
+2011	Arizona	2011-01-08	Stanford	Stanford Cardinal	2011-01-09	310090012	67	57	67	57	no differences	game date offset
+2011	Clemson	2011-01-11	Georgia Tech	Georgia Tech Yellow Jackets	2011-01-12	310120228	87	62	87	62	no differences	game date offset
+2011	George Mason	2011-01-26	Towson	Towson Tigers	2011-01-27	310272244	84	58	84	58	no differences	game date offset
+2011	VCU	2011-01-26	Hofstra	Hofstra Pride	2011-01-27	310272670	82	67	82	67	no differences	game date offset
+2011	George Mason	2011-02-09	UNC Wilmington	UNC Wilmington Seahawks	2011-02-08	310390350	78	63	78	63	no differences	game date offset
+2011	Wofford	2011-02-15	Samford	Samford Bulldogs	2011-02-16	310472535	81	68	81	68	no differences	game date offset
+2011	Purdue	2011-02-19	Ohio St	Ohio State Buckeyes	2011-02-20	310512509	76	63	76	63	no differences	game date offset
+2011	Old Dominion	2011-02-23	James Madison	James Madison Dukes	2011-02-24	310550256	75	59	75	59	no differences	game date offset
+2011	Ohio State	2011-02-26	Indiana	Indiana Hoosiers	2011-02-27	310580194	82	61	82	61	no differences	game date offset
+2011	Purdue	2011-02-26	Michigan St	Michigan State Spartans	2011-02-27	310580127	67	47	67	47	no differences	game date offset
+2011	Wisconsin	2011-03-02	Indiana	Indiana Hoosiers	2011-03-03	310610084	77	67	77	67	no differences	game date offset
+2011	Hampton	2011-03-04	Howard	Howard Bison	2011-03-03	310630047	83	72	83	72	no differences	game date offset
+2011	Old Dominion	2011-01-12	Drexel	Drexel Dragons	2011-01-13	310132182	57	62	57	62	no differences	game date offset
+2011	Ohio State	2011-02-19	Purdue	Purdue Boilermakers	2011-02-20	310512509	63	76	63	76	no differences	game date offset
+2011	Michigan State	2011-02-26	Purdue	Purdue Boilermakers	2011-02-27	310580127	47	67	47	67	no differences	game date offset
+2011	Akron	2011-03-05	Kent	Kent State Golden Flashes	2011-03-04	310632309	68	79	68	79	no differences	game date offset
+2012	Lehigh	2011-11-14	F Dickinson	Fairleigh Dickinson Knights	2011-11-15	313190161	72	61	72	61	no differences	game date offset
+2012	VCU	2011-12-10	Richmond	Richmond Spiders	2011-12-09	313432670	73	51	73	51	no differences	game date offset
+2012	Lehigh	2012-01-25	Navy	Navy Midshipmen	2012-01-26	320262329	71	60	71	60	no differences	game date offset
+2012	Lehigh	2012-01-28	Army	Army Black Knights	2012-01-29	320292329	83	64	83	64	no differences	game date offset
+2012	Montana	2012-01-28	Portland St	Portland State Vikings	2012-01-29	320292502	69	67	69	67	no differences	game date offset
+2012	Long Island	2012-02-11	St Francis NY	St. Francis Brooklyn Terriers	2012-02-12	320432341	81	78	81	78	no differences	game date offset
+2012	Lehigh	2012-02-15	Bucknell	Bucknell Bison	2012-02-16	320472083	56	53	56	53	no differences	game date offset
+2012	Indiana	2012-02-25	Minnesota	Minnesota Golden Gophers	2012-02-26	320570135	69	50	69	50	no differences	game date offset
+2012	Ohio	2012-02-25	Akron	Akron Zips	2012-02-26	320570195	85	61	85	61	no differences	game date offset
+2012	Wisconsin	2012-02-25	Ohio St	Ohio State Buckeyes	2012-02-26	320570194	63	60	63	60	no differences	game date offset
+2012	Ohio State	2012-02-25	Wisconsin	Wisconsin Badgers	2012-02-26	320570194	60	63	60	63	no differences	game date offset
+2013	Illinois	2012-12-12	Norfolk St	Norfolk State Spartans	2012-12-11	323460356	64	54	64	54	no differences	game date offset
+2013	UNLV	2013-01-30	Nevada	Nevada Wolf Pack	2013-01-29	330292439	66	54	66	54	no differences	game date offset
+2013	Saint Mary's	2013-01-31	San Francisco	San Francisco Dons	2013-01-30	330302539	67	63	67	63	no differences	game date offset
+2013	James Madison	2013-02-13	Towson	Towson Tigers	2013-02-12	330430256	75	70	75	70	no differences	game date offset
+2013	James Madison	2013-02-16	Delaware	Delaware Blue Hens	2013-02-17	330480048	72	71	72	71	no differences	game date offset
+2013	Michigan	2013-03-02	Michigan St	Michigan State Spartans	2013-03-03	330620130	58	57	58	57	no differences	game date offset
+2013	UNLV	2013-03-06	Boise St	Boise State Broncos	2013-03-05	330642439	68	64	68	64	no differences	game date offset
+2013	North Carolina A&T	2012-12-15	Seton Hall	Seton Hall Pirates	2012-12-16	323512550	66	77	66	77	no differences	game date offset
+2013	Saint Mary's	2012-12-22	Northern Iowa	Northern Iowa Panthers	2012-12-23	323582460	75	82	75	82	no differences	game date offset
+2013	James Madison	2013-01-16	George Mason	George Mason Patriots	2013-01-15	330152244	57	68	57	68	no differences	game date offset
+2013	Harvard	2013-02-09	Columbia	Columbia Lions	2013-02-10	330410171	63	78	63	78	no differences	game date offset
+2013	Michigan State	2013-03-02	Michigan	Michigan Wolverines	2013-03-03	330620130	57	58	57	58	no differences	game date offset
+2013	Wisconsin	2013-03-02	Purdue	Purdue Boilermakers	2013-03-03	330620275	56	69	56	69	oBlk 1 to 2	game date offset
+2013	Akron	2013-03-09	Kent	Kent State Golden Flashes	2013-03-08	330682006	64	68	64	68	no differences	game date offset
+2014	New Mexico State	2013-11-11	Hawaii	Hawai'i Rainbow Warriors	2013-11-12	400499766	95	88	95	88	no differences	game date offset
+2014	SF Austin	2013-12-06	James Madison	James Madison Dukes	2013-12-07	400515497	70	57	70	57	no differences	game date offset
+2014	SF Austin	2013-12-07	Towson	Towson Tigers	2013-12-06	400503911	79	69	79	69	no differences	game date offset
+2014	Mercer	2014-01-30	ETSU	East Tennessee State Buccaneers	2014-01-31	400532574	90	77	90	77	no differences	game date offset
+2014	Manhattan	2014-02-03	St Peter's	Saint Peter's Peacocks	2014-02-04	400533994	64	49	64	49	no differences	game date offset
+2014	Louisville	2014-02-13	Temple	Temple Owls	2014-02-14	400537303	82	58	82	58	no differences	game date offset
+2014	Mercer	2014-02-13	Lipscomb	Lipscomb Bisons	2014-02-14	400536714	79	48	79	48	oBlk 4 to 6	game date offset
+2014	Mercer	2014-02-15	N Kentucky	Northern Kentucky Norse	2014-02-16	400536774	89	67	89	67	no differences	game date offset
+2014	Louisiana	2014-03-02	South Alabama	South Alabama Jaguars	2014-03-02	400502474	102	76	102	74	oFGA 58 to 57, oFGM 22 to 21, oScore 76 to 74	South Alabama box and ESPN
+2014	Mercer	2014-02-01	SC Upstate	South Carolina Upstate Spartans	2014-02-02	400499176	61	80	61	80	no differences	game date offset
+2015	UC Irvine	2015-02-28	UC Santa Barbara	UC Santa Barbara Gauchos	2015-03-01	400596005	51	54	51	54	no differences	game date offset
+2016	Providence	2016-01-23	Villanova	Villanova Wildcats	2016-01-24	400861696	82	76	82	76	no differences	game date offset
+2016	Saint Joseph's	2016-01-23	La Salle	La Salle Explorers	2016-01-24	400861728	69	48	69	48	no differences	game date offset
+2016	Temple	2016-01-23	SMU	SMU Mustangs	2016-01-24	400861699	89	80	89	80	no differences	game date offset
+2016	UNC-W	2016-01-23	Drexel	Drexel Dragons	2016-01-24	400861753	77	71	77	71	no differences	game date offset
+2016	VCU	2016-01-23	St Bonaventure	St. Bonaventure Bonnies	2016-01-24	400861697	84	76	84	76	no differences	game date offset
+2016	Virginia	2016-01-23	Syracuse	Syracuse Orange	2016-01-24	400839201	73	65	73	65	no differences	game date offset
+2016	Yale	2016-01-23	Brown	Brown Bears	2016-01-22	400861632	90	66	90	66	no differences	game date offset
+2016	Virginia	2016-01-25	Wake Forest	Wake Forest Demon Deacons	2016-01-26	400839337	72	71	72	71	no differences	game date offset
+2016	Fresno State	2016-01-27	Wyoming	Wyoming Cowboys	2016-01-26	400817085	71	60	71	60	no differences	game date offset
+2016	Indiana	2016-03-05	Maryland	Maryland Terrapins	2016-03-06	400866955	80	62	80	62	no differences	game date offset
+2016	Florida Gulf Coast	2016-01-23	Lipscomb	Lipscomb Bisons	2016-01-24	400862720	75	91	75	91	no differences	game date offset
+2016	Villanova	2016-01-23	Providence	Providence Friars	2016-01-24	400861696	76	82	76	82	no differences	game date offset
+2016	Syracuse	2016-01-23	Virginia	Virginia Cavaliers	2016-01-24	400839201	65	73	65	73	no differences	game date offset
+2016	Buffalo	2016-02-13	Ohio	Ohio Bobcats	2016-02-12	400840915	75	94	75	94	no differences	game date offset
+2016	Iowa	2016-02-27	Ohio St	Ohio State Buckeyes	2016-02-28	400839313	64	68	64	68	no differences	game date offset
+2016	Maryland	2016-03-05	Indiana	Indiana Hoosiers	2016-03-06	400866955	62	80	62	80	no differences	game date offset
+2017	North Carolina	2017-02-04	Notre Dame	Notre Dame Fighting Irish	2017-02-05	400941113	83	76	83	76	no differences	game date offset
+2017	Kent State	2017-02-18	Akron	Akron Zips	2017-02-17	400917179	70	67	70	67	no differences	game date offset
+2017	Michigan State	2017-02-25	Wisconsin	Wisconsin Badgers	2017-02-26	400914946	84	74	84	74	no differences	game date offset
+2017	Purdue	2017-03-04	Northwestern	Northwestern Wildcats	2017-03-05	400915145	69	65	69	65	no differences	game date offset
+2017	Notre Dame	2017-02-04	North Carolina	North Carolina Tar Heels	2017-02-05	400941113	76	83	76	83	no differences	game date offset
+2017	Wisconsin	2017-02-25	Michigan St	Michigan State Spartans	2017-02-26	400914946	74	84	74	84	no differences	game date offset
+2017	Northwestern	2017-03-04	Purdue	Purdue Boilermakers	2017-03-05	400915145	65	69	65	69	no differences	game date offset
+2018	Texas A&M	2017-11-11	West Virginia	West Virginia Mountaineers	2017-11-10	400987146	88	65	88	65	no differences	game date offset
+2018	West Virginia	2017-11-11	Texas A&M	Texas A&M Aggies	2017-11-10	400987146	65	88	65	88	no differences	game date offset
+2022	Michigan	2021-11-19	UNLV	UNLV Rebels	2021-11-20	401370151	74	61	74	61	no differences	game date offset
+2023	Gonzaga	2022-11-24	Portland St	Portland State Vikings	2022-11-25	401484367	102	78	102	78	no differences	game date offset
+2023	Utah State	2022-12-10	Loy Marymount	Loyola Marymount Lions	2022-12-11	401487405	79	67	79	67	no differences	game date offset
+2023	Saint Mary's	2022-11-24	Washington	Washington Huskies	2022-11-25	401486727	64	68	64	68	no differences	game date offset
+2025	North Carolina	2024-11-22	Hawaii	Hawai'i Rainbow Warriors	2024-11-23	401700437	87	69	87	69	no differences	game date offset
+2025	Houston	2024-11-27	Notre Dame	Notre Dame Fighting Irish	2024-11-28	401719213	65	54	65	54	no differences	game date offset
+2025	Bryant	2025-03-15	Maine	Maine Black Bears	2025-03-15	401745889	77	59	79	59	FGA 62 to 63, FGM 31 to 32, Score 77 to 79	Bryant and America East boxes plus ESPN
+2026	Hawaii	2025-11-09	East Texas A&M	East Texas A&M Lions	2025-11-10	401824896	100	74	100	74	no differences	game date offset
