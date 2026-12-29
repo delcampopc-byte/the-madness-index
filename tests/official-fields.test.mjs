@@ -23,7 +23,14 @@ test('the selector, worker and official fields cover the same tournaments', () =
   const html = read('index.html');
   assert.doesNotMatch(html, /type="file"|csvFile/);
   assert.ok(files.length >= 15);
-  const menu = [...html.matchAll(/<option value="(data\/csvs\/[^"]+)"/g)].map(m => m[1]);
+  vm.runInContext(read('courtside/field.js'), Object.assign(app, { URLSearchParams, location: { search: '' } }));
+  const seasons = Array.from(vm.runInContext('Courtside.years', app));
+  const archive = JSON.parse(read('courtside/fields.json'));
+  assert.deepEqual(seasons.map(y => 'data/csvs/mi_' + y + '_official.csv').sort(), files.sort());
+  assert.deepEqual(Object.keys(archive).map(Number).reverse(), seasons);
+  const detail = read('detail.html');
+  assert.doesNotMatch(detail, /type="file"|csvFile/);
+  const menu = [...detail.matchAll(/<option value="(data\/csvs\/[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(menu.sort(), files.sort());
   const worker = vm.createContext({ self: { registration: { scope: 'https://example.test/' }, addEventListener: noop }, URL });
   vm.runInContext(read('service-worker.js'), worker);

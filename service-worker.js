@@ -1,4 +1,4 @@
-const MI_BUILD = '55';
+const MI_BUILD = '56';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = name => new URL(name, self.registration.scope).href;
 const versioned = name => asset(name + '?v=' + MI_BUILD);
@@ -8,17 +8,17 @@ const fields = new Set(
     .map(year => versioned('data/csvs/mi_' + year + '_official.csv'))
 );
 const shell = [
-  asset('index.html'), asset('scorecard.html'), asset('matchup.html'),
+  asset('index.html'), asset('detail.html'), asset('scorecard.html'), asset('matchup.html'),
   asset('assets/img/background/plain-background-1.png'), asset('assets/img/background/plain-background-2.png'),
   versioned('courtside/setup.css'),
-  ...['compact.css', 'compact.js', 'style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
+  ...['home.css','home.js','fields.json','compact.css', 'compact.js', 'style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
     .map(name => versioned('courtside/' + name)),
   ...['Inter_400Regular','Inter_700Bold','BarlowCondensed_700Bold','BarlowCondensed_700Bold_Italic']
     .map(name => asset('courtside/' + name + '.woff2')),
   ...['styles2.css', 'mobile.css', 'madness_index.js', 'copy.json', 'manifest.json',
     'data/branding/team_branding.json', 'data/metadata/seed_displacement_benchmarks.json'
   ].map(versioned),
-  ...['madness-index-home-logo.png', 'mi-app-icon-192.png', 'mi-app-icon-512.png']
+  ...['mi.svg','favicon.svg','madness-index-home-logo.png', 'mi-app-icon-192.png', 'mi-app-icon-512.png']
     .map(name => asset('assets/img/logos/' + name))
 ];
 
@@ -47,7 +47,7 @@ async function serve(req) {
       return await fetch(req, { cache: 'no-cache' });
     } catch (error) {
       const page = new URL(req.url).pathname.split('/').pop();
-      const route = ['matchup.html','scorecard.html'].includes(page) ? page : 'index.html';
+      const route = ['matchup.html','scorecard.html','detail.html'].includes(page) ? page : 'index.html';
       return (await cache.match(asset(route))) || Response.error();
     }
   }
