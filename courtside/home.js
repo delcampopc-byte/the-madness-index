@@ -58,6 +58,7 @@ function createEntry(ctx){
     (miTournamentFormat(latest).expanded?'':'<div class="impactComing"><b>New in 2027</b> 76 teams · 12 Opening Round games. Available after the field is announced.</div>')+
     '<div class="seasonList">'+seasons.map(selector).join('')+'</div><div class="seasonExtras">'+(intent==='match'?button('findYears',icon('search')+'Find years by team','findYears','aria-haspopup="dialog"'):'')+last+'</div>'+
     '<div class="foot"><span>No tournament was held in 2020.</span>'+button('notes','Build '+MI_BUILD+' · Patch notes')+'</div></section>';
+   ctx.tips.year(intent==='bracket');
  }
  render();
  let archive;
@@ -90,13 +91,13 @@ function createEntry(ctx){
  const showFields=task=>{intent=task;showNav();render();main.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)};
  const tools=(id,key,text)=>button(id,icon(key)+'<span>'+text+'</span>'+icon('next'),'menuLine');
  const actions={
-  findYears,enter:()=>{UiHome.setSeen();delete document.documentElement.dataset.entry;history.replaceState(null,'','index.html');showFields('match');main.classList.add('arrive')},
+  ...ctx.tips.actions,findYears,enter:()=>{UiHome.setSeen();delete document.documentElement.dataset.entry;history.replaceState(null,'','index.html');showFields('match');main.classList.add('arrive')},
   home:()=>{document.documentElement.dataset.entry='true';$('#enter').focus();window.scrollTo(0,0)},
   install:()=>UiHome.install(ctx),notes:()=>UiHome.notes(ctx),close:()=>dlg.close(),back:popSheet,
   match:()=>showFields('match'),bracket:()=>showFields('bracket'),
   theme:()=>{night=!night;try{localStorage.setItem('mi-courtside',night?'dark':'light')}catch{}showNav()},
   resume:()=>location.assign('index.html?'+new URLSearchParams(prev)),
-  more:()=>modal('More',tools('notes','list','Patch notes')+tools('log','undo','Matchup log')+tools('install','download','Install app')+tools('guide','book','Model guide')+tools('intro','ball','Replay intro'),{kicker:'The Madness Index',symbol:'list'}),
+  more:()=>modal('More',tools('notes','list','Patch notes')+tools('log','undo','Matchup log')+tools('install','download','Install app')+ctx.tips.menu()+tools('guide','book','Model guide')+tools('intro','ball','Replay intro'),{kicker:'The Madness Index',symbol:'list'}),
   intro:()=>{dlg.close();actions.home()},
   log:()=>modal('Matchup log',miLoadLog().map((v,i)=>button('history'+i,'<span>'+miEscapeHtml(v.teamA)+' vs '+miEscapeHtml(v.teamB)+'<small>'+Number(v.season)+' · '+(v.sandbox?'Sandbox':miEscapeHtml(getRoundLabelFromCode(v.round)||'Comparison'))+'</small></span>'+icon('next'),'menuLine')).join('')||'<p>Compare two teams to start your log.</p>',{kicker:'This browser',symbol:'undo'}),
   guide:()=>modal('Model guide',disclosures([
@@ -245,6 +246,7 @@ function createSetup(ctx){
    (impact&&both()&&!sandbox?impact.notice(...picks,meeting(...picks)):'')+
    (impact?impact.shortcuts():'')+table()+
    '<div class="foot">'+button('notes',release+' · Patch notes')+button('guide','Model guide '+icon('info'))+'</div>';
+   ctx.tips.setup({count:count(),ready:ready(),round:both()?title(actual()):'',expanded:!!impact,invalid:!!alertText});
    const stage=$('#sandboxStage');
    if(stage)stage.onchange=()=>{
      remember();current=stage.value;persist();draw();$('#sandboxStage').focus({preventScroll:true});
@@ -333,7 +335,7 @@ function createSetup(ctx){
  }
  function more(){
   const item=(id,k,s)=>button(id,icon(k)+'<span>'+s+'</span>'+icon('next'),'menuLine');
-  modal('More',item('switchYear','calendar','Change tournament')+item('showLeaders','trophy','Field Leaders')+(impact?item('dependencies','route','Bracket dependency report'):'')+item('log','undo','Matchup log')+item('guide','book','Model guide')+item('notes','list','Patch notes')+item('install','download','Install app')+item('replay','ball','Replay intro'),{symbol:'list'});
+  modal('More',item('switchYear','calendar','Change tournament')+item('showLeaders','trophy','Field Leaders')+(impact?item('dependencies','route','Bracket dependency report'):'')+item('log','undo','Matchup log')+ctx.tips.menu()+item('guide','book','Model guide')+item('notes','list','Patch notes')+item('install','download','Install app')+item('replay','ball','Replay intro'),{symbol:'list'});
  }
  Object.assign(actions,{
    home:()=>location.assign('index.html'),match:()=>{window.scrollTo(0,0);$('[data-act=pick0]').focus({preventScroll:true})},

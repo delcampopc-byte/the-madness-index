@@ -77,6 +77,105 @@ def action(page, name):
     page.locator(f'[data-act="{name}"]:visible').first.tap()
 
 
+def quick_guide(page, origin):
+    loc = page.locator
+    card = loc("#quickGuide")
+
+    def check(step):
+        expect(card).to_have_attribute("data-step", step)
+        expect(loc("[data-guided]")).to_have_count(1)
+        assert card.evaluate("""el => el.scrollWidth <= el.clientWidth + 1 &&
+          [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)""")
+        check_width(page)
+
+    def click(key):
+        target = loc(f'[data-act="{key}"]:visible').first
+        if page.viewport_size["width"] <= 960:
+            target.tap()
+        else:
+            target.click()
+
+    def menu(key):
+        click("more")
+        loc(f'dialog [data-act="{key}"]').press("Enter")
+        expect(loc("dialog")).to_be_hidden()
+
+    def state():
+        return page.url, page.evaluate("""() => Object.fromEntries(Object.keys(localStorage)
+          .filter(k => k !== 'mi.quickGuide').map(k => [k, localStorage[k]]))""")
+
+    expect(card).to_have_count(0)
+    click("enter")
+    check("year")
+    click("bracket")
+    expect(card).to_contain_text("bracket")
+    click("match")
+    menu("tipsSkip")
+    expect(card).to_have_count(0)
+    page.reload()
+    expect(loc(".yearTile").first).to_be_visible()
+    expect(card).to_have_count(0)
+    menu("tipsReplay")
+    check("year")
+    expect(card).to_be_focused()
+    click("field2026")
+    check("teams")
+    click("pick1")
+    page.keyboard.press("Escape")
+    expect(loc("dialog")).to_be_hidden()
+    check("teams")
+    for side, name in [(1, "Virginia"), (0, "Iowa State")]:
+        click("pick" + str(side))
+        loc("#search").fill(name)
+        loc("#options button").first.press("Enter")
+        check("opponent" if side else "round")
+    before = state()
+    menu("tipsSkip")
+    expect(card).to_have_count(0)
+    menu("tipsReplay")
+    check("round")
+    assert before == state()
+    click("chooseS16")
+    expect(card).to_have_count(0)
+    click("compare")
+    check("pick")
+    click("theme")
+    check("pick")
+    click("tipsPath")
+    check("path")
+    expect(card).to_be_focused()
+    expect(loc(".path .cta")).to_be_in_viewport(ratio=0.95)
+    before = state()
+    click("try")
+    page.keyboard.press("Escape")
+    expect(loc("dialog")).to_be_hidden()
+    check("path")
+    assert before == state()
+    click("try")
+    click("apply")
+    check("undo")
+    scenario = state()
+    click("tipsDone")
+    expect(card).to_have_count(0)
+    menu("tipsReplay")
+    check("pick")
+    page.keyboard.press("Escape")
+    expect(card).to_have_count(0)
+    assert scenario == state()
+    click("undo")
+    expect(loc(".status")).to_have_count(0)
+    assert page.url == before[0]
+    assert page.evaluate("miLoadLog().length") == 1
+    page.reload()
+    expect(loc(".summary")).to_be_visible()
+    expect(card).to_have_count(0)
+    # Simulate upgrading with existing history and no guide preference.
+    page.evaluate("localStorage.removeItem('mi.quickGuide')")
+    page.goto(origin)
+    expect(loc(".yearTile").first).to_be_visible()
+    expect(card).to_have_count(0)
+
+
 def scorecard(page):
     action(page, "scorecard")
     jump = page.locator("#scoreJump")
@@ -179,9 +278,12 @@ def desktop(page, origin):
     page.locator(".schoolResult").first.click()
     page.locator(".schoolYear").filter(has_text="2026").click()
     expect(page.locator(".chosen")).to_contain_text("Virginia")
+    expect(page.locator("#quickGuide")).to_have_attribute("data-step", "opponent")
+    click("tipsSkip")
     page.goto(origin)
     click("resume")
     expect(page.locator(".chosen")).to_contain_text("Virginia")
+    expect(page.locator("#quickGuide")).to_have_count(0)
     click("opponent")
     expect(page.locator(".chosen")).to_have_count(2)
     page.keyboard.press("Control+z")
@@ -213,6 +315,12 @@ def desktop(page, origin):
     click("compare")
     expect(page.locator(".channel")).to_have_count(5)
     expect(page.locator('[data-act="try"]')).to_have_count(0)
+    expect(page.locator("#quickGuide")).to_have_count(0)
+    click("more")
+    click("tipsReplay")
+    click("tipsPath")
+    expect(page.locator("#quickGuide")).to_contain_text("projected games")
+    click("tipsDone")
     page.reload()
     expect(page.locator(".channel")).to_have_count(5)
     assert page.evaluate("miLoadLog().length === 1 && miLoadLog()[0].sandboxRound === 'S16'")
@@ -236,6 +344,9 @@ def run(browser, origin, width, height):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin) else route.abort())
     try:
+        page.goto(origin)
+        quick_guide(page, origin)
+        page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)
         if touch:
             setup(page)

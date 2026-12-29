@@ -56,6 +56,7 @@ function toast(s,type='check'){
  box.querySelector('span').textContent=s;
  timer=setTimeout(()=>box.replaceChildren(),3600)
 }
+const tips=createQuickGuide({button,icon,dlg});
 const stack=[];
 const dialogBody=()=>$('#modal .dialogBody');
 function modal(title,body,{kicker=year+' tournament',kind='standard',symbol='chart',foot='',push=true,focus=''}={}){
@@ -326,6 +327,8 @@ function render(focus,announce=true){
  if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
  if(announce)$('#announce').textContent=n[a]+' versus '+n[b]+'. MI pick '+(n[g.pick]||'Push')+'. '+Readout.lean(g.delta)+'. Matchup volatility '+g.vol+' out of 100, '+g.tier+'. '+mode()+'.';
  main.querySelectorAll('button').forEach(el=>{if(/^(team[01]|follow|guide|try|share|bracket|vol|metric[0-2]|math)$/.test(el.dataset.act))el.setAttribute('aria-haspopup','dialog')});
+ tips.result({matchup:[a,b,r,special].join('/'),onPath:slot>=0,opening:expanded&&r===0,
+   championship:r===rounds.length-1,push:g.pick===null,changed:focus==='undo'});
  document.title=n[a]+' vs '+n[b]+' | Madness Index';
 }
 
@@ -468,7 +471,7 @@ function more(){
   item('leaders','Field Leaders','Top teams in the '+year+' field','trophy')+
   item('log','Matchup log','Recent comparisons on this device','undo')+
   item('season','Tournament year',year+' · Change the field','bracket')+
-  item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
+  tips.menu()+item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
 }
 function selection(){
  const args=new URLSearchParams({year,a:n[a],b:n[b],round:special==='playin'?'First4':Courtside.rounds[r]});
@@ -524,7 +527,7 @@ function season(){
  foot:isScenario()&&savedIndex()<0?button('saveHere','Save scenario','solid'):''});
 }
 const actions={
- more,scorecard,leaders,log,season,editSetup,
+ ...tips.actions,more,scorecard,leaders,log,season,editSetup,
  dependencies:()=>impact?.report(),round64:()=>impact?.browse(1),
  theme:()=>{night=!night;setTheme();try{localStorage.setItem('mi-courtside',night?'dark':'light')}catch{}render(null,false)},
  close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(3),bracket,save,
@@ -576,7 +579,7 @@ for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','sav
 }
 document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
 if(building){
- setup=createSetup({year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
+ setup=createSetup({tips,year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
      impact,button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release,night:()=>night});
 }
 render(null,false);
@@ -587,7 +590,7 @@ if(!hasPair()&&!invalidLink){
 }
 if(building&&!new URLSearchParams(location.search).has('year')){
  setupHints();
- createEntry({$,dlg,fallbackMark,button,icon,icons,modal,toast,popSheet,disclosures,segments,stack});
+ createEntry({tips,$,dlg,fallbackMark,button,icon,icons,modal,toast,popSheet,disclosures,segments,stack});
 }else Courtside.load().then(start).catch(err=>{
  console.error(err);
  $('header').hidden=true;
