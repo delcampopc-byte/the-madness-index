@@ -109,6 +109,8 @@ const results=building?null:createResults({model,button,icon,logo,gauge,disclosu
 // A result always starts from a real selection, bracket game or validated link.
 // Keep the saved-link format independent of the scoring release.
 const params=new URLSearchParams(location.search);
+const card=building?null:createScorecard({names:n,modelInfo:info,logo,button,icon,score,signed,modal,results,stats});
+let viewingCard=!building&&params.get('view')==='scorecard', cardSection=0;
 const fixtureBuild=51;
 let special='',a,b,follow,changes={},tree=original,undo=[],g,slot=-1,route,plan,editSide,r=0,saved=[],storeOK=true;
 const key='mi-matchup.v2.'+year+'.'+fixtureBuild,serial=s=>JSON.stringify(s);
@@ -160,7 +162,7 @@ function applyImpact(plan,i){
 }
 const hasPair=()=>validTeam(a)&&validTeam(b)&&a!==b;
 const home=()=>location.assign('index.html?year='+year);
-const link=()=>new URL('matchup.html?year='+year,location.href).href+'#mi='+encodeURIComponent(serial(snapshot()));
+const link=(cardActive=viewingCard)=>new URL('matchup.html?year='+year+(cardActive?'&view=scorecard':''),location.href).href+'#mi='+encodeURIComponent(serial(snapshot()));
 let invalidLink=false;
 if(!building&&location.hash.startsWith('#mi=')){
  try{
@@ -173,11 +175,11 @@ if(!building&&location.hash.startsWith('#mi=')){
  }catch{invalidLink=true}
 }else if(!building&&(params.has('a')||params.has('b'))){
  const x=n.indexOf(params.get('a')),y=n.indexOf(params.get('b')),z=Courtside.rounds.indexOf(params.get('round'));
- const request=params.get('special')||'';
+ const request=params.get('special')||(params.get('sandbox')==='1'?'sandbox':params.get('round')==='First4'?'playin':'');
  const stage=request==='sandbox'&&!params.has('round')?Courtside.rounds.indexOf('R64'):z;
  if(validTeam(x)&&validTeam(y)&&x!==y&&permitted(request,x,y,stage)){
    a=x;b=y;r=request==='playin'?meeting(x,y):stage;follow=a;special=request;
-   if(params.get('run')==='1')recordPair(a,b,r,special);
+   if(!viewingCard&&params.get('run')==='1')recordPair(a,b,r,special);
  }else invalidLink=true;
 }
 function team(t,i){
@@ -195,27 +197,31 @@ function badge(t,detail='',classes=''){
 function boardlet(x=a,y=b,m=game(x,y),labels=['','']){
  return '<div class="miniBoard">'+[x,y].map((t,i)=>'<div style="--stripe:'+color(t)+'">'+logo(t)+'<span><small>Seed '+seed(t)+'</small><strong>'+n[t]+'</strong><span>'+(labels[i]||score(m.scores[i])+' MI')+'</span></span></div>').join('')+'</div>';
 }
-function ledger(label,v,total=false,who=true){
- return '<div class="ledgerRow '+(total?'total':'')+'"><span>'+label+'</span>'+(who?'<span class="sideName">'+(v===0?'Even':logo(v>0?a:b)+edgeName(v))+'</span>':'')+'<b>'+unit(v)+'</b></div>';
-}
-function metric(i=3){
- const titles=['Weighted baseline','Seed and résumé','Final Delta','Score math'];
- const tabs=segments(['Baseline','Seed + résumé','Delta','Full math'],i,'Calculation view','calc');
- const rawValues=(rows,caption='')=>disclosures([[i===3?'Raw MI values and rounding':'Raw MI values','<p>Display MI = raw MI × 100.'+caption+'</p>'+rows.map(([label,value])=>line(label,value)).join('')]]);
+function metric(i=4){
+ const titles=['Weighted baseline','Seed contribution','Résumé contribution','Final Delta','Score math'];
+ const tabs=segments(['Baseline','Seed','Résumé','Delta','Math'],i,'Calculation view','calc');
+ const rawValues=(rows,caption='')=>disclosures([[i===4?'Raw MI values and rounding':'Raw MI values','<p>Display MI = raw MI × 100.'+caption+'</p>'+rows.map(([label,value])=>line(label,value)).join('')]]);
  const starting=()=>[a,b].map(t=>[n[t],baseline(t).toFixed(6)]);
- const keyline=()=>'<div class="keyline"><span><b>+</b> '+n[a]+'</span><span><b>−</b> '+n[b]+'</span></div>';
- const shiftRows=()=>ledger('Seed',g.seedGap)+ledger('Résumé',g.resumeGap);
  const rawShift=()=>[['Seed',signed(g.seedGap,6)],['Résumé',signed(g.resumeGap,6)]];
  const signedNote=' Signed values use '+n[a]+'’s perspective. MI calculates totals before rounding each displayed value.';
  let body='',raw='';
  if(i===0){
   body='<div class="scoreList">'+[a,b].map(t=>'<div>'+badge(t,'Seed '+seed(t))+'<b>'+score(baseline(t))+' MI</b></div>').join('')+'</div>';
   raw=rawValues(starting(),' The values below already include the baseline weight of '+MI_SCORE_WEIGHTS.baseline+'.');
- }else if(i===1){
-  const target=g.shift===0?'No net shift':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift);
-  body='<div class="resultBox">'+(g.shift===0?'':logo(g.shift>0?a:b))+'<div><span class="eyebrow">Combined shift</span><strong>'+target+'</strong></div></div>'+keyline()+shiftRows();
-  raw=rawValues([...rawShift(),['Net shift',signed(g.shift,6)]],signedNote);
- }else if(i===2){
+ }else if(i===1||i===2){
+  const isSeed=i===1,term=isSeed?'seed':'resume',gap=isSeed?g.seedGap:g.resumeGap;
+  const teams=[TEAMS[n[a]],TEAMS[n[b]]];
+  const input=(t,j)=>isSeed?'No. '+seed(t)+' seed · '+region(t):teams[j].resumeTier+' · Index '+teams[j].resumeIndex.toFixed(3);
+  const why=isSeed?'Each step toward No. 1 adds about '+(100*MI_SCORE_WEIGHTS.seed/5).toFixed(1)+' MI relative to the other team. Seed Fit is a separate comparison with earlier fields.':
+    'MI weighs quality wins, losses to weaker opponents, schedule strength and win rate. The continuous index sets this contribution. The tier also affects Baseline MI.';
+  body='<div class="resultBox">'+(gap===0?'':logo(gap>0?a:b))+'<div><span class="eyebrow">'+(isSeed?'Seed':'Résumé')+' edge</span><strong>'+
+    (gap===0?'Even':Readout.amount(gap)+' MI for '+edgeName(gap))+'</strong></div></div>'+
+    '<div class="scoreList">'+[a,b].map((t,j)=>'<div>'+badge(t,input(t,j))+'<b>'+unit(g.components[j][term])+' MI</b></div>').join('')+'</div>'+
+    '<p class="copy">'+why+'</p>';
+  if(!isSeed)body+='<table class="stats"><thead><tr><th scope="col">Record</th>'+teams.map(t=>'<th scope="col">'+t.name+'</th>').join('')+'</tr></thead><tbody>'+
+    [1,2,3,4].map(q=>'<tr><th scope="row">Q'+q+'</th>'+teams.map(t=>'<td>'+t['q'+q+'w']+'–'+t['q'+q+'l']+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  raw=rawValues([[n[a],signed(g.components[0][term],6)],[n[b],signed(g.components[1][term],6)],['Gap',signed(gap,6)]],signedNote);
+ }else if(i===3){
   const tied=g.pick===null;
   body='<div class="deltaResult">'+(tied?'':logo(g.pick))+'<div><span class="eyebrow">'+(tied?'No pick':Readout.lean(g.delta))+'</span><strong>'+pickLabel(g)+'</strong></div><b>'+(tied?'0.0':unit(Math.abs(g.delta)))+' <small>MI</small></b></div>';
   raw=rawValues([[tied?'Tie':n[g.pick]+' lead',Math.abs(g.delta).toFixed(6)]]);
@@ -239,7 +245,7 @@ function vol(){
 function guide(){
  const bands=(list,tie)=>'<div class="rules">'+line(tie,'Exactly 0')+list.map(([val,label],i)=>line(label,(i===0?'Above 0':Math.round(list[i-1][0]*100))+(val===Infinity?' and up':' to under '+Math.round(val*100)))).join('')+'</div>';
  modal('Model guide',disclosures([
- ['How to read the pick','<p>Each team’s score combines weighted Baseline MI, tournament seed and the continuous résumé index. A lower seed number helps. The higher unrounded score wins the pick. An exact tie is a Push.</p><p>The breakdown names the team each term helps. The signs show how those advantages combine for the pick. In Full math, the signed raw gaps use the first team’s perspective.</p><p>The raw score is approximately '+MI_SCORE_WEIGHTS.baseline.toFixed(6)+' × raw Baseline MI + '+MI_SCORE_WEIGHTS.resume.toFixed(6)+' × résumé index − '+MI_SCORE_WEIGHTS.seed.toFixed(6)+' × seed / 5. The model uses full precision and displays scores multiplied by 100.</p>'],
+ ['How to read the pick','<p>Each team’s score combines weighted Baseline MI, tournament seed and the continuous résumé index. A lower seed number helps. The higher unrounded score wins the pick. An exact tie is a Push.</p><p>The breakdown names the team each term helps. The signs show how those advantages combine for the pick. In Score math, the signed raw gaps use the first team’s perspective.</p><p>The raw score is approximately '+MI_SCORE_WEIGHTS.baseline.toFixed(6)+' × raw Baseline MI + '+MI_SCORE_WEIGHTS.resume.toFixed(6)+' × résumé index − '+MI_SCORE_WEIGHTS.seed.toFixed(6)+' × seed / 5. The model uses full precision and displays scores multiplied by 100.</p>'],
  ['Win probability and volatility','<p>Let L be the first team’s raw score minus the second team’s. Its win probability is 1 / (1 + exp(−L)). The other team gets the remaining probability.</p><p>Volatility measures uncertainty about the winner. With either win probability p, round 1 + 396 × p × (1 − p). A 50/50 matchup scores 100. Team style readings are separate.</p>'],
  ['Final pick labels','<p>The size of the final MI gap determines the lean. MI measures the model’s advantage in index units. It does not predict a basketball point margin.</p>'+bands(Readout.leanBands,'Push')],
  ['Interaction strength','<p>All five channels are diagnostics. They compare playing styles and never change the pick, win probabilities or volatility. Each side of the scale spans 175 diagnostic units and expands equally for larger edges.</p>'+bands(Readout.edgeBands,'Even')+'<p>Labels use full precision. An edge can round to a boundary without reaching it. Exact zero alone is even.</p>'],
@@ -257,13 +263,14 @@ function render(focus,announce=true){
  if(building){setup.draw(focus);return}
  $('.share').disabled=!hasPair();
  if(!hasPair()){
+   viewingCard=false;
    main.innerHTML='<section class="panel recover"><h1>'+year+' tournament</h1>'+
     (invalidLink?'<p role="alert">This link could not be opened. Choose a matchup or open a saved one.</p>':'')+
     button('home','Set up a matchup','solid')+button('bracket','View bracket','quiet')+button('saved','Saved matchups','quiet')+'</section>';
    return;
  }
  // Refresh preserves the selected teams and round. Only Compare writes a new log entry.
- history.replaceState(null,'',link());
+ history.replaceState(viewingCard?history.state:null,'',link());
  g=game(a,b);slot=!special&&r===meeting(a,b)?slotFor(tree,a,b):-1;
  route=path(tree,follow);
  const isSaved=savedIndex()>=0, old=Object.fromEntries([...main.querySelectorAll('.bar')].map(el=>[el.dataset.bar,el.style.width])),prev=main.querySelector('.needle')?.style.transform;
@@ -276,14 +283,24 @@ function render(focus,announce=true){
  main.classList.toggle('pattern',contrast(left.bar,right.bar)<1.45||contrast(left.darkBar,right.darkBar)<1.45);
  const scenario=isScenario()?'My scenario · '+n[tree.at(-1)[2]]+' wins the title'+
    (slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:''):'';
- main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+
+ const notice=warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'';
+ if(viewingCard){
+   main.innerHTML=notice+'<div class="scView"></div>';
+   card.mount(main.querySelector('.scView'),{g,round:special==='playin'?'First4':Courtside.rounds[r],
+     context:[year,special?specialName(special):side,special==='playin'?'':rounds[r]].filter(Boolean).join(' · '),
+     colors:[left,right],scenario,saved:isSaved,section:cardSection,opened,onSection:i=>cardSection=i});
+   document.title=n[a]+' vs '+n[b]+' | Full scorecard';
+   if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
+   return;
+ }
+ main.innerHTML=notice+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
  results.context({year,side,stage:special?specialName(special):rounds[r],special,mode:mode(),scenario,saved:isSaved,canUndo:undo.length>0})+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
  results.forecast(g)+'</section>'+
  (impact&&!special&&r===meeting(a,b)?impact.notice(a,b,r):'')+
  '<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened)+'</div>'+
- results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span>'+button('guide','Model guide '+icon('info'))+'</div>';
+ results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span></div>';
  // Stage all changes before one layout read so the needle and bars move together.
  if(!reduced.matches){
    const updates=[];
@@ -299,7 +316,7 @@ function render(focus,announce=true){
  }
  if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
  if(announce)$('#announce').textContent=n[a]+' versus '+n[b]+'. MI pick '+pickLabel(g)+'. Win probability '+results.probability(g)+'. Matchup volatility '+g.vol+' out of 100, '+g.tier+'. '+mode()+'.';
- main.querySelectorAll('button').forEach(el=>{if(/^(team[01]|follow|guide|try|share|bracket|vol|metric[0-2]|math)$/.test(el.dataset.act))el.setAttribute('aria-haspopup','dialog')});
+ main.querySelectorAll('button').forEach(el=>{if(/^(team[01]|follow|guide|try|share|bracket|vol|metric[0-3]|math)$/.test(el.dataset.act))el.setAttribute('aria-haspopup','dialog')});
  tips.result({matchup:[a,b,r,special].join('/'),onPath:slot>=0,opening:expanded&&r===0,
    championship:r===rounds.length-1,push:g.pick===null,changed:focus==='undo'});
  document.title=n[a]+' vs '+n[b]+' | Madness Index';
@@ -416,8 +433,15 @@ function savedSheet(){
 function share(){
  const text=n[a]+' '+score(g.scores[0])+' vs '+n[b]+' '+score(g.scores[1])+' MI\nModel pick · '+pickLabel(g)+' · '+Readout.lean(g.delta)+'\n'+explanation()+'\nVolatility · '+g.tier+' ('+g.vol+'/100)\n'+mode()+' · Projected champion '+n[tree.at(-1)[2]]+(slot>=0&&changes[slot]!==undefined?'\nYour pick · '+n[tree[slot][2]]:'')+'\n'+release;
  const url=link();
- modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree.at(-1)[2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p><div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
+ modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree.at(-1)[2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p>'+button('image',icon('chart')+'Save matchup image','scDownload')+'<div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
  const status=$('#copied');
+ $('#modal [data-act=image]').onclick=async()=>{
+   const caption=slot>=0&&changes[slot]!==undefined?'Your pick · '+n[tree[slot][2]]:mode();
+   try{
+     await card.download({g,round:special==='playin'?'First Four':rounds[r],caption});
+     status.textContent='Matchup image ready.';
+   }catch{status.textContent='Image unavailable. You can still copy the summary or link.'}
+ };
  for(const id of ['copy','link'])$('#modal [data-act='+id+']').onclick=async()=>{
   const value=id==='copy'?text:url;try{await navigator.clipboard.writeText(value);status.innerHTML=icon('check')+(id==='copy'?'Summary copied':'Link copied')}
   catch{status.innerHTML='<label>Use Copy on the selected text.<textarea readonly rows="4"></textarea></label>';const field=status.querySelector('textarea');field.value=value;field.focus();field.select()}
@@ -431,20 +455,22 @@ function openPair(x,y,t,f='team0',z=meeting(x,y),kind=''){
    const q=new URLSearchParams({year,a:n[x],b:n[y],round:Courtside.rounds[z],run:1});
    return location.assign('matchup.html?'+q);
  }
+ viewingCard=false;
  if(x!==a||y!==b||r!==z||special!==kind)recordPair(x,y,z,kind);
  special=kind;
  a=x;b=y;follow=t;r=z;dlg.close();render(f);window.scrollTo(0,0)}
 function openSaved(s){
  if(building)return location.assign('matchup.html?year='+year+'#mi='+encodeURIComponent(serial(s)));
+ viewingCard=false;
  if(hasPair())undo.push(snapshot());restore(s);dlg.close();render('team0');window.scrollTo(0,0)}
 function more(){
  const item=(id,heading,desc,symbol)=>button(id,icon(symbol)+'<span><b>'+heading+'</b><small>'+desc+'</small></span>'+icon('next'),'menuLine');
- modal('More',(hasPair()?item('scorecard','Full scorecard','Tournament Identity, Seed Fit, Profile Marks and glossary','chart'):item('home','Set up a matchup','Choose teams, round or Sandbox','people'))+
+ modal('More',(viewingCard&&hasPair()?item('returnMatch','Back to matchup','Prediction and path to the title','back'):hasPair()?item('scorecard','Full scorecard','Tournament Identity, Seed Fit, Profile Marks and glossary','chart'):item('home','Set up a matchup','Choose teams, round or Sandbox','people'))+
   (impact?item('dependencies','Bracket dependency report','Opening Round results and affected picks','route'):'')+
   item('leaders','Field Leaders','Top teams in the '+year+' field','trophy')+
   item('log','Matchup log','Recent comparisons on this device','undo')+
   item('season','Tournament year',year+' · Change the field','bracket')+
-  tips.menu()+item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
+  (viewingCard?'':tips.menu())+item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
 }
 function selection(){
  const args=new URLSearchParams({year,a:n[a],b:n[b],round:special==='playin'?'First4':Courtside.rounds[r]});
@@ -455,13 +481,32 @@ function editSetup(){
  const args=selection();
  location.assign('index.html?'+args);
 }
+// Switch views without navigating away from the forecast or losing undo history.
+function showView(cardActive){
+ dlg.close();
+ viewingCard=cardActive;
+ cardSection=0;
+ render(null,false);
+ window.scrollTo(0,0);
+ main.querySelector(cardActive?'h1':'.scorecardTool')?.focus({preventScroll:true});
+}
 function scorecard(){
  if(!hasPair())return home();
- const args=selection();
- args.set('view','scorecard');args.set('expand','1');
- if(special)args.set('special',special);
- location.assign('detail.html?'+args+'#mi='+encodeURIComponent(serial(snapshot())));
+ if(!viewingCard)history.pushState({fromMatchup:true},'',link(true));
+ showView(true);
 }
+function returnMatch(){
+ if(history.state?.fromMatchup)history.back();
+ else showView(false);
+}
+if(!building)window.addEventListener('popstate',()=>{
+ if(!location.hash.startsWith('#mi='))return;
+ let state;
+ try{state=JSON.parse(decodeURIComponent(location.hash.slice(4)))}catch{return}
+ if(!valid(state))return;
+ if(!hasPair()||serial(state)!==serial(snapshot())){restore(state);undo=[]}
+ showView(new URLSearchParams(location.search).get('view')==='scorecard');
+});
 function leaders(){
  const groups=miBuildFieldLeaderViewModels();
  const rows=groups.map(group=>[miEscapeHtml(group.label),group.leaders.map(l=>{
@@ -480,8 +525,8 @@ function log(){
     button('recent'+((x*n.length+y)*rounds.length+(eligible(x,y,Courtside.rounds.indexOf(entry.round))?Courtside.rounds.indexOf(entry.round):meeting(x,y))),body+icon('next'),'menuLine'):Courtside.years.includes(Number(entry.season))?button('history'+i,body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
  }).join('');
  modal('Matchup log',(rows||'<p>Choose a team or open a bracket game to start your log.</p>')+
-   '<p class="copy">Open a matchup from this field to compare it again. The full scorecard has the complete log and sandbox.</p>',
-   {symbol:'undo',foot:hasPair()?button('scorecard','Full scorecard','solid'):button('close','Done','solid')});
+   '<p class="copy">Open a matchup to compare it again. Choose Sandbox in matchup setup to try another round.</p>',
+   {symbol:'undo',foot:button('close','Done','solid')});
 }
 function revisit(entry){
  if(!entry)return;
@@ -500,7 +545,7 @@ function season(){
  foot:isScenario()&&savedIndex()<0?button('saveHere','Save scenario','solid'):''});
 }
 const actions={
- ...tips.actions,more,scorecard,leaders,log,season,editSetup,
+ ...tips.actions,more,scorecard,returnMatch,glossary:()=>card.glossary(),leaders,log,season,editSetup,
  dependencies:()=>impact?.report(),round64:()=>impact?.browse(1),
  seePath:()=>{
    const pathPanel=main.querySelector('.path');
@@ -508,12 +553,12 @@ const actions={
    pathPanel.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
  },
  extraTools:()=>modal('Matchup tools',results.toolsMenu(),{symbol:'people',kicker:gameContext()}),
- close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(3),bracket,save,
+ close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();if(viewingCard)return returnMatch();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(),bracket,save,
  team0:()=>picker(0),team1:()=>picker(1),
  vol,
  follow:followSheet,
  try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree.at(-1)[2]])},
- undo:()=>{if(!undo.length)return;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree.at(-1)[2]])},
+ undo:()=>{if(!undo.length)return;viewingCard=false;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree.at(-1)[2]])},
  reset:()=>{undo.push(snapshot());changes={};tree=original;openPair(a,b,follow,'team0',r,special);toast('Model forecast restored. Undo to return.')},
  saved:savedSheet,back:popSheet,clearToast:()=>$('#toast').replaceChildren(),
  saveHere:()=>{dlg.close();save()}
@@ -550,7 +595,7 @@ document.addEventListener('click',e=>{
 });
 dlg.addEventListener('cancel',e=>{e.preventDefault();popSheet()});
 dlg.addEventListener('click',e=>{if(e.target===dlg){const d=dlg.getBoundingClientRect();if(e.clientX<d.left||e.clientX>d.right||e.clientY<d.top||e.clientY>d.bottom)dismissDialog(dlg)}});
-document.addEventListener('keydown',e=>{if(!dlg.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&undo.length){e.preventDefault();actions.undo()}});
+document.addEventListener('keydown',e=>{if(!dlg.open&&!viewingCard&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&undo.length){e.preventDefault();actions.undo()}});
 $('.tools button').innerHTML=icon('book');$('.share').innerHTML=icon('share')+'<span>Share</span>';
 for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','save'],['more','down']]){
  const el=$('nav [data-act='+key+']');el.innerHTML=icon(symbol)+el.textContent;
