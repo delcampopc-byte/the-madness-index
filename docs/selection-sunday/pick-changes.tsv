@@ -1,0 +1,39 @@
+year	mode	round	slot	before	after	w	graded	weight
+2012	actual	R64	6	Baylor	South Dakota State	Baylor	True	1
+2012	locked	R64	6	Baylor	South Dakota State	Baylor	True	1
+2018	actual	R64	3	Kentucky	Davidson	Kentucky	True	1
+2018	actual	R64	4	Arizona	Buffalo	Buffalo	True	1
+2018	actual	R64	5	Miami	Loyola-Chicago	Loyola-Chicago	True	1
+2018	actual	R64	7	Texas	Nevada	Nevada	True	1
+2018	actual	R64	10	Missouri	Florida State	Florida State	True	1
+2018	actual	R64	19	West Virginia	Murray State	West Virginia	True	1
+2018	actual	R64	25	Kansas	Penn	Kansas	True	1
+2018	actual	R64	27	Clemson	New Mexico State	Clemson	True	1
+2018	actual	R32	3	Tennessee	Loyola-Chicago	Loyola-Chicago	True	2
+2018	actual	R32	14	Clemson	Auburn	Clemson	True	2
+2018	actual	E8	1	Kansas State	Loyola-Chicago	Loyola-Chicago	True	8
+2018	locked	R64	3	Kentucky	Davidson	Kentucky	True	1
+2018	locked	R64	4	Arizona	Buffalo	Buffalo	True	1
+2018	locked	R64	5	Miami	Loyola-Chicago	Loyola-Chicago	True	1
+2018	locked	R64	7	Texas	Nevada	Nevada	True	1
+2018	locked	R64	10	Missouri	Florida State	Florida State	True	1
+2018	locked	R64	19	West Virginia	Murray State	West Virginia	True	1
+2018	locked	R64	25	Kansas	Penn	Kansas	True	1
+2018	locked	R64	27	Clemson	New Mexico State	Clemson	True	1
+2018	locked	R32	2	Arizona	Buffalo	Kentucky	True	2
+2018	locked	R32	3	Miami	Loyola-Chicago	Loyola-Chicago	True	2
+2018	locked	R32	5	Missouri	Florida State	Florida State	True	2
+2018	locked	R32	10	West Virginia	Murray State	West Virginia	True	2
+2018	locked	R32	13	Kansas	Penn	Kansas	True	2
+2018	locked	R32	14	Clemson	New Mexico State	Clemson	True	2
+2018	locked	S16	7	Kansas	New Mexico State	Kansas	True	4
+2018	locked	Champ	1	Villanova	Cincinnati	Villanova	True	32
+2022	actual	R64	10	North Carolina	Marquette	North Carolina	True	1
+2022	actual	R32	15	Wisconsin	Iowa State	Iowa State	True	2
+2022	locked	R64	10	North Carolina	Marquette	North Carolina	True	1
+2024	actual	S16	7	Purdue	Gonzaga	Purdue	True	4
+2024	locked	S16	7	Purdue	Gonzaga	Purdue	True	4
+2024	locked	E8	4	Creighton	Gonzaga	Purdue	True	8
+2025	actual	R32	11	Wisconsin	BYU	BYU	True	2
+2026	locked	E8	3	Michigan	Virginia	Michigan	True	8
+2026	locked	F4	2	Michigan	Arizona	Michigan	True	16

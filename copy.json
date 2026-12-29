@@ -48,7 +48,8 @@
         "bullets": [
           "Baseline MI, tournament seed and résumé determine each team’s score and estimated chance of winning.",
           "Matchup volatility measures uncertainty about the winner. A 50/50 matchup scores 100.",
-          "The five interaction channels describe playing style. Their edges carry no scoring weight."
+          "The five interaction channels describe playing style. Their edges carry no scoring weight.",
+          "Updated team statistics across 15 tournaments. Schedule ranks before 2026 remain under review, especially 2024."
         ]
       }
     ]
