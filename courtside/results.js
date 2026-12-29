@@ -31,7 +31,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
         'forecastWinner','aria-label="MI pick '+pick+'. Inspect the final gap"')+
       '<div class="forecastPct">'+label('Win probability')+'<b>'+probability(g)+'</b></div>'+
       '<div class="forecastReason">'+reason(g)+'</div>'+
-      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b><span>Uncertainty about the winner</span></span>'+icon('next'),
+      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b></span>'+icon('next'),
         'forecastGauge','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+
       '</div>';
   }
@@ -216,7 +216,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
       'data-tip="'+(saved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"');
     const undo=canUndo?button('undo',icon('undo')+'<span>Undo</span>','','aria-label="Undo last bracket change"'):'';
     const reset=button('reset',icon('lock')+'Restore MI','','aria-label="Restore MI forecast"');
-    const state=scenario?'':undo+'<span>'+icon('lock')+mode+'</span>';
+    const state=scenario?'':undo+(mode?'<span>'+icon('lock')+mode+'</span>':'');
     return '<div class="context matchupBar">'+crumb+tools()+'<div class="actions">'+state+save+'</div></div>'+
       (scenario?'<div class="status"><span>'+scenario+'</span><div class="actions">'+undo+reset+'</div></div>':'');
   }

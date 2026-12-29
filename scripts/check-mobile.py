@@ -194,7 +194,9 @@ def scorecard(page):
         expect(loc(f'[data-act="metric{i}"]')).to_be_focused()
     loc(".forecastGauge").press("Enter")
     expect(loc("#title")).to_have_text("Matchup volatility")
+    expect(loc("dialog[open]")).to_contain_text("Volatility measures uncertainty about the winner.")
     page.keyboard.press("Escape")
+    expect(loc(".forecastGauge")).to_be_focused()
     loc(".scorecardTool").press("Enter")
     expect(loc(".scView h1")).to_have_text("Full scorecard")
     assert "matchup.html?" in page.url and "view=scorecard" in page.url
@@ -304,6 +306,10 @@ def matchup_bar(page):
     expected = (["seePath", "scorecard", "extraTools"] if compact else
                 ["editSetup", "scorecard", "log", "home"])
     assert tools.evaluate_all("els => els.map(el => el.dataset.act)") == expected
+    assert tools.evaluate_all("""els => els.every(el => {
+        const s = getComputedStyle(el);
+        return parseFloat(s.borderTopWidth) > 0 && s.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    })""")
     assert bar.evaluate("""el => {
         const row = el.getBoundingClientRect();
         const board = document.querySelector('.board').getBoundingClientRect();
@@ -322,6 +328,7 @@ def matchup_bar(page):
         expect(bar.locator(f'[data-act="{name}"]')).to_be_focused()
     if compact:
         menu = bar.locator(".extraTools")
+        expect(menu.locator("svg")).to_be_visible()
         menu.press("Enter")
         expect(page.locator("dialog .menuLine")).to_have_text(["Edit matchup", "Matchup log", "New matchup"])
         page.keyboard.press("Escape")
@@ -343,7 +350,8 @@ def forecast(page, origin):
     check_header(page)
     expect(theme).to_have_attribute("aria-label", "Switch to light mode")
     expect(loc(".forecastWinner")).to_contain_text("Iowa State")
-    expect(loc(".forecastGauge")).to_contain_text("Uncertainty about the winner")
+    expect(loc(".forecastGauge")).not_to_contain_text("Uncertainty about the winner")
+    assert "Uncertainty about the winner" in loc(".forecastGauge").get_attribute("aria-label")
     expect(loc(".forecastReason")).to_contain_text("Almost a toss-up")
     expect(loc(".totalPart")).to_contain_text("8.5 MI")
     expect(loc(".alt p")).to_contain_text("MI still picks Michigan")
@@ -381,6 +389,22 @@ def forecast(page, origin):
     assert loc('[data-bar="0right"]').evaluate("el => el.getBoundingClientRect().width > 0")
     assert page.evaluate("miLoadLog().length") == 0
     check_width(page)
+    page.goto(origin + "matchup.html?year=2026&a=Alabama&b=Missouri&round=F4")
+    expect(odds).to_have_text("65.9%")
+    expect(loc(".forecastReason strong")).to_have_text("Narrow lean.")
+    expect(loc(".forecastGauge")).to_have_accessible_name(
+        "Volatility 90 of 100, Extreme. Uncertainty about the winner. Learn more")
+    expect(loc(".regionName")).to_have_text("Quick comparison")
+    expect(loc(".matchupBar .actions > span")).to_have_count(0)
+    expect(loc("main")).not_to_contain_text("Head-to-head")
+    assert page.evaluate("""() => {
+        const style = selector => getComputedStyle(document.querySelector(selector));
+        const reason = style('.forecastReason'), body = style('.whatNext p');
+        const lead = style('.forecastReason strong');
+        return ['fontFamily','fontSize','lineHeight','fontWeight'].every(k => reason[k] === body[k]) &&
+            lead.fontFamily === reason.fontFamily && lead.fontWeight === '700';
+    }""")
+    matchup_bar(page)
     page.goto(origin + "matchup.html?year=2011&a=West%20Virginia&b=Clemson&round=R64")
     expect(loc(".forecastWinner")).to_contain_text("West Virginia")
     assert loc(".diag .blockhead").bounding_box()["height"] < 77

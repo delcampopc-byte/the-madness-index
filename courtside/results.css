@@ -14,7 +14,6 @@ main{--left:var(--left-light);--right:var(--right-light)}
 .forecastWinner>span,.mathTop>div:first-of-type{min-width:0;overflow-wrap:anywhere}
 .forecastWinner{max-width:290px}
 .forecastWinner b,.forecastPct b,.part b,.mathTop b{font-variant-numeric:tabular-nums}
-.forecastGauge .micro{font-weight:700}
 .forecastGauge>svg:last-child{width:23px;height:23px;padding:3px;border-radius:50%;color:var(--emph);background:var(--selected);margin-left:auto}
 .summary .forecastGauge:hover,.summary .forecastGauge:focus-visible{background:var(--subtle)}
 .part .micro{display:flex;align-items:center}
@@ -25,7 +24,7 @@ main{--left:var(--left-light);--right:var(--right-light)}
 [data-kind=calculation] .scoreList .teamID{flex:1 1 50%}
 [data-kind=calculation] .stats{width:100%;table-layout:fixed}
 [data-kind=calculation] .stats th{overflow-wrap:anywhere}
-.forecastGauge>span{min-width:0}
+.forecastGauge>span{min-width:0;overflow-wrap:anywhere}
 .analysisColumn{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .dashboard .panel{min-width:0}
 .blockhead button{min-width:0;border-radius:6px}
@@ -73,14 +72,16 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .summary.forecast{display:grid;grid-template-columns:minmax(0,auto) auto minmax(175px,1fr) auto;align-items:center;padding:19px 26px;gap:26px}
 .forecast b,.part b,.whatNext b,.mathTop b{display:block;font:700 33px/1.05 Barlow;text-transform:uppercase;margin-top:3px}
 .forecastWinner,.forecastGauge,.mathTop{display:flex;align-items:center;gap:15px}
+.forecastGauge{gap:12px}
 .forecastWinner img,.mathTop img{width:55px;height:55px;object-fit:contain}
-.forecastPct,.forecastReason{border-left:1px solid var(--edgeGrey);padding-left:26px}
+.forecastPct,.forecastReason,.summary .forecastGauge{border-left:1px solid var(--edgeGrey);padding-left:26px}
+.summary .forecastGauge{border-radius:0 8px 8px 0}
 .forecastPct b{font-size:34px}
-.forecastReason{line-height:1.52;font-size:15px;color:var(--soft);text-wrap:pretty}
-.forecastReason strong{color:var(--text)}
-.forecastGauge .gauge{width:95px;height:auto}
-.forecastGauge>span>span:last-child{font-size:13px;color:var(--muted);line-height:1.45;display:block;margin-top:3px}
-.forecastGauge b{font-size:26px}
+.forecastReason,.whatNext p{font:inherit;font-size:.90625rem;line-height:1.5;color:var(--soft)}
+.forecastReason{text-wrap:pretty}
+.forecastReason strong{font-weight:700;color:var(--text)}
+/* The gauge artwork ends above the bottom of its SVG view box. */
+.forecastGauge .gauge{width:92px;height:auto;translate:0 6%}
 
 /* One context row above the scoreboard. Keep the round, scorecard and save
    button visible at every width, including when a scenario is active. */
@@ -92,22 +93,28 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .matchupBar .crumb svg:not(:last-child){width:14px}
 .matchupBar .fieldLabel svg{width:14px}
 .matchupBar .actions,.resultTools{flex:none}
-.resultTools{height:auto;gap:3px;align-items:center;justify-content:center}
+.resultTools{height:auto;gap:6px;align-items:center;justify-content:center}
 .resultTools button{
   min-width:44px;min-height:44px;height:auto;width:auto;
-  padding:0 8px;gap:7px;color:var(--soft);font-size:.84rem;line-height:1.25
+  padding:0 9px;gap:7px;color:var(--soft);font-size:.84rem;line-height:1.25;
+  background:var(--surface);border:1px solid var(--line)
 }
-.resultTools svg{width:17px;height:17px}
+.resultTools svg{display:block;width:17px;height:17px}
 .resultTools .scorecardTool{color:var(--text)}
 .resultTools .pathJump,.resultTools .extraTools,.resultTools .shortLabel{display:none}
-.resultTools button:hover{color:var(--emph)}
+.resultTools button:hover{color:var(--emph);border-color:var(--border);box-shadow:none}
+.resultTools button:active{background:var(--choice)}
+@media(min-width:961px){
+  .matchupBar:not(:has(.actions>span)) .resultTools{margin-left:auto}
+}
 .resultTools button:focus-visible{outline-color:var(--text)}
 .matchupBar button:focus-visible,.status button:focus-visible{outline-offset:-3px}
 .status{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;padding:5px 10px 5px 14px;line-height:1.4}
 .status .actions{flex:none;gap:6px}
 .status .actions button{border-radius:7px;min-height:44px}
 @media(max-width:1199px){
-  .resultTools button{padding-inline:6px;gap:4px}
+  .resultTools{gap:4px}
+  .resultTools button{padding-inline:5px;gap:4px}
   .matchupBar .actions>span{display:none}
 }
 @media(min-width:961px) and (max-width:1100px){
@@ -137,7 +144,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
   .matchupBar .crumb>svg:last-child{grid-area:1/2/3/3}
   .fieldLabel{flex-wrap:wrap;font-size:.74rem;font-weight:400;color:var(--muted);gap:2px}
   .stageLabel{grid-area:2/1;overflow-wrap:anywhere}
-  .resultTools{grid-area:auto;gap:2px}
+  .resultTools{grid-area:auto;gap:3px}
   .resultTools button{font-size:.8rem;gap:4px;padding:0 5px}
   .status{flex-wrap:wrap;padding:7px 10px;font-size:.82rem}
   .status .actions{margin-left:auto}
@@ -145,7 +152,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 @container matchup (max-width:32rem){
   .resultTools .longLabel{display:none}
   .resultTools .shortLabel{display:inline}
-  .resultTools button{flex-direction:column;gap:2px;font-size:.75rem;padding:0 3px}
+  .resultTools button{flex-direction:column;gap:2px;font-size:.75rem;padding:0 2px}
   .resultTools button svg{width:18px;height:18px}
 }
 @media(max-width:535px){
@@ -160,7 +167,8 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
   .matchupBar .stageLabel{grid-column:1/-1}
 }
 @media(max-width:370px){
-  .matchupBar,.resultTools,.matchupBar .actions{gap:0}
+  .matchupBar,.resultTools{gap:2px}
+  .matchupBar .actions{gap:0}
   .matchupBar .crumb{font-size:.76rem;column-gap:0}
   .matchupBar .actions button[data-act=undo]{border-radius:8px 0 0 8px}
   .matchupBar .actions:has([data-act=undo]) [data-act=save]{border-radius:0 8px 8px 0}
@@ -230,7 +238,8 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .whatNext .micro{color:var(--focusOrange)}
 .whatNext b{font-size:28px}
 .whatNext h3,.mathNote h3{font-size:16px;line-height:1.35;margin:0}
-.whatNext p,.mathNote p{font-size:14.5px;line-height:1.5;margin:6px 0 0;color:var(--soft)}
+.whatNext p,.mathNote p{margin:6px 0 0}
+.mathNote p{font-size:14.5px;line-height:1.5;color:var(--soft)}
 .dark :is(.forecastWinner,.part,.routeTeam,.blockhead,.mathTop) img{border-radius:5px;background:white;padding:2px}
 .dark .forecastWinner img{padding:6px;border-radius:8px}
 
@@ -250,8 +259,8 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 }
 @media(max-width:1100px){
   .summary.forecast{padding:16px;gap:16px}
-  .forecastPct,.forecastReason{padding-left:16px}
-  .forecastReason{font-size:14px}
+  .forecastPct,.forecastReason,.summary .forecastGauge{padding-left:16px}
+  .forecastReason,.whatNext p{font-size:.875rem}
   .forecastGauge{gap:8px}.forecastGauge .gauge{width:80px}
   .dashboard{grid-template-columns:minmax(0,1.6fr) minmax(335px,1fr)}
   .diag{--fields:145px 1fr 74px 44px 15px}
@@ -269,6 +278,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
  .forecastReason{grid-column:1/-1;grid-row:2;border:none;padding:10px 0 0;border-top:1px solid var(--fine)}
 }
 @media(min-width:721px){
+ .forecastPct,.forecastReason,.summary .forecastGauge{align-self:stretch;align-content:center}
  .part .operator{position:absolute;z-index:1;font:700 17px/1 Inter;letter-spacing:-.02em;display:grid;place-items:center;left:0;top:50%;transform:translate(-50%,-50%);width:23px;height:23px;border-radius:50%;border:1px solid var(--edgeGrey);background:var(--surface);color:var(--muted)}
  .part+.part{padding-left:29px}
  .whatNext .alt{padding-block:22px 25px}
@@ -285,13 +295,11 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
  .forecastWinner b,.forecastPct b{font-size:28px}
  .forecastPct{padding-left:18px}
  .forecastPct .micro,.forecastWinner .micro{letter-spacing:.7px;font-size:11px}
- .summary .forecastGauge{border-radius:0;grid-column:1/3;grid-row:2;justify-content:start;margin-top:13px;padding-top:12px;border-top:1px solid var(--fine);gap:9px}
- .forecastGauge>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
- .forecastGauge .micro{font-size:11px}
- .forecastGauge b{font-size:21px;margin-top:0}
- .forecastGauge>span>span:last-child{flex:1 0 100%;margin:0;font-size:13px}
- .forecastGauge .gauge{width:82px}
- .forecastReason{grid-row:3;grid-column:1/3;border:none;padding-top:10px;font-size:14px;line-height:1.47}
+ .summary .forecastGauge{border-left:0;border-radius:0;grid-column:1/3;grid-row:2;margin-top:10px;padding:9px 0 0;border-top:1px solid var(--fine);gap:12px}
+ .forecastGauge .micro{font-size:11px;letter-spacing:.7px}
+ .forecastGauge b{font-size:25px}
+ .forecastGauge .gauge{width:78px}
+ .forecastReason{grid-row:3;grid-column:1/3;border:none;padding-top:9px}
  .dashboard{gap:12px}.blockhead{min-height:55px;gap:4px}
  .dashboard h2{font-size:clamp(19px,5.4vw,23px)}
  .blockhead button{font-size:12.5px;gap:5px}
@@ -325,7 +333,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
  .componentTable td,.componentTable th{padding-inline:6px;font-size:13px}
 }
 @media(max-width:370px){
- .forecastWinner img{width:32px;height:32px}.forecastWinner b,.forecastPct b{font-size:24px}.forecastWinner{gap:7px}.forecastPct{padding-left:11px}.forecastPct .micro,.forecastWinner .micro{font-size:10px;letter-spacing:0}.forecastGauge .gauge{width:72px}.forecastGauge>span>span:last-child{font-size:11.5px}
+ .forecastWinner img{width:32px;height:32px}.forecastWinner b,.forecastPct b{font-size:24px}.forecastWinner{gap:7px}.forecastPct{padding-left:11px}.forecastPct .micro,.forecastWinner .micro{font-size:10px;letter-spacing:0}.forecastGauge .gauge{width:72px}
  .part .micro{font-size:12px}.part .towho{font-size:11px}.part .towho img{display:none}
  .blockhead button{font-size:12px;gap:3px}.how .blockhead button svg{display:none}
  .routeTeam img{display:none}.routeRound{font-size:11.5px}
