@@ -35,6 +35,11 @@ for(const id of ['preMatchupHub','datasetSelect','teamA','teamB',
 assert.ok(home.includes('data-courtside'));
 assert.ok(!detail.includes('data-courtside'));
 assert.ok(match.includes('data-courtside'));
+for (const page of [home,match]) {
+  assert.ok(page.includes('courtside/tips.css?v='+build));
+  const script = page.indexOf('courtside/tips.js?v='+build);
+  assert.ok(script >= 0 && script < page.indexOf('courtside/app.js?v='+build));
+}
 for (const page of [home,match,detail]) {
   assert.ok(page.includes('rel="manifest" href="manifest.json"'));
   assert.ok(page.includes('rel="icon" type="image/svg+xml" href="assets/img/logos/favicon.svg"'));
