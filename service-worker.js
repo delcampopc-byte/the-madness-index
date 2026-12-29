@@ -1,4 +1,4 @@
-const MI_BUILD = '54';
+const MI_BUILD = '55';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = name => new URL(name, self.registration.scope).href;
 const versioned = name => asset(name + '?v=' + MI_BUILD);
@@ -11,7 +11,7 @@ const shell = [
   asset('index.html'), asset('scorecard.html'), asset('matchup.html'),
   asset('assets/img/background/plain-background-1.png'), asset('assets/img/background/plain-background-2.png'),
   versioned('courtside/setup.css'),
-  ...['style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
+  ...['compact.css', 'compact.js', 'style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
     .map(name => versioned('courtside/' + name)),
   ...['Inter_400Regular','Inter_700Bold','BarlowCondensed_700Bold','BarlowCondensed_700Bold_Italic']
     .map(name => asset('courtside/' + name + '.woff2')),

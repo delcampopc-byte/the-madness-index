@@ -170,6 +170,11 @@ function miApplyTeamLogo(imgEl, branding, fallbackName = 'Team') {
   if (!imgEl) return;
 
   if (branding && branding.logo) {
+    imgEl.onerror = () => {
+      imgEl.hidden = true;
+      imgEl.alt = '';
+      imgEl.removeAttribute('src');
+    };
     imgEl.src = branding.logo;
     imgEl.alt = `${branding.shortName || fallbackName} logo`;
     imgEl.hidden = false;
@@ -944,15 +949,17 @@ function setEvidenceOpen(isOpen) {
     const target = firstCard || analysisShell;
     if (!target) return;
 
-    const isMobile = window.matchMedia('(max-width: 720px)').matches;
-    const headroom = isMobile ? 96 : 32;
+    const nav = document.getElementById('scorecardNav');
+    const headroom = window.matchMedia('(max-width: 960px)').matches
+      ? (nav?.offsetHeight || 56) + 8 : 32;
 
+    if (btn.getAttribute('aria-expanded') !== 'true') return;
     const rect = target.getBoundingClientRect();
     const top = window.scrollY + rect.top - headroom;
 
     window.scrollTo({
       top: Math.max(0, top),
-      behavior: 'smooth'
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     });
   }
 
@@ -966,8 +973,6 @@ function setEvidenceOpen(isOpen) {
 
       requestAnimationFrame(() => {
         scrollToScorecard();
-        setTimeout(scrollToScorecard, 120);
-        setTimeout(scrollToScorecard, 280);
       });
     });
 
@@ -1511,7 +1516,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.40 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.41 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -5614,10 +5619,7 @@ function miBindFieldLeaderCarouselControls(grid) {
   //    - Desktop mouse behavior is untouched.
   // ------------------------------------------------------------
 
-  const isMobileSwipeViewport = () => (
-    window.matchMedia &&
-    window.matchMedia('(max-width: 720px)').matches
-  );
+  const isMobileSwipeViewport = miIsFieldLeadersMobileViewport;
 
   const SWIPE_MIN_DISTANCE = 42;
   const SWIPE_MAX_VERTICAL_DRIFT = 38;
@@ -5747,7 +5749,7 @@ function miInitFieldLeadersToggleOnce() {
 // Restores it after #preSetupRow on desktop/tablet.
 // ------------------------------------------------------------
 
-const MI_FIELD_LEADERS_MOBILE_QUERY = '(max-width: 720px)';
+const MI_FIELD_LEADERS_MOBILE_QUERY = '(max-width: 960px)';
 
 function miIsFieldLeadersMobileViewport() {
   return !!(
@@ -9012,6 +9014,7 @@ function renderProfileMarks(team, containerId) {
     iconPlate.className = 'mark-icon-plate';
 
     const img = document.createElement('img');
+    img.onerror = () => { iconPlate.hidden = true; };
     img.src = PROFILE_MARK_BADGE_PATH + filename;
     img.alt = mark;
     chip.title = mark + '. ' + getMarkDescription(baseName, severity);
@@ -9609,6 +9612,8 @@ function enterMatchupQuickEdit() {
   // --- Searchable dropdowns ---
   ensureSearchableTeamDropdown(aSelQ, aWrapQ, 'Select Team A', 'quick');
   ensureSearchableTeamDropdown(bSelQ, bWrapQ, 'Select Team B', 'quick');
+  syncSearchableTeamDropdownUi(aSelQ, aWrapQ, 'Select Team A');
+  syncSearchableTeamDropdownUi(bSelQ, bWrapQ, 'Select Team B');
 
   // --- Sandbox toggle ---
   ensureQuickEditSandboxToggle();
@@ -10679,7 +10684,7 @@ function updatePreMatchupHubProgress() {
 
   let pct = 0;
   if (csvLoaded) pct = 25;
-  if (csvLoaded && hasA) pct = 50;
+  if (csvLoaded && (hasA || hasB)) pct = 50;
   if (csvLoaded && hasA && hasB) pct = 75;
   if (csvLoaded && teamsOk && roundChosen) pct = 100;
 
@@ -10695,6 +10700,10 @@ function updatePreMatchupHubProgress() {
     els.statusWrap.classList.add(cls);
   }
 
+  const prompt = document.getElementById('preStatusText');
+  if (prompt) prompt.textContent = !csvLoaded ? 'Choose a year' :
+    !hasA && !hasB ? 'Choose two teams' : !hasA ? 'Choose Team A' :
+    !hasB ? 'Choose Team B' : !roundChosen ? 'Choose a round' : 'Ready to compare';
   if (els.fill) els.fill.style.width = `${pct}%`;
 
   const setStepState = (el, state) => {
@@ -11877,7 +11886,7 @@ function setupEventListeners() {
     ensureCustomDatasetDropdown(
       datasetSelect,
       datasetWrap,
-      'Select a dataset…',
+      'Choose a year',
       {
         uiId: 'datasetSelectUi',
         buttonClass: 'btn ghost',
@@ -11934,7 +11943,10 @@ function setupEventListeners() {
       if (SANDBOX_MODE && !CURRENT_ROUND) {
         CURRENT_ROUND = 'R64';
         const roundBtn = document.getElementById('roundSelectBtn');
-        if (roundBtn) roundBtn.textContent = getRoundLabelFromCode(CURRENT_ROUND);
+        if (roundBtn) {
+          roundBtn.textContent = getRoundLabelFromCode(CURRENT_ROUND);
+          roundBtn.dataset.selected = CURRENT_ROUND;
+        }
       }
 
       // 🔥 ONLY enforce legal rounds when Sandbox mode is OFF
@@ -11995,6 +12007,11 @@ function setupEventListeners() {
       const nav = document.getElementById('scorecardNav');
       if (nav) {
         nav.hidden = false;
+        const jump = document.getElementById('scoreJump');
+        if (jump) {
+          jump.options[2].textContent = cinderellaName;
+          jump.options[3].textContent = favoriteName;
+        }
         const back = document.getElementById('backToMatchup');
         const args = new URLSearchParams({year:loadedFieldMeta.season,
           a:teamA.name, b:teamB.name, round:CURRENT_ROUND});
@@ -12153,6 +12170,7 @@ function setupEventListeners() {
         clearRoundNudge();
 
         roundBtn.textContent = opt.textContent;
+        roundBtn.dataset.selected = value;
         roundDropdown.classList.add('hidden');
 
         refreshCompareButtonState();
@@ -12893,7 +12911,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '54';
+const MI_BUILD = '55';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
