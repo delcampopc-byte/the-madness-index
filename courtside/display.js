@@ -34,9 +34,10 @@ function contrast(x,y){
 function palette(t,third){
  const colors=[t[2],t[3],third].filter(c=>/^#[0-9a-f]{6}$/i.test(c));
  const ink=[t[3],t[2],third].find(c=>colors.includes(c)&&contrast(c,'#ffffff')>=4.5)||'#101b2a';
- const track=document.body.classList.contains('dark')?'#203044':'#e9edf3';
- const bar=colors.find(c=>contrast(c,track)>=3)|| (track==='#203044'?'#bbc9dc':'#364860');
- return {ink,bar,accent:colors[0]||bar};
+ // Prepare both palettes so switching themes does not replace focused controls.
+ const bar=colors.find(c=>contrast(c,'#e9edf3')>=3)||'#364860';
+ const darkBar=colors.find(c=>contrast(c,'#203044')>=3)||'#bbc9dc';
+ return {ink,bar,darkBar};
 }
 function setupHints(){
  const hint=document.querySelector('#hint');let active;
