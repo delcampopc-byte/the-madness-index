@@ -54,6 +54,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       panel('Shooting',shooting)+'</div></div>';
   }
   function profiles(teams,roles,ids){
+    const sameSeed=teams[0].seed===teams[1].seed;
     const identities={CIS:'Cinderella credibility',FAS:'Favorite authenticity',LCI:'Live Cinderella profile',LFI:'Live favorite profile'};
     const mirrors={chalk_mirror:'Both teams use the favorite profile.',chaos_mirror:'Both teams use the Cinderella profile.',neutral_mirror:'Both teams use the same identity measure.'};
     return '<div class="scGrid">'+teams.map((t,i)=>{
@@ -63,8 +64,8 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
         return button('mark','<span>'+miEscapeHtml(label)+'</span><strong>'+miEscapeHtml(level||'')+'</strong>'+icon('next'),'scMark','aria-haspopup="dialog"');
       }).join('');
       return '<article class="panel scPanel"><div class="blockhead">'+logo(ids[i])+'<h2>'+t.name+'</h2></div>'+
-        '<div class="scProfile"><h3>Tournament Identity</h3><div><b>'+identities[metric]+'</b><strong>'+fmt(roles['value'+side],1)+' / 100</strong></div>'+
-        '<p>'+(mirrors[roles.mode]||'The higher seed takes the favorite role. The lower seed takes the Cinderella role.')+
+        '<div class="scProfile"><h3>Tournament Identity</h3><div><b>'+(sameSeed?'Shared measure · '+metric:identities[metric])+'</b><strong>'+fmt(roles['value'+side],1)+' / 100</strong></div>'+
+        '<p>'+(sameSeed?'Both No. '+t.seed+' seeds use the same identity measure.':mirrors[roles.mode]||'The higher seed takes the favorite role. The lower seed takes the Cinderella role.')+
         (metric.startsWith('L')?' This reading accounts for the round and opponent.':' This reading uses the team’s starting profile.')+'</p></div>'+
         '<div class="scProfile"><h3>Seed Fit</h3>'+fitText(t)+'</div>'+
         '<div class="scProfile"><h3>Profile Marks</h3>'+(marks||'<p>No profile marks triggered.</p>')+'</div></article>';

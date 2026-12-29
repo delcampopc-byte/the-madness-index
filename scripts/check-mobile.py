@@ -417,6 +417,92 @@ def forecast(page, origin):
     page.emulate_media(color_scheme="light")
 
 
+def upset_paths(page, origin):
+    """At most one cue. Opening it must not change the forecast or the bracket."""
+    loc = page.locator
+    cue = loc('[data-act="upset"]')
+    base = origin + "matchup.html?round=R64&year="
+    page.goto(base + "2023&a=Purdue&b=Fairleigh%20Dickinson")
+    expect(cue).to_have_count(1)
+    expect(loc(".forecastReason .upsetCue")).to_have_accessible_name(
+        "Elevated upset potential for Fairleigh Dickinson")
+    expect(loc(".forecastWinner")).to_contain_text("Purdue")
+    expect(loc(".forecastPct b")).to_have_text("95.2%")
+    expect(loc(".forecastGauge b")).to_have_text("Stable", ignore_case=True)
+    expect(loc(".diagrow")).to_have_count(5)
+    expect(loc("dialog")).not_to_be_visible()
+    before = (page.url, loc(".board").inner_text(), loc("#titlePath").inner_text())
+    if page.viewport_size["width"] <= 960:
+        assert cue.bounding_box()["height"] >= 44
+        cue.tap()
+    else:
+        cue.press("Enter")
+    expect(loc("dialog")).to_contain_text("42.6 diagnostic units")
+    expect(loc("dialog")).to_contain_text("32.6%")
+    expect(loc("dialog details")).to_have_count(1)  # Both pressure paths, one explanation.
+    loc("dialog summary").press("Enter")
+    expect(loc("dialog details p").nth(1)).to_contain_text("20 diagnostic units")
+    check_width(page)
+    page.keyboard.press("Escape")
+    expect(cue).to_be_focused()
+    assert before == (page.url, loc(".board").inner_text(), loc("#titlePath").inner_text())
+    check_width(page)
+    # Flip one result. FDU's pressure advantage over Purdue disappears vs. FAU.
+    expect(loc(".alt")).to_contain_text("Turnover pressure would favor FAU")
+    loc('[data-act="try"]').click()
+    loc('[data-act="apply"]').click()
+    loc(".routeLine").filter(has_text="FAU").click()
+    expect(loc(".forecastWinner")).to_contain_text("FAU")
+    expect(cue).to_have_count(0)
+    loc('[data-act="undo"]').click()
+    expect(cue).to_contain_text("Elevated upset potential")
+    assert before == (page.url, loc(".board").inner_text(), loc("#titlePath").inner_text())
+
+    page.goto(base + "2022&a=Saint%20Peter%27s&b=Kentucky")
+    expect(cue).to_have_count(1)
+    expect(loc(".diagfoot .upsetCue")).to_have_text("Path to an upset")
+    cue.press("Enter")
+    expect(loc("dialog")).to_contain_text("Protect the basket")
+    check_width(page)
+    loc("dialog .sheetFoot button").click()
+    expect(cue).to_be_focused()
+    page.goto(base + "2023&a=Arizona&b=Princeton")
+    expect(loc(".forecastWinner")).to_contain_text("Arizona")
+    expect(cue).to_have_count(0)
+    check_width(page)
+
+
+def equal_seeds(page, origin):
+    loc = page.locator
+    base = origin + "matchup.html?year="
+    for game, stage, keys in (
+        ("2012&round=F4&a=Kansas&b=Ohio%20State", "Final Four", 2),
+        ("2024&round=Champ&a=UConn&b=Purdue", "Championship", 1),
+        ("2021&round=Champ&a=Baylor&b=Gonzaga", "Championship", 0),
+    ):
+        page.goto(base + game)
+        expect(loc(".forecastReason")).to_contain_text("Both teams are No.")
+        expect(loc(".upsetCue")).to_have_count(1)
+        expect(loc(".upsetCue")).to_have_text("Keys to the matchup")
+        expect(loc(".forecastReason .upsetCue")).to_have_count(int(keys > 0))
+        loc(".upsetCue").press("Enter")
+        expect(loc("dialog .eyebrow")).to_contain_text(stage, ignore_case=True)
+        expect(loc("dialog .equalSide")).to_have_count(2)
+        expect(loc("dialog .equalSide > span").filter(has_text="Key path")).to_have_count(keys)
+        text = loc("dialog").inner_text().lower()
+        assert all(word not in text for word in ("upset", "underdog", "favorite"))
+        check_width(page)
+        page.keyboard.press("Escape")
+        expect(loc(".upsetCue")).to_be_focused()
+        check_width(page)
+    loc(".scorecardTool").click()
+    loc(".scSections button").nth(1).click()
+    expect(loc("#scBody")).to_contain_text("same identity measure")
+    loc(".scSections button").nth(3).click()
+    expect(loc(".upsetCue")).to_have_text("Keys to the matchup")
+    check_width(page)
+
+
 def results(page):
     check_width(page)
     for index in range(5):
@@ -585,6 +671,9 @@ def run(browser, origin, width, height):
         forecast(page, origin)
         if width in (390, 1440):
             scorecard_links(page, origin)
+        # Following a different opponent adds a log entry. Test clean links first.
+        upset_paths(page, origin)
+        equal_seeds(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)
         if touch:

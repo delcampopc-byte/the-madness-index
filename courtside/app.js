@@ -105,7 +105,8 @@ const nicknames=n.map((name,i)=>{
  return full?miEscapeHtml(full.slice(school.length+1)):region(i)+' Region';
 });
 const logo=(t,cl='')=>'<img alt="" class="'+cl+'" data-school="'+n[t]+'" src="'+(info[t][4]||fallbackMark(n[t]))+'">';
-const results=building?null:createResults({model,button,icon,logo,gauge,disclosures,signed,stats});
+const upset=building?null:createUpsetView({model,stats,button,icon,modal,disclosures});
+const results=building?null:createResults({model,button,icon,logo,gauge,disclosures,signed,stats,upset});
 // A result always starts from a real selection, bracket game or validated link.
 // Keep the saved-link format independent of the scoring release.
 const params=new URLSearchParams(location.search);
@@ -187,7 +188,7 @@ function team(t,i){
  const stripe=ink===color(t)&&contrast(ink,info[t][3])>=2?info[t][3]:color(t);
  return button('team'+i,logo(t,'crest')+'<span class="nameblock"><span class="seed">Seed '+seed(t)+icon('down')+'</span><span class="school">'+n[t]+'</span><span class="nick">'+nicknames[t]+'</span></span><span class="score"><strong>'+score(g.scores[i])+'</strong><span class="label">Final MI</span></span>','team '+(i?'b ':'')+(n[t].length>9?'long':''),'style="--team:'+stripe+';--ink:'+ink+'" aria-label="Change '+n[t]+', seed '+seed(t)+', final MI '+score(g.scores[i])+'"')
 }
-function explanation(){return Readout.summary(g,n)}
+function explanation(){return (seed(a)===seed(b)?'Both teams are No. '+seed(a)+' seeds. ':'')+Readout.summary(g,n)}
 const edgeName=v=>v===0?'Even':n[v>0?a:b];
 const gameContext=()=>special?specialName(special):slot===-1?'Quick comparison':(r<rounds.length-2?region(a)+' · ':'')+rounds[r];
 const pickLabel=m=>m.pick===null?'Push':n[m.pick];
@@ -217,7 +218,7 @@ function metric(i=4){
   body='<div class="resultBox">'+(gap===0?'':logo(gap>0?a:b))+'<div><span class="eyebrow">'+(isSeed?'Seed':'Résumé')+' edge</span><strong>'+
     (gap===0?'Even':Readout.amount(gap)+' MI for '+edgeName(gap))+'</strong></div></div>'+
     '<div class="scoreList">'+[a,b].map((t,j)=>'<div>'+badge(t,input(t,j))+'<b>'+unit(g.components[j][term])+' MI</b></div>').join('')+'</div>'+
-    '<p class="copy">'+why+'</p>';
+    '<p class="copy">'+(isSeed&&gap===0?'Both teams are No. '+seed(a)+' seeds. Their equal contributions cancel out of the gap. ': '')+why+'</p>';
   if(!isSeed)body+='<table class="stats"><thead><tr><th scope="col">Record</th>'+teams.map(t=>'<th scope="col">'+t.name+'</th>').join('')+'</tr></thead><tbody>'+
     [1,2,3,4].map(q=>'<tr><th scope="row">Q'+q+'</th>'+teams.map(t=>'<td>'+t['q'+q+'w']+'–'+t['q'+q+'l']+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   raw=rawValues([[n[a],signed(g.components[0][term],6)],[n[b],signed(g.components[1][term],6)],['Gap',signed(gap,6)]],signedNote);
@@ -249,7 +250,9 @@ function guide(){
  ['Win probability and volatility','<p>Let L be the first team’s raw score minus the second team’s. Its win probability is 1 / (1 + exp(−L)). The other team gets the remaining probability.</p><p>Volatility measures uncertainty about the winner. With either win probability p, round 1 + 396 × p × (1 − p). A 50/50 matchup scores 100. Team style readings are separate.</p>'],
  ['Final pick labels','<p>The size of the final MI gap determines the lean. MI measures the model’s advantage in index units. It does not predict a basketball point margin.</p>'+bands(Readout.leanBands,'Push')],
  ['Interaction strength','<p>All five channels are diagnostics. They compare playing styles and never change the pick, win probabilities or volatility. Each side of the scale spans 175 diagnostic units and expands equally for larger edges.</p>'+bands(Readout.edgeBands,'Even')+'<p>Labels use full precision. An edge can round to a boundary without reaching it. Exact zero alone is even.</p>'],
- ['Reading the title path','<p>The linked rounds show projected opponents. Each Delta is signed from the followed team’s perspective. A baseline reversal means the opponent led on weighted baseline before seed and résumé changed the pick.</p>'],
+ ['Upset paths','<p>For teams with different seeds, MI checks how the team with the higher seed number could win. The six paths cover pressure against weak outside shooting, ball pressure against turnovers, shot defense, three-point accuracy, three-point volume and extra scoring chances.</p><p>Look below the interaction channels for a path. When a matching style edge favors that team by at least 20 diagnostic units, look beside the pick explanation for Elevated upset potential. Pressure against weak outside shooting always requires that edge.</p><p>Select the link to see the matchup. These clues never change a pick, win probability or volatility. An upset can happen even without a warning.</p>'],
+ ['When the seeds match','<p>Seed adds the same amount to each side. Only weighted baseline and résumé can separate the scores. Keys to the matchup checks all six paths in both directions. Either team, both or neither can have a key path.</p><p>The same rules apply to a shared Opening Round slot, the Final Four and the championship. Each new opponent gets a fresh comparison.</p>'],
+ ['Reading the title path','<p>The linked rounds show projected opponents. Each Delta is signed from the followed team’s perspective. A baseline reversal means the opponent led on weighted baseline before seed or résumé changed the pick. A style edge applies only to that game.</p>'],
  ['Scenarios and saved picks','<p>Try the other team to preview changes to later games. The model’s bracket stays intact. Undo reverses the last change. Save keeps the matchup and its picks in this browser. Saved matchups and shared links keep the tournament year, teams and your choices. The current model supplies the forecast.</p>'],
  ['Field and limitations','<p>'+release+' uses fixed weights estimated from 2011–2025 tournaments. Historical forecasts can overlap the training data. Some season cutoff dates remain unverified. The bracket shows projections.</p>']
  ]),{symbol:'book',kicker:release,kind:'guide',foot:button('close','Done','solid')});
@@ -293,16 +296,17 @@ function render(focus,announce=true){
    if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
    return;
  }
+ const warning=upset.inspect(g);
  // The breadcrumb already identifies quick comparisons.
  const visibleMode=slot<0&&!special&&!scenario?'':mode();
  main.innerHTML=notice+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
  results.context({year,side,stage:special?specialName(special):rounds[r],special,mode:visibleMode,scenario,saved:isSaved,canUndo:undo.length>0})+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
- results.forecast(g)+'</section>'+
+ results.forecast(g,warning?.elevated?upset.cue(warning):'')+'</section>'+
  (impact&&!special&&r===meeting(a,b)?impact.notice(a,b,r):'')+
- '<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened)+'</div>'+
- results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+(visibleMode?' &nbsp;·&nbsp; '+visibleMode:'')+'</span></div>';
+ '<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened,warning&&!warning.elevated?upset.cue(warning):'')+'</div>'+
+ results.journey({tree,follow,changes,slot,route,special,warning})+'</div><div class="foot"><span>'+release+(visibleMode?' &nbsp;·&nbsp; '+visibleMode:'')+'</span></div>';
  // Stage all changes before one layout read so the needle and bars move together.
  if(!reduced.matches){
    const updates=[];
@@ -557,7 +561,7 @@ const actions={
  extraTools:()=>modal('Matchup tools',results.toolsMenu(),{symbol:'people',kicker:gameContext()}),
  close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();if(viewingCard)return returnMatch();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(),bracket,save,
  team0:()=>picker(0),team1:()=>picker(1),
- vol,
+ vol,upset:()=>upset.open(g,special?specialName(special):rounds[r]),
  follow:followSheet,
  try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree.at(-1)[2]])},
  undo:()=>{if(!undo.length)return;viewingCard=false;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree.at(-1)[2]])},

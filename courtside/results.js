@@ -3,7 +3,7 @@
 // The results view consumes the same unrounded comparison as the bracket.
 // Gap magnitudes identify the school each term helps. Arithmetic is from
 // the pick's perspective, or the first team's perspective on an exact tie.
-function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
+function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,upset}){
   const {names,info,channelNames,game,round,rounds}=model;
   const label=text=>'<span class="micro">'+text+'</span>';
   const magnitude=value=>signed(Math.abs(value)*100,1).replace(/^\+/,'');
@@ -21,16 +21,17 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     const why=cons.length
       ? names[w]+'’s '+join(pros)+' outweigh'+(pros.length===1?'s ':' ')+names[other]+'’s '+join(cons)
       : names[w]+' leads on '+join(['weighted baseline','seed','résumé'].filter((_,i)=>terms[i]>0));
-    return '<strong>'+lead+'.</strong> '+why+'.';
+    const same=info[g.a][0]===info[g.b][0]?'Both teams are No. '+info[g.a][0]+' seeds. ':'';
+    return '<strong>'+lead+'.</strong> '+same+why+'.';
   }
 
-  function forecast(g){
+  function forecast(g,cue=''){
     const pick=g.pick===null?'Push':names[g.pick];
     return '<div class="summary forecast">'+
       button('metric3',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+'<b>'+pick+'</b></span>',
         'forecastWinner','aria-label="MI pick '+pick+'. Inspect the final gap"')+
       '<div class="forecastPct">'+label('Win probability')+'<b>'+probability(g)+'</b></div>'+
-      '<div class="forecastReason">'+reason(g)+'</div>'+
+      '<div class="forecastReason">'+reason(g)+cue+'</div>'+
       button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b></span>'+icon('next'),
         'forecastGauge','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+
       '</div>';
@@ -100,7 +101,12 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     return Readout.evidence(g,i,names,stats);
   }
 
-  function channels(g,opened){
+  function channels(g,opened,cue){
+    // The full scorecard has no forecast row. Keep the single cue here.
+    if(cue===undefined){
+      const comparison=upset?.inspect(g);
+      cue=comparison?upset.cue(comparison):'';
+    }
     const x=names[g.a],y=names[g.b];
     const scale=Math.max(1.75,...g.edges.map(Math.abs));
     const order=channelNames.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
@@ -116,25 +122,34 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     }).join('');
     return '<section class="panel diag"><div class="blockhead"><h2>Interaction channels</h2><span class="nonScore">'+
       icon('info')+'Style only · No points</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
-      '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+'</p></section>';
+      '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+cue+'</p></section>';
   }
 
   // Look one slot ahead without editing a scenario, or projecting over a user's pick.
-  function alternative(tree,changes,slot,alt){
+  function alternative(tree,changes,slot,alt,warning){
     const current=tree[slot][2];
     const next=tree.findIndex(([a,b],i)=>i>slot&&(a===current||b===current));
     if(next<0)return names[alt]+' would be your champion.';
     const [a,b,pick]=tree[next],opponent=current===a?b:a;
-    const intro=names[alt]+' would face '+names[opponent]+' next. ';
+    const nextGame=game(alt,opponent);
+    const side=warning?.sameSeed?warning.sides.find(s=>s.team===alt):warning?.dog===alt?warning:null;
+    // Only call out a change if an actual advantage disappears. In nextGame
+    // the possible winner is always team A. This never advances either team.
+    let intro=names[alt]+' would face '+names[opponent]+' next. ';
+    if(side?.elevated){
+      const {channel}=side.paths[0],edge=nextGame.edges[channel];
+      if(edge<0)intro+=channelNames[channel]+' would favor '+names[opponent]+'. ';
+      if(edge===0)intro+=channelNames[channel]+' would be even. ';
+    }
     if(changes[next]===current)return intro+'Your '+rounds[round(next)]+' pick would have to change.';
     if(changes[next]===opponent)return intro+'Your pick of '+names[opponent]+' can stand.';
-    const forecast=game(alt,opponent).pick;
+    const forecast=nextGame.pick;
     if(forecast===null)return intro+'MI has no pick for that game.';
     if(forecast===pick)return intro+'MI still picks '+names[pick]+', so all later picks can stand.';
     return intro+'MI would pick '+names[forecast]+'. Review the affected games before applying.';
   }
 
-  function journey({tree,follow,changes,slot,route,special}){
+  function journey({tree,follow,changes,slot,route,special,warning}){
     const last=route.at(-1);
     const reversal=x=>x.win&&x.g.base===x.other&&x.g.pick===follow;
     const flips=route.filter(reversal);
@@ -156,7 +171,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
       const opponent=names[last.other];
       if(changes[last.i]!==undefined)notes.push('You picked '+opponent+' to advance.');
       else if(last.g.base===last.other)notes.push(opponent+' holds its baseline lead.');
-      else notes.push('MI favors '+opponent+' after seed and résumé.');
+      else notes.push('MI favors '+opponent+(last.g.seedGap===0?' on résumé.':' after seed and résumé.'));
     }else notes.push(names[follow]+' wins all '+route.length+' games on this path.');
     const rows=route.map(x=>{
       const {i,other,win,g}=x;
@@ -167,12 +182,12 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
         '<span class="routeTeam">'+logo(other)+'<span>'+names[other]+(reversal(x)?'<small>Baseline reversal</small>':'')+'</span></span>'+
         '<b>'+(picked?(win?'Picked':'Out'):delta)+'</b>'+icon('next'),'routeLine'+(slot===i?' selected':''),
         (slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+names[other]+', '+(win?'advances':'eliminated')+
-        (picked?', your pick':'')+(reversal(x)?', '+names[other]+' led on Baseline MI but MI favors '+names[follow]+' after seed and résumé':'')+', Delta '+delta+'"');
+        (picked?', your pick':'')+(reversal(x)?', '+names[other]+' led on Baseline MI but MI favors '+names[follow]+(g.seedGap===0?' on résumé':' after seed and résumé'):'')+', Delta '+delta+'"');
     }).join('');
     const alt=slot<0?null:tree[slot][0]===tree[slot][2]?tree[slot][1]:tree[slot][0];
     const next=alt===null?
       '<p>'+(special?'This comparison is separate from the projected bracket.':'These teams do not meet on this path.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):
-      '<h3>What if '+names[alt]+' wins?</h3><p>'+alternative(tree,changes,slot,alt)+'</p>'+button('try',icon('route')+'Try '+names[alt]+' instead','cta');
+      '<h3>What if '+names[alt]+' wins?</h3><p>'+alternative(tree,changes,slot,alt,warning)+'</p>'+button('try',icon('route')+'Try '+names[alt]+' instead','cta');
     return '<section class="panel path journey" id="titlePath" tabindex="-1" aria-label="Path to the title for '+names[follow]+'">'+
       '<div class="blockhead"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+names[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+names[follow]+'"')+
       '</div><div class="pathCols"><span>Round</span><span>Opponent</span><span>Δ MI</span></div><div>'+rows+'</div>'+
