@@ -1,4 +1,4 @@
-"""Touch regression checks for the two MI entry points.
+"""Desktop and touch checks for setup, Courtside and the full scorecard.
 
 Run python3 -m pip install playwright and python3 -m playwright install chromium
 once, then python3 scripts/check-mobile.py. Set CHROMIUM_PATH for a system browser.
@@ -27,50 +27,50 @@ def check_width(page):
 
 
 def setup(page):
-    page.locator(".mi-entry-button").tap()
-    page.locator(".mi-dataset-dd-trigger").tap()
-    results = page.locator("#fieldPicker .picker-results")
-    expect(results.locator("button")).to_have_count(15)
-    results.get_by_text("2026", exact=True).tap()
-    expect(page.locator("#compareBtn")).to_be_disabled()
-    expect(page.locator("#roundSelectBtn")).to_be_disabled()
-    page.locator("#fieldLeadersToggle").tap()
-    card = page.locator(".mi-field-leader-card").first
-    leader = card.inner_text()
-    card.locator(".mi-field-leader-card-nav--next").tap()
-    assert leader != card.inner_text()
-    assert page.evaluate("""document.querySelector('#fieldLeadersGrid').getBoundingClientRect().bottom
-        <= document.querySelector('#openBracket').getBoundingClientRect().top""")
-    page.locator("#fieldLeadersToggle").tap()
-    for side, school in (("B", "Michigan"), ("A", "Virginia")):
-        page.locator(f"#team{side}SelectWrap .mi-team-dd-btn").tap()
-        search = page.locator("#fieldPicker input")
+    expect(page.locator("#welcome")).to_be_visible()
+    check_width(page)
+    action(page, "enter")
+    expect(page.locator(".yearTile")).to_have_count(15)
+    check_width(page)
+    action(page, "field2026")
+    expect(page.locator(".leaderLine")).to_have_count(6)
+    action(page, "explainLeader0")
+    expect(page.locator("#definition0")).to_be_visible()
+    expect(page.locator(".leaderLine").first.locator(".leadTeam:visible")).to_have_count(3)
+    action(page, "fold")
+    expect(page.locator("#rankings")).to_be_hidden()
+    action(page, "fold")
+    for side, school in ((1, "Michigan"), (0, "Virginia")):
+        action(page, f"pick{side}")
+        search = page.locator("#search")
         check_width(page)
-        if side == "A":
-            expect(results.get_by_text("Opponent")).to_have_count(1)
+        if side == 0:
+            expect(page.locator("#options").get_by_text("Opponent")).to_have_count(1)
             search.fill("no such school")
-            expect(results.locator("[role=status]")).to_be_visible()
+            expect(page.locator("#options .empty")).to_be_visible()
         search.fill(school)
-        if side == "B":
+        if side == 1:
             search.press("ArrowDown")
             page.keyboard.press("Enter")
         else:
-            results.locator("button").first.tap()
-        expect(page.locator(f"#team{side}")).to_have_value(school)
-    expect(page.locator("#compareBtn")).to_be_disabled()
-    page.locator("#sandboxModeToggle").tap()
-    expect(page.locator("#compareBtn")).to_be_enabled()
-    page.locator("#sandboxModeToggle").tap()
-    page.locator("#roundSelectBtn").tap()
-    expect(results.locator("button")).to_have_count(1)
-    results.get_by_text("Elite Eight").tap()
-    for selector in ("#roundSelectBtn", "#compareBtn", "#fieldLeadersToggle"):
-        assert page.locator(selector).bounding_box()["height"] >= 44, selector
+            page.locator("#options button").first.tap()
+        expect(page.locator(f'[data-act="pick{side}"]')).to_contain_text(school)
+    compare = page.locator(".compare")
+    expect(compare).to_be_disabled()
+    action(page, "sandbox")
+    expect(compare).to_be_enabled()
+    action(page, "sandbox")
+    expect(compare).to_be_disabled()
+    expect(page.locator('[data-act^="choose"]')).to_have_count(1)
+    action(page, "chooseE8")
+    for selector in (".roundPick", ".compare", ".fold"):
+        assert page.locator(selector).first.bounding_box()["height"] >= 44, selector
     check_width(page)
-    page.locator("#compareBtn").tap()
+    action(page, "compare")
     expect(page.locator(".arena .school")).to_have_count(2)
     expect(page.locator(".arena")).to_contain_text("Virginia")
     expect(page.locator(".arena")).to_contain_text("Michigan")
+    assert page.evaluate("miLoadLog().length") == 1
 
 
 def action(page, name):
@@ -169,19 +169,80 @@ def results(page):
     expect(page.locator(".status")).to_contain_text("You picked Siena")
 
 
+def desktop(page, origin):
+    def click(action_name):
+        page.locator(f'[data-act="{action_name}"]:visible').first.click()
+
+    page.locator("#enter").press("Enter")
+    click("findYears")
+    page.locator("#schoolQuery").fill("Virginia")
+    page.locator(".schoolResult").first.click()
+    page.locator(".schoolYear").first.click()
+    expect(page.locator(".chosen")).to_contain_text("Virginia")
+    page.goto(origin)
+    click("resume")
+    expect(page.locator(".chosen")).to_contain_text("Virginia")
+    click("opponent")
+    expect(page.locator(".chosen")).to_have_count(2)
+    page.keyboard.press("Control+z")
+    expect(page.locator(".chosen")).to_have_count(1)
+    click("clear")
+    click("opening")
+    expect(page.locator(".firstGame")).to_have_count(32)
+    click("openPair62")
+    expect(page.locator(".compare")).to_be_enabled()
+    click("clear")
+    click("explainLeader0")
+    page.locator(".leadTeam").first.click()
+    click("opponent")
+    names = page.locator(".chosen .school")
+    before = names.all_inner_texts()
+    page.locator(".leadTeam:visible:enabled").first.click()
+    click("replace1")
+    assert before != names.all_inner_texts()
+    click("undoHome")
+    assert before == names.all_inner_texts()
+    click("share")
+    draft = page.locator("textarea").input_value()
+    page.goto(draft)
+    expect(names).to_have_count(2)
+    check_width(page)
+    assert page.evaluate("miLoadLog().length") == 0
+    click("sandbox")
+    page.locator("#sandboxStage").select_option("S16")
+    click("compare")
+    expect(page.locator(".channel")).to_have_count(5)
+    expect(page.locator('[data-act="try"]')).to_have_count(0)
+    page.reload()
+    expect(page.locator(".channel")).to_have_count(5)
+    assert page.evaluate("miLoadLog().length === 1 && miLoadLog()[0].sandboxRound === 'S16'")
+    click("home")
+    click("log")
+    click("history0")
+    expect(page.locator(".channel")).to_have_count(5)
+    click("scorecard")
+    expect(page.locator("#miEvidenceToggle")).to_have_attribute("aria-expanded", "true")
+    assert page.evaluate("SANDBOX_MODE && CURRENT_ROUND === 'S16'")
+    check_width(page)
+
+
 def run(browser, origin, width, height):
-    context = browser.new_context(viewport={"width": width, "height": height}, has_touch=True,
-                                  is_mobile=True, service_workers="block", reduced_motion="reduce")
+    touch = width <= 960
+    context = browser.new_context(viewport={"width": width, "height": height}, has_touch=touch,
+                                  is_mobile=touch, service_workers="block", reduced_motion="reduce")
     page = context.new_page()
-    page.set_default_timeout(6000)
+    page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin) else route.abort())
     try:
         page.goto(origin)
-        setup(page)
-        scorecard(page)
-        results(page)
+        if touch:
+            setup(page)
+            scorecard(page)
+            results(page)
+        else:
+            desktop(page, origin)
         assert not errors, errors
         print(f"{width} x {height} passed", flush=True)
     finally:
@@ -194,7 +255,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
-            for size in [(844, 390), (768, 1024), (320, 568), (390, 844), (430, 932)]:
+            for size in [(1440, 900), (844, 390), (768, 1024), (320, 568), (390, 844), (430, 932)]:
                 run(chromium, f"http://127.0.0.1:{server.server_port}/", *size)
         finally:
             chromium.close()

@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
 const year=Courtside.year;
+const building=document.body.hasAttribute('data-home');
+let setup;
 const release=year+' field · Build '+MI_BUILD;
 function fallbackMark(name){
  const short=getTeamBranding(name)?.shortName||name;
@@ -114,34 +116,52 @@ const logo=(t,cl='')=>'<img alt="" class="'+cl+'" data-school="'+n[t]+'" src="'+
 // Keep the saved-link format independent of the scoring release.
 const params=new URLSearchParams(location.search);
 const fixtureBuild=51;
-let a,b,follow,changes={},tree=original,undo=[],g,slot=-1,route,plan,editSide,r=0,saved=[],storeOK=true;
+let special='',a,b,follow,changes={},tree=original,undo=[],g,slot=-1,route,plan,editSide,r=0,saved=[],storeOK=true;
 const key='mi-matchup.v2.'+year+'.'+fixtureBuild,serial=s=>JSON.stringify(s);
-const snapshot=()=>({year,build:fixtureBuild,a,b,follow,changes,...(r===meeting(a,b)?{}:{round:r})});
+const snapshot=()=>({year,build:fixtureBuild,a,b,follow,changes,...(special?{special}:{}),...(special==='sandbox'||(!special&&r!==meeting(a,b))?{round:r}:{})});
 const eligible=(x,y,z)=> Number.isInteger(z) && z>=0 && z<6 &&
  (z===meeting(x,y)||getPossibleRoundsForSeeds(seed(x),seed(y),region(x),region(y)).includes(Courtside.rounds[z]));
 const validTeam=t=>Number.isInteger(t)&&t>=0&&t<64;
+const isRound=z=>Number.isInteger(z)&&z>=0&&z<Courtside.rounds.length;
+const specialName=kind=>kind==='playin'?'First Four':kind==='sandbox'?'Sandbox':'';
+const permitted=(kind,x,y,z)=>{
+ if(kind==='sandbox')return isRound(z);
+ if(kind==='playin')return isFirstFourSeedPlayIn(seed(x),seed(y));
+ return !kind && eligible(x,y,z);
+};
+function recordPair(x,y,z,kind){
+ const previous=window.SANDBOX_MODE;
+ try{
+   window.SANDBOX_MODE=kind==='sandbox';
+   miPushLogFromResult(kind==='playin'
+     ? miEvaluatePair({...TEAMS[n[x]]},{...TEAMS[n[y]]},'First4')
+     : Courtside.evaluate(n[x],n[y],z));
+ }finally{window.SANDBOX_MODE=previous}
+}
 function valid(s){
- if(!s||s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||(s.round!==undefined&&!eligible(s.a,s.b,s.round))||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
+ if(!s||s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||!permitted(s.special,s.a,s.b,s.round??meeting(s.a,s.b))||(s.special==='playin'&&s.round!==undefined)||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
  return Object.entries(s.changes).every(([i,p])=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&+i<63&&validTeam(p))&&!branch(original,s.changes).dropped.length
 }
-function restore(s){a=s.a;b=s.b;follow=s.follow;r=s.round??meeting(a,b);changes=s.changes;tree=branch(original,changes).tree}
+function restore(s){special=s.special||'';a=s.a;b=s.b;follow=s.follow;r=s.round??meeting(a,b);changes=s.changes;tree=branch(original,changes).tree}
 function write(){try{localStorage.setItem(key,serial(saved));storeOK=true}catch{storeOK=false}}
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(valid)}catch{saved=[];storeOK=false}
 const hasPair=()=>validTeam(a)&&validTeam(b)&&a!==b;
-const home=()=>location.assign('index.html');
+const home=()=>location.assign('index.html?year='+year);
 const link=()=>new URL('matchup.html?year='+year,location.href).href+'#mi='+encodeURIComponent(serial(snapshot()));
 let invalidLink=false;
-if(location.hash.startsWith('#mi=')){
+if(!building&&location.hash.startsWith('#mi=')){
  try{
    const state=JSON.parse(decodeURIComponent(location.hash.slice(4)));
    if(!valid(state))throw Error();
    restore(state);
  }catch{invalidLink=true}
-}else if(params.has('a')||params.has('b')){
+}else if(!building&&(params.has('a')||params.has('b'))){
  const x=n.indexOf(params.get('a')),y=n.indexOf(params.get('b')),z=Courtside.rounds.indexOf(params.get('round'));
- if(validTeam(x)&&validTeam(y)&&x!==y&&eligible(x,y,z)){
-   a=x;b=y;r=z;follow=a;
-   if(params.get('run')==='1')miPushLogFromResult(Courtside.evaluate(n[a],n[b],r));
+ const request=params.get('special')||'';
+ const stage=request==='sandbox'&&!params.has('round')?0:z;
+ if(validTeam(x)&&validTeam(y)&&x!==y&&permitted(request,x,y,stage)){
+   a=x;b=y;r=request==='playin'?meeting(x,y):stage;follow=a;special=request;
+   if(params.get('run')==='1')recordPair(a,b,r,special);
  }else invalidLink=true;
 }
 function team(t,i){
@@ -152,7 +172,7 @@ function explanation(){return Readout.summary(g,n)}
 function insight(i){return Readout.evidence(g,i,n,stats)}
 const order=()=>ch.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
 const edgeName=v=>v===0?'Even':n[v>0?a:b];
-const gameContext=()=>slot===-1?'Quick comparison':(r<4?region(a)+' · ':'')+rounds[r];
+const gameContext=()=>special?specialName(special):slot===-1?'Quick comparison':(r<4?region(a)+' · ':'')+rounds[r];
 const pickLabel=m=>m.pick===null?'Push':n[m.pick];
 function badge(t,detail='',classes=''){
  return '<span class="teamID '+classes+'">'+logo(t)+'<span><b>'+n[t]+'</b><small>'+detail+'</small></span></span>';
@@ -244,12 +264,13 @@ function pathView(){
  (route.at(-1).win?'<strong>Projected champion.</strong> '+n[follow]+' wins all six games.':'<strong>Projected exit.</strong> '+n[follow]+' falls to '+n[route.at(-1).other]+' in the '+rounds[round(route.at(-1).i)]+'.');
  const alt=slot<0?null:tree[slot][2]===a?b:a;
  return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'Seed and résumé reverse the baseline lead in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' led on Baseline MI but MI favors '+n[follow]+' after seed and résumé':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===63?'MI favors '+n[follow]+' against all 63 opponents. ':'')+note+'</p>'+
- (slot<0?'<p class="note">These teams do not meet on this path.</p>'+button('bracket',icon('bracket')+'View projected games','cta'):button('try',icon('route')+'Try '+n[alt]+' instead','cta'))+'</section>';
+ (slot<0?'<p class="note">'+(special?'This comparison is separate from the projected bracket.':'These teams do not meet on this path.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):button('try',icon('route')+'Try '+n[alt]+' instead','cta'))+'</section>';
 }
 const savedIndex=()=>saved.findIndex(s=>serial(s)===serial(snapshot()));
 const isScenario=()=>Object.keys(changes).length>0;
-const mode=()=>isScenario()?'My scenario':hasPair()&&slot<0?'Head-to-head':'MI forecast';
+const mode=()=>special?specialName(special):isScenario()?'My scenario':hasPair()&&slot<0?'Head-to-head':'MI forecast';
 function render(focus,announce=true){
+ if(building){setup.draw(focus);return}
  $('.share').disabled=!hasPair();
  if(!hasPair()){
    main.innerHTML='<section class="panel recover"><h1>'+year+' tournament</h1>'+
@@ -259,14 +280,14 @@ function render(focus,announce=true){
  }
  // Refresh preserves the selected teams and round. Only Compare writes a new log entry.
  history.replaceState(null,'',link());
- g=game(a,b);slot=r===meeting(a,b)?slotFor(tree,a,b):-1;
+ g=game(a,b);slot=!special&&r===meeting(a,b)?slotFor(tree,a,b):-1;
  const isSaved=savedIndex()>=0, old=Object.fromEntries([...main.querySelectorAll('.bar')].map(el=>[el.dataset.bar,el.style.width])),prev=main.querySelector('.needle')?.style.transform;
  const side=slot<0?'Quick comparison':r<4?region(a):'National';
  main.style.setProperty('--left',color(a));main.style.setProperty('--right',color(b));
  const left=palette(info[a],stats[n[a]].third),right=palette(info[b],stats[n[b]].third);
  main.style.setProperty('--lstroke',left.bar);main.style.setProperty('--rstroke',right.bar);
  main.classList.toggle('pattern',contrast(color(a),color(b))<1.45);
- main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+'<div class="context">'+button('bracket',icon('bracket')+year+' '+icon('next')+side+icon('next')+rounds[r]+icon('down'),'crumb')+'<div class="actions">'+(undo.length?button('undo',icon('undo')+'Undo'):'')+(isScenario()?button('reset',icon('lock')+'Model','','aria-label="Restore model forecast"'):'<span>'+icon('lock')+mode()+'</span>')+button('save',icon('save',isSaved)+'<span class="saveText">'+(isSaved?'Saved':'Save')+'</span>',isSaved?'isSaved':'','data-tip="'+(isSaved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(isSaved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+isSaved+'"')+'</div></div>'+
+ main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+'<div class="context">'+button('bracket',icon('bracket')+year+' '+icon('next')+(special?specialName(special):side+icon('next')+rounds[r])+icon('down'),'crumb')+'<div class="actions">'+(undo.length?button('undo',icon('undo')+'Undo'):'')+(isScenario()?button('reset',icon('lock')+'Model','','aria-label="Restore model forecast"'):'<span>'+icon('lock')+mode()+'</span>')+button('save',icon('save',isSaved)+'<span class="saveText">'+(isSaved?'Saved':'Save')+'</span>',isSaved?'isSaved':'','data-tip="'+(isSaved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(isSaved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+isSaved+'"')+'</div></div>'+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
  (isScenario()?'<div class="status">My scenario · '+n[tree[62][2]]+' wins the title'+(slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:'')+'</div>':'')+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
@@ -379,7 +400,7 @@ function save(){
 function savedSheet(){
  const cards=saved.map((s,i)=>{
  const match=game(s.a,s.b),scenario=Object.keys(s.changes).length,champ=branch(original,s.changes).tree[62][2];
- return '<div class="savedRow">'+button('load'+i,'<span class="savedTeams">'+logo(s.a)+logo(s.b)+'</span><span class="savedText"><b>'+n[s.a]+' vs '+n[s.b]+'</b><small>'+(scenario?'Scenario':'MI forecast')+' · '+pickLabel(match)+' · '+Readout.lean(match.delta)+'</small><small>Champion · '+n[champ]+'</small></span>'+icon('next'),'savedItem')+button('forget'+i,icon('trash'),'circle','aria-label="Remove '+n[s.a]+' vs '+n[s.b]+'"')+'</div>'
+ return '<div class="savedRow">'+button('load'+i,'<span class="savedTeams">'+logo(s.a)+logo(s.b)+'</span><span class="savedText"><b>'+n[s.a]+' vs '+n[s.b]+'</b><small>'+(specialName(s.special)||(scenario?'Scenario':'MI forecast'))+' · '+pickLabel(match)+' · '+Readout.lean(match.delta)+'</small><small>Champion · '+n[champ]+'</small></span>'+icon('next'),'savedItem')+button('forget'+i,icon('trash'),'circle','aria-label="Remove '+n[s.a]+' vs '+n[s.b]+'"')+'</div>'
  }).join('');
  modal('Saved matchups',cards||'<div class="empty">'+icon('save')+'<b>Keep a matchup for later</b><p>Save both teams and all your bracket choices together in this browser.</p>'+(hasPair()?boardlet():'')+'</div>',{kind:'saved',symbol:'save',kicker:saved.length+' saved · '+(storeOK?'This browser':'Session only'),push:false,foot:hasPair()&&savedIndex()===-1?button('saveHere',icon('save')+'Save this matchup','solid'):button('close','Done','solid')});
 }
@@ -395,10 +416,18 @@ function share(){
 }
 
 
-function openPair(x,y,t,f='team0',z=meeting(x,y)){
- if(x!==a||y!==b||r!==z)miPushLogFromResult(Courtside.evaluate(n[x],n[y],z));
+// Leave the draft intact in browser history when opening a bracket game.
+function openPair(x,y,t,f='team0',z=meeting(x,y),kind=''){
+ if(building){
+   const q=new URLSearchParams({year,a:n[x],b:n[y],round:Courtside.rounds[z],run:1});
+   return location.assign('matchup.html?'+q);
+ }
+ if(x!==a||y!==b||r!==z||special!==kind)recordPair(x,y,z,kind);
+ special=kind;
  a=x;b=y;follow=t;r=z;dlg.close();render(f);window.scrollTo(0,0)}
-function openSaved(s){if(hasPair())undo.push(snapshot());restore(s);dlg.close();render('team0');window.scrollTo(0,0)}
+function openSaved(s){
+ if(building)return location.assign('matchup.html?year='+year+'#mi='+encodeURIComponent(serial(s)));
+ if(hasPair())undo.push(snapshot());restore(s);dlg.close();render('team0');window.scrollTo(0,0)}
 function more(){
  const item=(id,heading,desc,symbol)=>button(id,icon(symbol)+'<span><b>'+heading+'</b><small>'+desc+'</small></span>'+icon('next'),'menuLine');
  modal('More',(hasPair()?item('scorecard','Full scorecard','Tournament Identity, Seed Fit, Profile Marks and glossary','chart'):item('home','Set up a matchup','Choose teams, round or Sandbox','people'))+
@@ -407,14 +436,21 @@ function more(){
   item('season','Tournament year',year+' · Change the field','bracket')+
   item('guide','Model guide','Scoring, volatility and bracket scenarios','book'),{symbol:'book'});
 }
+function selection(){
+ const args=new URLSearchParams({year,a:n[a],b:n[b],round:special==='playin'?'First4':Courtside.rounds[r]});
+ if(special==='sandbox')args.set('sandbox','1');
+ return args;
+}
 function editSetup(){
- const args=new URLSearchParams({year,a:n[a],b:n[b],round:Courtside.rounds[r]});
+ const args=selection();
  location.assign('index.html?'+args);
 }
 function scorecard(){
  if(!hasPair())return home();
- const args=new URLSearchParams({view:'scorecard',expand:'1',year,a:n[a],b:n[b],round:Courtside.rounds[r]});
- location.assign('index.html?'+args+'#mi='+encodeURIComponent(serial(snapshot())));
+ const args=selection();
+ args.set('view','scorecard');args.set('expand','1');
+ if(special)args.set('special',special);
+ location.assign('detail.html?'+args+'#mi='+encodeURIComponent(serial(snapshot())));
 }
 function leaders(){
  const groups=miBuildFieldLeaderViewModels();
@@ -425,17 +461,28 @@ function leaders(){
  modal('Field Leaders',disclosures(rows)+'<p class="copy">Style Volatility compares individual teams. Matchup volatility measures uncertainty about the winner.</p>',{symbol:'trophy'});
 }
 function log(){
- const rows=miLoadLog().map(entry=>{
+ const rows=miLoadLog().map((entry,i)=>{
    const x=n.indexOf(entry.teamA), y=n.indexOf(entry.teamB);
    const label=miEscapeHtml(entry.teamA)+' vs '+miEscapeHtml(entry.teamB);
    const detail=(Number(entry.season)||'Earlier entry')+' · '+(entry.sandbox?'Sandbox':miEscapeHtml(getRoundLabelFromCode(entry.round)||'Comparison'));
    const body='<span><b>'+label+'</b><small>'+detail+'</small></span>';
-   return entry.season===year && x>=0 && y>=0 && x!==y && !entry.sandbox ?
-    button('recent'+((x*64+y)*6+(eligible(x,y,Courtside.rounds.indexOf(entry.round))?Courtside.rounds.indexOf(entry.round):meeting(x,y))),body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
+   return !building && entry.season===year && x>=0 && y>=0 && x!==y && !entry.sandbox && entry.round!=='First4' ?
+    button('recent'+((x*64+y)*6+(eligible(x,y,Courtside.rounds.indexOf(entry.round))?Courtside.rounds.indexOf(entry.round):meeting(x,y))),body+icon('next'),'menuLine'):Courtside.years.includes(Number(entry.season))?button('history'+i,body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
  }).join('');
  modal('Matchup log',(rows||'<p>Choose a team or open a bracket game to start your log.</p>')+
    '<p class="copy">Open a matchup from this field to compare it again. The full scorecard has the complete log and sandbox.</p>',
    {symbol:'undo',foot:hasPair()?button('scorecard','Full scorecard','solid'):button('close','Done','solid')});
+}
+function revisit(entry){
+ if(!entry)return;
+ const q=new URLSearchParams({year:entry.season,a:entry.teamA,b:entry.teamB});
+ if(entry.sandbox){
+   q.set('special','sandbox');
+   if(Courtside.rounds.includes(entry.sandboxRound))q.set('round',entry.sandboxRound);
+ }
+ else if(entry.round==='First4')q.set('special','playin');
+ else q.set('round',entry.round);
+ location.assign('matchup.html?'+q);
 }
 function season(){
  modal('Tournament year','<div class="yearGrid">'+Courtside.years.map(y=>button('year'+y,y,'','aria-pressed="'+(y===year)+'"')).join('')+'</div>'+
@@ -451,7 +498,7 @@ const actions={
  follow:followSheet,
  try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree[62][2]])},
  undo:()=>{if(!undo.length)return;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree[62][2]])},
- reset:()=>{undo.push(snapshot());changes={};tree=original;openPair(a,b,follow,'team0',r);toast('Model forecast restored. Undo to return.')},
+ reset:()=>{undo.push(snapshot());changes={};tree=original;openPair(a,b,follow,'team0',r,special);toast('Model forecast restored. Undo to return.')},
  saved:savedSheet,back:popSheet,clearToast:()=>$('#toast').replaceChildren(),
  saveHere:()=>{dlg.close();save()}
 };
@@ -460,9 +507,14 @@ document.addEventListener('click',e=>{
  const id=btn.dataset.act;if(Object.hasOwn(actions,id)){actions[id]();return}
  const m=id.match(/^([a-z]+)(\d+)$/);if(!m)return;const i=Number(m[2]);
  switch(m[1]){
+ case 'history':revisit(miLoadLog()[i]);break;
  case 'recent':{const x=Math.floor(i/384),y=Math.floor(i/6)%64;openPair(x,y,x,'team0',i%6);break}
  case 'year':if(i===year)dlg.close();else if(Courtside.years.includes(i))location.assign('index.html?year='+i);break;
- case 'select':openPair(editSide?a:i,editSide?i:b,i,'team'+editSide);break;
+ case 'select':{
+   const x=editSide?a:i,y=editSide?i:b;
+   const kind=permitted(special,x,y,r)?special:'';
+   openPair(x,y,i,'team'+editSide,kind==='sandbox'?r:meeting(x,y),kind);break
+ }
  case 'track':follow=i;dlg.close();render('follow');break;
  case 'load':openSaved(saved[i]);break;
  case 'game':openPair(tree[i][0],tree[i][1],tree[i][2]);break;
@@ -487,14 +539,22 @@ for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','sav
  const el=$('nav [data-act='+key+']');el.innerHTML=icon(symbol)+el.textContent;
 }
 document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
+if(building){
+ setup=createSetup({year,main,info,n,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
+     button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release,night:()=>night});
+}
 render(null,false);
 if(!hasPair()&&!invalidLink){
  if(params.get('open')==='bracket')bracket();
  if(params.get('open')==='saved')savedSheet();
 }
 }
-Courtside.load().then(start).catch(err=>{
+if(building&&!new URLSearchParams(location.search).has('year')){
+ setupHints();
+ createEntry({$,dlg,fallbackMark,button,icon,icons,modal,toast,popSheet,disclosures,segments,stack});
+}else Courtside.load().then(start).catch(err=>{
  console.error(err);
+ $('header').hidden=true;
  $('#main').innerHTML='<section class="panel recover"><h1>Matchup unavailable</h1><p></p><button class="solid" onclick="location.reload()">Retry</button> <a href="index.html">Return to setup</a></section>';
  $('#main p').textContent=err.message.startsWith('An exact tie')?err.message:'The field could not load. Saved picks are unchanged.';
 });

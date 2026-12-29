@@ -1016,6 +1016,7 @@ function persistWorkflowState() {
 
   const state = {
     dataset: datasetSelect?.value || '',
+    sandbox: !!SANDBOX_MODE,
     teamA: teamASelect?.value || '',
     teamB: teamBSelect?.value || '',
     round: (typeof CURRENT_ROUND !== 'undefined' && CURRENT_ROUND) ? CURRENT_ROUND : ''
@@ -1050,7 +1051,7 @@ async function restoreWorkflowState() {
   }
   const raw = explicit ? JSON.stringify({
     dataset: 'data/csvs/mi_' + params.get('year') + '_official.csv',
-    teamA: params.get('a'), teamB: params.get('b'), round: params.get('round')
+    teamA: params.get('a'), teamB: params.get('b'), round: params.get('round'), sandbox: params.get('special') === 'sandbox'
   }) : stored;
   if (!raw) return;
 
@@ -1080,6 +1081,10 @@ async function restoreWorkflowState() {
       teamBSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
+    if (state.sandbox) {
+      document.getElementById('sandboxModeToggle').checked = true;
+      setSandboxMode(true);
+    }
     if (state.round && ROUND_ORDER.includes(state.round) && teamASelect?.value && teamBSelect?.value) {
       CURRENT_ROUND = state.round;
       updateRoundOptionsForCurrentSeeds();
@@ -1516,7 +1521,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.41 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.42 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -7225,6 +7230,7 @@ function miPushLogFromResult(result) {
     ts: Date.now(),
     sandbox,
     round,
+    ...(sandbox ? { sandboxRound: result.activeRound || result.round || null } : {}),
     teamA: result.a.name,
     teamB: result.b.name,
     miA,
@@ -12015,12 +12021,11 @@ function setupEventListeners() {
         const back = document.getElementById('backToMatchup');
         const args = new URLSearchParams({year:loadedFieldMeta.season,
           a:teamA.name, b:teamB.name, round:CURRENT_ROUND});
-        back.hidden = SANDBOX_MODE || CURRENT_ROUND === 'First4';
+        if (SANDBOX_MODE) args.set('special','sandbox');
+        else if (CURRENT_ROUND === 'First4') args.set('special','playin');
+        back.hidden = false;
         back.href = 'matchup.html?' + args + (miOpeningScorecard ? location.hash : '');
-        if (!miOpeningScorecard) {
-          if (back.hidden) history.replaceState(null, '', 'index.html');
-          else history.replaceState(null, '', 'index.html?view=scorecard&' + args);
-        }
+        if (!miOpeningScorecard) history.replaceState(null, '', 'detail.html?view=scorecard&' + args);
       }
     });
   }
@@ -12911,7 +12916,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '55';
+const MI_BUILD = '56';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
@@ -12946,7 +12951,12 @@ function bootMadnessIndex() {
     try { await restoreWorkflowState(); }
     finally {
       document.documentElement.classList.remove('loading-scorecard');
-      if (!detectMatchupVisible() && location.search) history.replaceState(null, '', 'index.html');
+      if (!detectMatchupVisible() && location.search) {
+        const params = new URLSearchParams(location.search);
+        params.delete('view');
+        params.delete('expand');
+        location.replace('index.html?' + params);
+      }
     }
     updatePreMatchupHubProgress();
   };
@@ -12958,7 +12968,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
       .then((registration) => {
-        console.log('[MI] Service worker registered:', registration.scope);
+        if (registration) console.log('[MI] Service worker registered:', registration.scope);
       })
       .catch((error) => {
         console.error('[MI] Service worker registration failed:', error);
