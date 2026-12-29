@@ -10,7 +10,7 @@ const Courtside = (() => {
   const seeds = [1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15];
   const channels = ['perimeter_variance','rim_access','rebounding','turnover','foul'];
   const inputs = {
-    three:'threepr', threePoints:'pct_pts_3', oppThree:'opp_3pr', oppPct:'opp_3pp',
+    three:'threepr', threePct:'threepp', threePoints:'pct_pts_3', oppThree:'opp_3pr', oppPct:'opp_3pp',
     two:'nb2', blocks:'blk', twoPoints:'pct_pts_2', efg:'efg', oppEfg:'def_efg',
     orb:'orb', drb:'drb', to:'to', oppTo:'otpp', steal:'spp', oppAssist:'opp_ast_poss',
     ft:'ftr', oppFt:'opp_ftr', ftPoints:'pct_pts_ft', tempo:'tempo', epr:'epr', extra:'scpg'

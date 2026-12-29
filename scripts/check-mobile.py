@@ -417,6 +417,51 @@ def forecast(page, origin):
     page.emulate_media(color_scheme="light")
 
 
+def upset_paths(page, origin):
+    """At most one cue. Opening it must not change the forecast or the bracket."""
+    loc = page.locator
+    cue = loc('[data-act="upset"]')
+    base = origin + "matchup.html?round=R64&year="
+    page.goto(base + "2023&a=Purdue&b=Fairleigh%20Dickinson")
+    expect(cue).to_have_count(1)
+    expect(loc(".forecastReason .upsetCue")).to_have_accessible_name(
+        "Elevated upset potential for Fairleigh Dickinson")
+    expect(loc(".forecastWinner")).to_contain_text("Purdue")
+    expect(loc(".forecastPct b")).to_have_text("95.2%")
+    expect(loc(".forecastGauge b")).to_have_text("Stable", ignore_case=True)
+    expect(loc(".diagrow")).to_have_count(5)
+    expect(loc("dialog")).not_to_be_visible()
+    before = (page.url, loc(".board").inner_text(), loc("#titlePath").inner_text())
+    if page.viewport_size["width"] <= 960:
+        assert cue.bounding_box()["height"] >= 44
+        cue.tap()
+    else:
+        cue.press("Enter")
+    expect(loc("dialog")).to_contain_text("42.6 diagnostic units")
+    expect(loc("dialog")).to_contain_text("32.6%")
+    expect(loc("dialog details")).to_have_count(1)  # Both pressure paths, one explanation.
+    loc("dialog summary").press("Enter")
+    expect(loc("dialog details p").nth(1)).to_contain_text("20 diagnostic units")
+    check_width(page)
+    page.keyboard.press("Escape")
+    expect(cue).to_be_focused()
+    assert before == (page.url, loc(".board").inner_text(), loc("#titlePath").inner_text())
+    check_width(page)
+
+    page.goto(base + "2022&a=Saint%20Peter%27s&b=Kentucky")
+    expect(cue).to_have_count(1)
+    expect(loc(".diagfoot .upsetCue")).to_have_text("Path to an upset")
+    cue.press("Enter")
+    expect(loc("dialog")).to_contain_text("Protect the basket")
+    check_width(page)
+    loc("dialog .sheetFoot button").click()
+    expect(cue).to_be_focused()
+    page.goto(base + "2023&a=Arizona&b=Princeton")
+    expect(loc(".forecastWinner")).to_contain_text("Arizona")
+    expect(cue).to_have_count(0)
+    check_width(page)
+
+
 def results(page):
     check_width(page)
     for index in range(5):
@@ -583,6 +628,7 @@ def run(browser, origin, width, height):
         quick_guide(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         forecast(page, origin)
+        upset_paths(page, origin)
         if width in (390, 1440):
             scorecard_links(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")

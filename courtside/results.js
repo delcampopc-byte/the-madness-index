@@ -24,13 +24,13 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     return '<strong>'+lead+'.</strong> '+why+'.';
   }
 
-  function forecast(g){
+  function forecast(g,cue=''){
     const pick=g.pick===null?'Push':names[g.pick];
     return '<div class="summary forecast">'+
       button('metric3',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+'<b>'+pick+'</b></span>',
         'forecastWinner','aria-label="MI pick '+pick+'. Inspect the final gap"')+
       '<div class="forecastPct">'+label('Win probability')+'<b>'+probability(g)+'</b></div>'+
-      '<div class="forecastReason">'+reason(g)+'</div>'+
+      '<div class="forecastReason">'+reason(g)+cue+'</div>'+
       button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b></span>'+icon('next'),
         'forecastGauge','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+
       '</div>';
@@ -100,7 +100,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     return Readout.evidence(g,i,names,stats);
   }
 
-  function channels(g,opened){
+  function channels(g,opened,cue=''){
     const x=names[g.a],y=names[g.b];
     const scale=Math.max(1.75,...g.edges.map(Math.abs));
     const order=channelNames.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
@@ -116,7 +116,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     }).join('');
     return '<section class="panel diag"><div class="blockhead"><h2>Interaction channels</h2><span class="nonScore">'+
       icon('info')+'Style only · No points</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
-      '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+'</p></section>';
+      '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+cue+'</p></section>';
   }
 
   // Look one slot ahead without editing a scenario, or projecting over a user's pick.

@@ -377,3 +377,21 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
  .mathTop b{font-size:21px}
  .mathNote{padding:12px}
 }
+
+/* One contextual link, never an additional results panel or meter. */
+.forecastReason .upsetCue,.diagfoot .upsetCue{
+  display:flex;width:fit-content;max-width:100%;min-height:32px;gap:5px;
+  margin:2px 0 -6px;padding:0;text-align:left;font-size:.875rem;line-height:1.35;
+  color:var(--emph);border-radius:4px;font-weight:700;
+}
+.diagfoot .upsetCue{color:var(--soft)}
+.upsetCue:focus-visible{outline-offset:1px}
+.upsetCue svg{width:16px;height:16px}
+.upsetCue:hover span,.upsetCue:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.upsetStory h3{font-size:1.08rem;margin:0 0 7px}
+.upsetStory p{color:var(--soft);line-height:1.5;margin:0}
+.upsetStory p+p{margin-top:12px;color:var(--text);font-size:.91rem;font-weight:700}
+dialog[data-kind="upset"] .caption strong{color:var(--text)}
+@media(max-width:960px),(pointer:coarse){
+  .forecastReason .upsetCue,.diagfoot .upsetCue{min-height:44px;margin-bottom:-10px}
+}
