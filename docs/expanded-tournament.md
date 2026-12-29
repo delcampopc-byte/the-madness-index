@@ -1,6 +1,6 @@
 # Expanded men's tournament
 
-The season selects the format. Publishing a year requires the complete Selection Sunday field and its official bracket. Until then, the app lists only the available seasons.
+The season selects the format. Publishing a year requires the complete Selection Sunday CSV and the Final Four regional pairings. Until then, the app lists only the available seasons.
 
 | Seasons | CSV rows | Opening Round | Main bracket | Total picks |
 | --- | ---: | ---: | ---: | ---: |
@@ -10,17 +10,15 @@ The season selects the format. Publishing a year requires the complete Selection
 ## Publish a season
 
 1. Add `data/csvs/mi_YYYY_official.csv` with the existing headers, units and Selection Sunday cutoff. Keep one row per school. Enter the **printed regional seed** (1–16) for both schools sharing a slot. Do not use an overall rank or change an earlier CSV.
-2. Register the year in `MI_EXPANDED_BRACKETS` in `madness_index.js`. Supply the official semifinal region order and two lists of six shared slots. The registration below is **illustrative only**. Replace all assignments with the published bracket.
+2. Set the Final Four pairings for that year in `MI_EXPANDED_BRACKETS` in `madness_index.js`. This is the only required configuration. For example, if West plays East and Midwest plays South, use the following entry.
 
    ```js
-   2027: {
-     regions: 'WEMS',
-     automatic: ['E16','M16','S16','W16','E15','W15'],
-     atLarge: ['E11','M11','W11','S11','S10','M10']
-   }
+   2027: { regions: 'WEMS' }
    ```
 
-   E, M, S and W mean East, Midwest, South and West. Each adjacent pair of regions shares a semifinal. Each listed slot must have two distinct schools in the CSV. The other 52 must have one each. Verify bid type and school names against the [official bracket](https://www.ncaa.com/brackets/basketball-men/d1). The statistics file has no bid-type column.
+   Replace this example with the official pairings. E, M, S and W mean East, Midwest, South and West. The first two letters form one semifinal and the last two form the other. The order of rows in the CSV is independent of this setting.
+
+   MI pairs the two schools that share a region and seed. For example, two rows with South and seed 10 play each other for the South No. 10 spot, even if the rows are far apart. Do not add a matchup column or enter any matchup lists. The validator requires all 64 regional seed positions, with 52 single entries and 12 pairs. Compare the detected schools with the [official bracket](https://www.ncaa.com/brackets/basketball-men/d1) to catch a school assigned to the wrong slot.
 3. Rebuild the school finder and the prior-season Seed Fit data. Use the normal build revision process to refresh the offline cache when publishing a new field. Run the checks below and inspect the 12 pairings against the bracket before freezing any picks.
 
    ```sh
@@ -39,6 +37,10 @@ The season selects the format. Publishing a year requires the complete Selection
 `node scripts/opening-round.mjs 2027` prints JSON and exits without simulating the Round of 64. It fails clearly if the season is unavailable. The command uses the same `Courtside.openingRound(csv)` function as the test harness. It reads all 76 schools for field-relative statistics and scores only the 12 scheduled games. An exact tie has a null winner and blocks automatic advancement in a full projection.
 
 The report uses zero-based indexes. `slot` is the Opening Round game, `position` is its destination in the 64-team field, and `nextSlot` is the receiving game in the 75-game bracket. The order follows the bracket, independent of CSV row order and tip times.
+
+### Optional bid labels
+
+The report returns `bid: null` for unclassified games. If verified bid information is useful, add `automatic` or `atLarge` to the year entry. Each accepts a list of up to six shared slots, such as `automatic: ['W16']`. Both lists can be omitted or partial. Each entry must match an actual pair in the CSV and may appear only once. Labels never determine opponents, scores, picks or advancement.
 
 ## Preserve the original
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { read } from '../scripts/official-field.mjs';
 import { openingRound, tournament } from '../scripts/opening-round.mjs';
-import { bracket, fixture } from './fixtures/expanded-field.mjs';
+import { bracket, fixture, labels } from './fixtures/expanded-field.mjs';
 
 const {csv,teams,headers} = fixture();
 const plain = value => structuredClone(value);
@@ -25,16 +25,17 @@ test('year selects the format independent of data availability and row count', (
     assert.equal(runtime.courtside.rounds[0],'Opening');
     if (!runtime.courtside.years.includes(year)) {
       assert.throws(()=>openingRound(year),/No published bracket/);
-      assert.throws(()=>runtime.courtside.prepare(csv()),/Missing official bracket/);
+      assert.throws(()=>runtime.courtside.prepare(csv()),/Missing Final Four region order/);
     }
   }
 });
 
-test('preserve CSV checks and require all slots and six distinct games per bid type', () => {
+test('require 64 occupied slots and 12 pairs with only Final Four pairings configured', () => {
   const {app} = tournament(2027);
   const validate = (rows,plan=bracket)=>app.validateOfficialField(headers,rows,2027,plan);
   const {slots} = validate([...teams,['']]);
   assert.equal(slots.size,64);
+  assert.equal([...slots.values()].filter(g=>g.length===2).length,12);
   assert.equal([...slots.values()].filter(g=>g.length===1).length,52);
   assert.throws(()=>validate(teams.slice(1)),/76 teams/);
   assert.throws(()=>validate([...teams,teams[0]]),/76 teams/);
@@ -44,9 +45,55 @@ test('preserve CSV checks and require all slots and six distinct games per bid t
   assert.throws(()=>validate(bad(0,{1:'2'})),/64 regional seed slots/);
   assert.throws(()=>validate(bad(0,{3:''})),/Invalid/);
   assert.throws(()=>validate(teams,{...bracket,regions:'EEWS'}),/semifinal order/);
-  assert.throws(()=>validate(teams,{...bracket,automatic:[]}),/six automatic/);
-  assert.throws(()=>validate(teams,{...bracket,atLarge:bracket.automatic}),/assignments/);
-  assert.throws(()=>validate(teams,{...bracket,atLarge:[...bracket.atLarge.slice(1),'M9']}),/assignments/);
+  assert.throws(()=>validate(teams,{}),/semifinal order/);
+});
+
+test('optional labels can describe only existing pairs and cannot conflict', () => {
+  const {app} = tournament(2027);
+  const validate = extra=>app.validateOfficialField(headers,teams,2027,{...bracket,...extra});
+  assert.throws(()=>validate({automatic:'E16'}),/list of up to six/);
+  assert.throws(()=>validate({atLarge:[...labels.atLarge,'E15']}),/list of up to six/);
+  assert.throws(()=>validate({automatic:['E16','E16']}),/Duplicate Opening Round/);
+  assert.throws(()=>validate({automatic:['S10'],atLarge:['S10']}),/Duplicate Opening Round/);
+  assert.throws(()=>validate({atLarge:['M9']}),/paired regional seed/);
+  assert.throws(()=>validate({automatic:['X16']}),/paired regional seed/);
+});
+
+test('missing, partial and full bid labels leave all matchups, scores and picks identical', () => {
+  const r = tournament(2027);
+  const baseline = model(r);
+  const report = plain(baseline.openingRound());
+  assert.ok(report.every(game=>game.bid===null));
+  for(const supplied of [{automatic:[],atLarge:[]},{automatic:['W16']},{atLarge:['S10']},labels]){
+    const [data]=r.courtside.prepare(csv(),{...bracket,...supplied});
+    const m=r.app.buildModel(data);
+    assert.deepEqual(plain(m.original),plain(baseline.original));
+    const expected=report.map(game=>{
+      const key=game.region[0]+game.seed;
+      const bid=supplied.automatic?.includes(key)?'automatic':supplied.atLarge?.includes(key)?'at-large':null;
+      return {...game,bid};
+    });
+    assert.deepEqual(plain(m.openingRound()),expected);
+  }
+});
+
+test('a changed shared seed in the CSV moves just that pair without any configuration edit', () => {
+  const r=tournament(2027);
+  const rows=plain(teams);
+  const entrant=rows.findLast(row=>row[1]==='10'&&row[2].trim()==='South');
+  entrant[1]='12';
+  entrant[2]=' south ';
+  const expected=rows.filter(row=>row[1]==='12'&&row[2].trim().toLowerCase()==='south').map(row=>row[0]).sort();
+  const games=r.courtside.openingRound(csv(rows.reverse()),bracket);
+  assert.equal(games.length,12);
+  assert.ok(!games.some(g=>g.region==='South'&&g.seed===10));
+  const game=games.find(g=>g.region==='South'&&g.seed===12);
+  assert.deepEqual([game.teamA,game.teamB],expected);
+  assert.equal(game.bid,null);
+  const m=model(r,csv(rows));
+  const [a,b]=m.original[game.nextSlot];
+  assert.equal(m.names[b],game.winner);
+  assert.equal(m.info[a][0],5);
 });
 
 test('the standalone report evaluates exactly the twelve scheduled pairs using the whole field', () => {
@@ -59,10 +106,9 @@ test('the standalone report evaluates exactly the twelve scheduled pairs using t
   const games = r.courtside.openingRound(csv(),bracket);
   assert.deepEqual(calls,Array(12).fill('Opening'));
   assert.equal(vm.runInContext('TEAM_LIST.length',r.app),76);
-  assert.equal(games.filter(g=>g.bid==='automatic').length,6);
-  assert.equal(games.filter(g=>g.bid==='at-large').length,6);
+  assert.ok(games.every(g=>g.bid===null));
   assert.equal(new Set(games.flatMap(g=>[g.teamA,g.teamB])).size,24);
-  assert.deepEqual(new Set(games.map(g=>g.region[0]+g.seed)),new Set([...bracket.automatic,...bracket.atLarge]));
+  assert.deepEqual(new Set(games.map(g=>g.region[0]+g.seed)),new Set([...labels.automatic,...labels.atLarge]));
   const m = model(r);
   assert.deepEqual(plain(games),plain(m.openingRound()));
   for (const g of games) {

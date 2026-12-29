@@ -11015,7 +11015,7 @@ function syncNextHalo() {
   }
 }
 
-// Only publish a season after its official CSV and bracket assignments exist.
+// Register the Final Four region order when the official CSV is available.
 // See docs/expanded-tournament.md. Never infer the format from a row count.
 const MI_EXPANDED_BRACKETS = Object.freeze({
 });
@@ -11026,20 +11026,24 @@ function miTournamentFormat(season) {
                   : { expanded, teamCount: 64, openingGames: 0 };
 }
 
-// Keys use the normalized region initial and the printed seed, e.g. E16.
-// The committee's overall rank is never used as the model's seed.
-function validateOpeningAssignments(slots, bracket) {
-  const { regions, automatic, atLarge } = bracket;
+// The CSV alone determines the games. Optional labels annotate existing pairs
+// in the Opening Round report. An unlabelled pair has no inferred bid type.
+function openingRoundBids(slots, {regions, automatic = [], atLarge = []}) {
   if (typeof regions !== 'string' || [...regions].sort().join('') !== 'EMSW') {
     throw Error('Invalid regional semifinal order.');
   }
-  if (![automatic, atLarge].every(list => Array.isArray(list) && list.length === 6)) {
-    throw Error('Expected six automatic and six at-large Opening Round games.');
+  const bids = new Map();
+  for (const [label, keys] of [['automatic', automatic], ['at-large', atLarge]]) {
+    if (!Array.isArray(keys) || keys.length > 6) {
+      throw Error('Expected a list of up to six ' + label + ' Opening Round slots.');
+    }
+    for (const key of keys) {
+      if (slots.get(key)?.length !== 2) throw Error('Bid label must refer to a paired regional seed.');
+      if (bids.has(key)) throw Error('Duplicate Opening Round bid label for ' + key + '.');
+      bids.set(key, label);
+    }
   }
-  const keys = [...automatic, ...atLarge];
-  if (new Set(keys).size !== 12 || keys.some(key => slots.get(key)?.length !== 2)) {
-    throw Error('Opening Round assignments do not match the regional seed pairs.');
-  }
+  return bids;
 }
 
 function validateOfficialField(headers, rows, season = miGetCurrentDatasetMeta().season, bracket = MI_EXPANDED_BRACKETS[season]) {
@@ -11097,12 +11101,12 @@ function validateOfficialField(headers, rows, season = miGetCurrentDatasetMeta()
   if (slots.size !== 64) throw Error('Expected all 64 regional seed slots.');
   if (format.expanded) {
     // 76 entrants, 64 occupied slots and at most two per slot imply 12 pairs.
-    if (bracket) validateOpeningAssignments(slots, bracket);
     for (const occupants of slots.values()) occupants.sort();
     // Stable summation order for the new format. Preserve historical CSV order.
     field.sort((a,b) => a[index.name] < b[index.name] ? -1 : a[index.name] > b[index.name] ? 1 : 0);
   }
-  return { field, warnings, slots };
+  const bids = format.expanded && bracket ? openingRoundBids(slots, bracket) : new Map();
+  return { field, warnings, slots, bids };
 }
 
 let loadedFieldMeta = null;

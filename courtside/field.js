@@ -26,9 +26,9 @@ const Courtside = (() => {
   }
   function initialize(csv, bracket = MI_EXPANDED_BRACKETS[year]) {
     const {headers,rows} = parseCSV(csv);
-    const {field,warnings,slots} = validateOfficialField(headers,rows,year,bracket);
+    const {field,warnings,slots,bids} = validateOfficialField(headers,rows,year,bracket);
     const order = format.expanded ? bracket?.regions : regions[year];
-    if (!order) throw Error('Missing official bracket assignments for '+year+'.');
+    if (!order) throw Error('Missing Final Four region order for '+year+'.');
     // Build the reference population once. Opening outcomes and scenario
     // overrides change only the sources of later games, never these statistics.
     loadedFieldMeta = Object.freeze({season:year, key:'mi_'+year+'_official',
@@ -48,7 +48,7 @@ const Courtside = (() => {
     }
     const names = Object.keys(teams);
     const ids = new Map(names.map((name,i)=>[name,i]));
-    const layout = bracketLayout(positions.map(slot=>slot.map(name=>ids.get(name))),bracket?.automatic);
+    const layout = bracketLayout(positions.map(slot=>slot.map(name=>ids.get(name))),bids);
     const population = TEAMS;
     for (let x=0;x<names.length;x++) for (let y=x+1;y<names.length;y++) {
       const key = x+'-'+y;

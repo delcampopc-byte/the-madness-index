@@ -1,7 +1,7 @@
 'use strict';
 // A team index identifies a school. A position identifies one of the 64
 // main-bracket slots. An Opening Round pair shares that position.
-function bracketLayout(slots,automatic = []) {
+function bracketLayout(slots,bids = new Map()) {
  const sources=[], positions=[], opening=[];
  const entrants=slots.map((occupants,position)=>{
    for(const team of occupants) positions[team]=position;
@@ -25,12 +25,12 @@ function bracketLayout(slots,automatic = []) {
    const distance=positions[a]^positions[b];
    return distance===0 ? 0 : Math.floor(Math.log2(distance))+Number(opening.length>0);
  };
- return {sources,starts,rounds,meeting,opening,automatic};
+ return {sources,starts,rounds,meeting,opening,bids};
 }
 
 function buildModel([teams,original,pairs,layout]){
  const names=Object.keys(teams), info=Object.values(teams);
- const {sources,starts,rounds,meeting,opening,automatic}=layout || bracketLayout(names.map((_,i)=>[i]));
+ const {sources,starts,rounds,meeting,opening,bids}=layout || bracketLayout(names.map((_,i)=>[i]));
  const round=i=>starts.findLastIndex(s=>s<=i);
  const channelNames=['Perimeter variance','Rim access','Rebounding','Turnover pressure','Foul pressure'];
  const byPair=(a,b)=>pairs[Math.min(a,b)+'-'+Math.max(a,b)];
@@ -69,7 +69,7 @@ function buildModel([teams,original,pairs,layout]){
      const [a,b]=sources[i].map(s=>s.team);
      const result=game(a,b);
      const [seed,region]=info[a];
-     const bid=automatic.includes(region[0]+seed)?'automatic':'at-large';
+     const bid=bids.get(region[0]+seed) ?? null;
      return {round:'Opening',slot:i,position,nextSlot:opening.length+Math.floor(position/2),
        region,seed,bid,teamA:names[a],teamB:names[b],
        winner:result.pick===null?null:names[result.pick],delta:result.delta,volatility:result.vol};
