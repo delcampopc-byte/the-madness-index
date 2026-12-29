@@ -173,20 +173,52 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
     const next=alt===null?
       '<p>'+(special?'This comparison is separate from the projected bracket.':'These teams do not meet on this path.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):
       '<h3>What if '+names[alt]+' wins?</h3><p>'+alternative(tree,changes,slot,alt)+'</p>'+button('try',icon('route')+'Try '+names[alt]+' instead','cta');
-    return '<section class="panel path journey" tabindex="-1" aria-label="Path to the title for '+names[follow]+'">'+
+    return '<section class="panel path journey" id="titlePath" tabindex="-1" aria-label="Path to the title for '+names[follow]+'">'+
       '<div class="blockhead"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+names[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+names[follow]+'"')+
       '</div><div class="pathCols"><span>Round</span><span>Opponent</span><span>Δ MI</span></div><div>'+rows+'</div>'+
       '<div class="whatNext"><div>'+label(last.win?'Projected champion':'Projected exit')+'<b>'+(last.win?names[follow]:rounds[round(last.i)])+
       '</b><p>'+notes.join(' ')+'</p></div><div class="alt">'+next+'</div></div></section>';
   }
 
-  function tools(){
-    return '<nav class="resultTools" aria-label="Matchup tools">'+
-      button('seePath',icon('route')+'See the path','pathJump')+button('editSetup',icon('people')+'Edit matchup')+
-      button('scorecard',icon('chart')+'Full scorecard')+button('log',icon('undo')+'Matchup log')+
-      button('home',icon('bracket')+'New matchup')+
-      button('extraTools','<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>',
-        'extraTools','aria-label="More matchup tools" aria-haspopup="dialog"')+'</nav>';
+  // Use one tab order at all widths. Only the secondary actions move into the dialog.
+  const secondary=[
+    ['editSetup','people','Edit matchup'],
+    ['log','undo','Matchup log'],
+    ['home','bracket','New matchup']
+  ];
+  function toolsMenu(){
+    return secondary.map(([act,symbol,text])=>
+      button(act,icon(symbol)+'<span>'+text+'</span>'+icon('next'),'menuLine',
+        act==='log'?'aria-haspopup="dialog"':'')).join('');
   }
-  return {forecast,breakdown,channels,journey,tools,scoreMath,probability};
+
+  function tools(){
+    const action=([act,symbol,text])=>button(act,icon(symbol)+text,'secondaryTool',
+      act==='log'?'aria-haspopup="dialog"':'');
+    return '<nav class="resultTools" aria-label="Matchup tools">'+
+      button('seePath',icon('route')+'<span class="longLabel">See the path</span><span class="shortLabel">Path</span>','pathJump',
+        'aria-label="See the path" aria-controls="titlePath"')+
+      action(secondary[0])+
+      button('scorecard',icon('chart')+'<span class="longLabel">Full scorecard</span><span class="shortLabel">Scorecard</span>','scorecardTool',
+        'aria-label="Full scorecard"')+
+      secondary.slice(1).map(action).join('')+
+      button('extraTools','<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>',
+        'extraTools','aria-label="More matchup tools" data-tip="More matchup tools" aria-haspopup="dialog"')+'</nav>';
+  }
+
+  function context({year,side,stage,special,mode,scenario,saved,canUndo}){
+    const region=side==='Quick comparison'?'Quick<span class="comparisonLabel"> comparison</span>':side;
+    const location=special?'':icon('next')+'<span class="regionName">'+region+'</span>';
+    const crumb=button('bracket',icon('bracket')+'<span class="fieldLabel">'+year+location+'</span>'+
+      icon('next')+'<span class="stageLabel">'+stage+'</span>'+icon('down'),'crumb',
+      'aria-label="Open bracket, '+[year,special?'':side,stage].filter(Boolean).join(', ')+'"');
+    const save=button('save',icon('save',saved)+'<span class="saveText">'+(saved?'Saved':'Save')+'</span>',saved?'isSaved':'',
+      'data-tip="'+(saved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"');
+    const undo=canUndo?button('undo',icon('undo')+'<span>Undo</span>','','aria-label="Undo last bracket change"'):'';
+    const reset=button('reset',icon('lock')+'Restore MI','','aria-label="Restore MI forecast"');
+    const state=scenario?'':undo+'<span>'+icon('lock')+mode+'</span>';
+    return '<div class="context matchupBar">'+crumb+tools()+'<div class="actions">'+state+save+'</div></div>'+
+      (scenario?'<div class="status"><span>'+scenario+'</span><div class="actions">'+undo+reset+'</div></div>':'');
+  }
+  return {forecast,breakdown,channels,journey,context,toolsMenu,scoreMath,probability};
 }

@@ -346,9 +346,6 @@
   .gameCard{height:auto;min-height:max-content}
   .teamOption{height:auto;min-height:52px}
   .top nav button{min-width:44px}
-  .resultTools button{width:100%;min-width:0;min-height:46px;padding:6px 4px;gap:7px;border:1px solid var(--border);color:var(--text);border-radius:8px;background:var(--surface);justify-content:center}
-  .resultTools{gap:8px;margin:12px 0 0}
-  .resultTools svg{flex:none}
   .channel .metricName,.channel .edge,.summary .pick,.path .cap button,.gameCard,.gameTeam>span,.teamID,.teamOption .optName,.metric .starts span{min-width:0;overflow-wrap:anywhere}
   .summary .pick strong,.route span,.metrics .verdict,.starts b,.keyline span,.sideName,.ledgerRow>*{overflow-wrap:anywhere}
   .summary .pick strong,.starts span,.route span,.path .cap button span,.metrics .verdict strong{white-space:normal}
@@ -377,13 +374,9 @@
   .summary .pick small{line-height:1.25}
   .channel{grid-template-columns:minmax(0,1fr) auto 18px}
   .path .cap h2{min-width:100px}
-  .resultTools{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .resultTools button{font-size:.875rem}
   .sheetFoot button{min-width:0;white-space:normal}
 }
 @media(max-width:360px){
-  .resultTools button{font-size:.81rem}
-  .resultTools svg{display:none}
   .channel .edge{max-width:32vw}
   .channel .metricName{font-size:.875rem}
   .summary .vol{gap:3px}

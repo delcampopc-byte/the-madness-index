@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.46 (Build 60)",
+    "badge": "Ver. 5.47 (Build 61)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 60",
+        "build": "Build 61",
         "date": "2026-12-29",
         "bullets": [
-          "See the win probability beside the MI pick, then check how baseline, seed and résumé shape the result. All five style comparisons remain available.",
-          "Courtside follows your device theme until you choose light or dark mode. Use the sun or moon in the header to switch.",
+          "Find Edit matchup, Full scorecard, Matchup log and New matchup beside the tournament round above the scoreboard.",
+          "On smaller screens, open Path or Scorecard directly. Use the three dots for editing, the matchup log or a new matchup.",
           "Your saved matchups, bracket picks and scoring are unchanged. Schedule ranks before 2026 remain under review."
         ]
       }
