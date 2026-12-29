@@ -274,13 +274,15 @@ function render(focus,announce=true){
    main.style.setProperty('--'+key+'-dark',colors.darkBar);
  }
  main.classList.toggle('pattern',contrast(left.bar,right.bar)<1.45||contrast(left.darkBar,right.darkBar)<1.45);
- main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+'<div class="context">'+button('bracket',icon('bracket')+year+' '+icon('next')+(special?specialName(special):side+icon('next')+rounds[r])+icon('down'),'crumb')+'<div class="actions">'+(undo.length?button('undo',icon('undo')+'Undo'):'')+(isScenario()?button('reset',icon('lock')+'Model','','aria-label="Restore model forecast"'):'<span>'+icon('lock')+mode()+'</span>')+button('save',icon('save',isSaved)+'<span class="saveText">'+(isSaved?'Saved':'Save')+'</span>',isSaved?'isSaved':'','data-tip="'+(isSaved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(isSaved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+isSaved+'"')+'</div></div>'+
+ const scenario=isScenario()?'My scenario · '+n[tree.at(-1)[2]]+' wins the title'+
+   (slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:''):'';
+ main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
- (isScenario()?'<div class="status">My scenario · '+n[tree.at(-1)[2]]+' wins the title'+(slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:'')+'</div>':'')+
+ results.context({year,side,stage:special?specialName(special):rounds[r],special,mode:mode(),scenario,saved:isSaved,canUndo:undo.length>0})+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
  results.forecast(g)+'</section>'+
  (impact&&!special&&r===meeting(a,b)?impact.notice(a,b,r):'')+
- results.tools()+'<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened)+'</div>'+
+ '<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened)+'</div>'+
  results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span>'+button('guide','Model guide '+icon('info'))+'</div>';
  // Stage all changes before one layout read so the needle and bars move together.
  if(!reduced.matches){
@@ -505,11 +507,7 @@ const actions={
    pathPanel.focus({preventScroll:true});
    pathPanel.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
  },
- extraTools:()=>modal('Matchup tools',
-   button('editSetup',icon('people')+'<span>Edit matchup</span>'+icon('next'),'menuLine')+
-   button('log',icon('undo')+'<span>Matchup log</span>'+icon('next'),'menuLine')+
-   button('home',icon('bracket')+'<span>New matchup</span>'+icon('next'),'menuLine'),
-   {symbol:'people',kicker:gameContext()}),
+ extraTools:()=>modal('Matchup tools',results.toolsMenu(),{symbol:'people',kicker:gameContext()}),
  close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(3),bracket,save,
  team0:()=>picker(0),team1:()=>picker(1),
  vol,

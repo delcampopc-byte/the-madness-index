@@ -207,6 +207,40 @@ def scorecard(page):
     assert page.url.partition("#")[2] == state
 
 
+def matchup_bar(page):
+    """One row above the scoreboard, with the same keyboard and visual order."""
+    compact = page.viewport_size["width"] <= 960
+    bar = page.locator(".matchupBar")
+    expect(page.locator(".resultTools")).to_have_count(1)
+    tools = bar.locator(".resultTools button:visible")
+    expected = (["seePath", "scorecard", "extraTools"] if compact else
+                ["editSetup", "scorecard", "log", "home"])
+    assert tools.evaluate_all("els => els.map(el => el.dataset.act)") == expected
+    assert bar.evaluate("""el => {
+        const row = el.getBoundingClientRect();
+        const board = document.querySelector('.board').getBoundingClientRect();
+        const gap = document.querySelector('.dashboard').getBoundingClientRect().top - board.bottom;
+        const buttons = [...el.querySelectorAll('button')].filter(b => b.offsetWidth)
+            .map(b => b.getBoundingClientRect());
+        return row.bottom <= board.top && gap >= 8 && gap <= 16 &&
+            buttons.every((b,i) => b.width >= 44 && b.height >= 44 &&
+                b.top <= row.y + row.height / 2 && b.bottom >= row.y + row.height / 2 &&
+                (!i || buttons[i - 1].right <= b.left + 1));
+    }"""), page.url
+    bar.locator(".crumb").focus()
+    actions = ["undo", "save"] if bar.locator('[data-act="undo"]').is_visible() else ["save"]
+    for name in expected + actions:
+        page.keyboard.press("Tab")
+        expect(bar.locator(f'[data-act="{name}"]')).to_be_focused()
+    if compact:
+        menu = bar.locator(".extraTools")
+        menu.press("Enter")
+        expect(page.locator("dialog .menuLine")).to_have_text(["Edit matchup", "Matchup log", "New matchup"])
+        page.keyboard.press("Escape")
+        expect(menu).to_be_focused()
+    check_width(page)
+
+
 def forecast(page, origin):
     """The pick, five style readings and saved state survive theme and team changes."""
     page.evaluate("localStorage.setItem('mi.quickGuide','done');localStorage.removeItem('mi-courtside')")
@@ -217,6 +251,7 @@ def forecast(page, origin):
     theme = loc('[data-act="theme"]')
     page.goto(base + "a=Virginia&b=Iowa%20State")
     expect(odds).to_have_text("52.1%")
+    matchup_bar(page)
     expect(theme).to_have_attribute("aria-label", "Switch to light mode")
     expect(loc(".forecastWinner")).to_contain_text("Iowa State")
     expect(loc(".forecastGauge")).to_contain_text("Uncertainty about the winner")
@@ -257,6 +292,14 @@ def forecast(page, origin):
     assert loc('[data-bar="0right"]').evaluate("el => el.getBoundingClientRect().width > 0")
     assert page.evaluate("miLoadLog().length") == 0
     check_width(page)
+    page.goto(origin + "matchup.html?year=2011&a=West%20Virginia&b=Clemson&round=R64")
+    expect(loc(".forecastWinner")).to_contain_text("West Virginia")
+    matchup_bar(page)
+    if loc(".extraTools").is_visible():
+        loc(".extraTools").press("Enter")
+    loc('[data-act="editSetup"]:visible').press("Enter")
+    expect(loc(".chosen .school")).to_have_text(["West Virginia", "Clemson"], ignore_case=True)
+    expect(loc(".compare")).to_be_enabled()
     page.emulate_media(color_scheme="light")
 
 
@@ -268,7 +311,7 @@ def results(page):
         check_width(page)
         action(page, f"explain{index}")
     for tool in ("math", "share", "team0", "log", "guide"):
-        overflow = tool == "log" and page.viewport_size["width"] <= 720
+        overflow = tool == "log" and page.viewport_size["width"] <= 960
         if overflow:
             action(page, "extraTools")
             expect(page.locator("dialog")).to_contain_text("Edit matchup")
@@ -300,6 +343,13 @@ def results(page):
     action(page, "try")
     check_width(page)
     action(page, "apply")
+    expect(page.locator(".status")).to_contain_text("You picked")
+    matchup_bar(page)
+    action(page, "reset")
+    expect(page.locator(".status")).to_have_count(0)
+    expect(page.locator('.matchupBar [data-act="undo"]')).to_be_visible()
+    matchup_bar(page)
+    action(page, "undo")
     expect(page.locator(".status")).to_contain_text("You picked")
     action(page, "save")
     action(page, "undo")
