@@ -1,0 +1,262 @@
+Season	Team	Family	Count	Before	After	Reason	Evidence
+2012	Michigan State	possession	oTO	436	430	same games, revised before first tip for this team	2012-03-14
+2012	NC State	possession	oTO	413	410	same games, revised before first tip for this team	2012-03-14
+2012	North Carolina	possession	TO	401	398	same games, revised before first tip for this team	2012-03-14
+2012	Wisconsin	possession	TO	294	288	same games, revised before first tip for this team	2012-03-14
+2015	Virginia	possession	TO	302	304	same games, revised before first tip for this team	2015-03-17
+2021	Oklahoma	possession	oAst	299	300	same games, revised before first tip for this team	2021-03-18
+2022	Davidson	possession	OR	203	202	same games, revised before first tip for this team	2022-03-16
+2022	Davidson	possession	FGA	1754	1753	same games, revised before first tip for this team	2022-03-16
+2022	Kentucky	possession	oDR	654	655	same games, revised before first tip for this team	2022-03-16
+2022	Kentucky	possession	oFGA	1959	1961	same games, revised before first tip for this team	2022-03-16
+2024	South Dakota State	possession	OR	202	211	incomplete game 2023-12-21, replace 0 with 9	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	DR	748	765	incomplete game 2023-12-21, replace 0 with 17	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oOR	232	237	incomplete game 2023-12-21, replace 0 with 5	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oDR	704	733	incomplete game 2023-12-21, replace 0 with 29	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	TO	336	350	incomplete game 2023-12-21, replace 0 with 14	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oTO	336	352	incomplete game 2023-12-21, replace 0 with 16	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	Stl	180	184	incomplete game 2023-12-21, replace 0 with 4	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oAst	354	369	incomplete game 2023-12-21, replace 0 with 15	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	FGA	1712	1769	incomplete game 2023-12-21, replace 0 with 57	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	FTA	521	538	incomplete game 2023-12-21, replace 0 with 17	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oFGA	1771	1822	incomplete game 2023-12-21, replace 0 with 51	NCAA 4472983, ESPN 401581563
+2024	South Dakota State	possession	oFTA	482	499	incomplete game 2023-12-21, replace 0 with 17	NCAA 4472983, ESPN 401581563
+2024	Oakland	possession	OR	305	315	incomplete game 2024-01-10, replace 0 with 10	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	DR	784	818	incomplete game 2024-01-10, replace 0 with 34	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	oOR	295	307	incomplete game 2024-01-10, replace 0 with 12	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	oDR	743	774	incomplete game 2024-01-10, replace 0 with 31	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	Stl	221	228	incomplete game 2024-01-10, replace 0 with 7	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	oAst	548	559	incomplete game 2024-01-10, replace 0 with 11	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	FGA	1974	2035	incomplete game 2024-01-10, replace 0 with 61	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	FTA	600	629	incomplete game 2024-01-10, replace 0 with 29	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	oFGA	1982	2050	incomplete game 2024-01-10, replace 0 with 68	NCAA 3962898, ESPN 401587687
+2024	Oakland	possession	oFTA	534	550	incomplete game 2024-01-10, replace 0 with 16	NCAA 3962898, ESPN 401587687
+2024	Longwood	possession	OR	354	367	incomplete game 2024-03-09, replace 0 with 13	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	DR	690	717	incomplete game 2024-03-09, replace 0 with 27	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	oDR	632	633	incomplete game 2024-03-09, replace 15 with 16	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	Stl	211	215	incomplete game 2024-03-09, replace 0 with 4	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	oAst	366	370	incomplete game 2024-03-09, replace 6 with 10	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	FGA	1757	1816	incomplete game 2024-03-09, replace 0 with 59	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	FTA	689	717	incomplete game 2024-03-09, replace 0 with 28	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	oFGA	1675	1688	incomplete game 2024-03-09, replace 48 with 61	NCAA 5250681, ESPN 401625519
+2024	Longwood	possession	oFTA	607	609	incomplete game 2024-03-09, replace 25 with 27	NCAA 5250681, ESPN 401625519
+2019	Louisville	shots	oFGA	1950	1949	paired boxes plus dated component or rate	2018-11-08 NCAA 1602857, ESPN 401082908
+2019	Louisville	shots	oFGA3	720	719	paired boxes plus dated component or rate	2018-11-08 NCAA 1602857, ESPN 401082908
+2019	Yale	shots	oFGA	1765	1764	paired boxes plus dated component or rate	2019-02-02 NCAA 1614767, ESPN 401088096
+2019	Yale	shots	oFGA3	674	673	paired boxes plus dated component or rate	2019-02-02 NCAA 1614767, ESPN 401088096
+2021	Gonzaga	shots	FTA	591	590	paired boxes plus dated component or rate	2021-01-09 NCAA 1984081, ESPN 401253719
+2021	LSU	shots	FTA	574	575	paired boxes plus dated component or rate	2020-12-14 NCAA 1994566, ESPN 401268590
+2021	Morehead State	shots	FGM	680	679	paired boxes plus dated component or rate	2021-01-28 NCAA 1985002, ESPN 401258224
+2021	Morehead State	shots	FGM3	175	177	paired boxes plus dated component or rate	2021-01-28 NCAA 1985002, ESPN 401258224
+2021	Morehead State	shots	FGA3	508	510	paired boxes plus dated component or rate	2021-01-28 NCAA 1985002, ESPN 401258224
+2021	Ohio	shots	oBlk	54	53	paired boxes plus dated component or rate	2021-01-08 NCAA 1984023, ESPN 401253016
+2021	Oregon	shots	oFGA	1448	1449	paired boxes plus dated component or rate	2021-02-22 NCAA 1994320, ESPN 401303433
+2021	Syracuse	shots	FGA	1532	1533	paired boxes plus dated component or rate	2021-01-25 NCAA 1987602, ESPN 401260239
+2021	Texas	shots	oFGA	1512	1511	paired boxes plus dated component or rate	2020-12-06 NCAA 1983082, ESPN 401259857
+2021	USC	shots	FGA	1686	1687	paired boxes plus dated component or rate	2021-02-22 NCAA 1994320, ESPN 401303433
+2021	Villanova	shots	FGA	1292	1291	paired boxes plus dated component or rate	2020-12-06 NCAA 1983082, ESPN 401259857
+2021	Virginia	shots	oFGA	1271	1272	paired boxes plus dated component or rate	2021-01-25 NCAA 1987602, ESPN 401260239
+2021	Virginia	shots	oFGA3	472	473	paired boxes plus dated component or rate	2021-01-25 NCAA 1987602, ESPN 401260239
+2011	Belmont	possession	FGA	1997	1996	all three game files agree on every attempt count	34 games
+2011	Boston	possession	FGA	1814	1812	all three game files agree on every attempt count	34 games
+2011	Kansas State	possession	FGA	1773	1772	all three game files agree on every attempt count	31 games
+2011	Princeton	possession	FGA	1586	1584	all three game files agree on every attempt count	30 games
+2012	Loyola	possession	FGA	1720	1721	all three game files agree on every attempt count	32 games
+2012	Western Kentucky	possession	FGA	1828	1827	all three game files agree on every attempt count	33 games
+2013	Butler	possession	FGA	1760	1761	all three game files agree on every attempt count	33 games
+2013	Georgetown	possession	FGA	1562	1563	all three game files agree on every attempt count	31 games
+2013	Notre Dame	possession	FGA	1877	1878	all three game files agree on every attempt count	34 games
+2013	South Dakota State	possession	FGA	1694	1695	all three game files agree on every attempt count	31 games
+2013	Villanova	possession	FGA	1640	1639	all three game files agree on every attempt count	32 games
+2014	American	possession	FGA	1491	1490	all three game files agree on every attempt count	32 games
+2014	Arizona	possession	FGA	1906	1904	all three game files agree on every attempt count	34 games
+2014	Baylor	possession	FGA	1840	1841	all three game files agree on every attempt count	33 games
+2014	Creighton	possession	FGA	1817	1818	all three game files agree on every attempt count	33 games
+2014	Kentucky	possession	FGA	1896	1897	all three game files agree on every attempt count	34 games
+2014	Memphis	possession	FGA	1828	1830	all three game files agree on every attempt count	31 games
+2014	Michigan	possession	FGA	1777	1776	all three game files agree on every attempt count	33 games
+2014	Michigan State	possession	FGA	1952	1953	all three game files agree on every attempt count	34 games
+2014	Nebraska	possession	FGA	1629	1630	all three game files agree on every attempt count	31 games
+2014	North Carolina	possession	FGA	1917	1916	all three game files agree on every attempt count	32 games
+2014	Ohio State	possession	FGA	1827	1825	all three game files agree on every attempt count	34 games
+2014	Oklahoma	possession	FGA	1961	1962	all three game files agree on every attempt count	32 games
+2014	Pittsburgh	possession	FGA	1831	1832	all three game files agree on every attempt count	34 games
+2014	Tulsa	possession	FGA	1852	1842	all three game files agree on every attempt count	33 games
+2014	UMass	possession	FGA	1893	1895	all three game files agree on every attempt count	32 games
+2015	Dayton	possession	FGA	1621	1620	all three game files agree on every attempt count	33 games
+2015	Maryland	possession	FGA	1694	1693	all three game files agree on every attempt count	33 games
+2015	North Carolina	possession	FGA	2143	2144	all three game files agree on every attempt count	35 games
+2015	Oklahoma	possession	FGA	1873	1874	all three game files agree on every attempt count	32 games
+2015	Oklahoma State	possession	FGA	1546	1544	all three game files agree on every attempt count	30 games
+2015	St. John's	possession	FGA	1767	1766	all three game files agree on every attempt count	31 games
+2015	Xavier	possession	FGA	1871	1870	all three game files agree on every attempt count	34 games
+2016	Holy Cross	possession	FGA	1784	1785	all three game files agree on every attempt count	33 games
+2016	UConn	possession	FGA	1958	1959	all three game files agree on every attempt count	34 games
+2016	USC	possession	FGA	2086	2085	all three game files agree on every attempt count	33 games
+2017	Cincinnati	possession	FGA	2015	2016	all three game files agree on every attempt count	34 games
+2017	Creighton	possession	FGA	1993	1992	all three game files agree on every attempt count	33 games
+2017	Duke	possession	FGA	2029	2030	all three game files agree on every attempt count	35 games
+2017	Florida	possession	FGA	1892	1893	all three game files agree on every attempt count	32 games
+2017	Gonzaga	possession	FGA	1934	1935	all three game files agree on every attempt count	33 games
+2017	Marquette	possession	FGA	1834	1835	all three game files agree on every attempt count	31 games
+2017	Rhode Island	possession	FGA	1902	1901	all three game files agree on every attempt count	33 games
+2017	SMU	possession	FGA	1877	1879	all three game files agree on every attempt count	34 games
+2017	Seton Hall	possession	FGA	1880	1879	all three game files agree on every attempt count	32 games
+2017	South Carolina	possession	FGA	1830	1831	all three game files agree on every attempt count	31 games
+2018	Arizona	possession	FGA	1940	1939	all three game files agree on every attempt count	34 games
+2018	Charleston	possession	FGA	1742	1741	all three game files agree on every attempt count	31 games
+2018	Rhode Island	possession	FGA	1957	1956	all three game files agree on every attempt count	32 games
+2018	St. Bonaventure	possession	FGA	1850	1851	all three game files agree on every attempt count	32 games
+2018	Texas Tech	possession	FGA	1859	1860	all three game files agree on every attempt count	33 games
+2019	Florida	possession	FGA	1908	1907	all three game files agree on every attempt count	34 games
+2019	Kansas State	possession	FGA	1818	1819	all three game files agree on every attempt count	33 games
+2019	LSU	possession	FGA	1974	1975	all three game files agree on every attempt count	32 games
+2019	Liberty	possession	FGA	1690	1691	all three game files agree on every attempt count	31 games
+2019	Mississippi State	possession	FGA	1929	1930	all three game files agree on every attempt count	33 games
+2019	Montana	possession	FGA	1808	1812	all three game files agree on every attempt count	32 games
+2019	Oregon	possession	FGA	1970	1971	all three game files agree on every attempt count	35 games
+2019	Syracuse	possession	FGA	1855	1856	all three game files agree on every attempt count	33 games
+2019	Texas Tech	possession	FGA	1774	1775	all three game files agree on every attempt count	32 games
+2019	Virginia Tech	possession	FGA	1732	1733	all three game files agree on every attempt count	32 games
+2021	Liberty	possession	FGA	1304	1305	all three game files agree on every attempt count	24 games
+2021	Texas	possession	FGA	1506	1507	all three game files agree on every attempt count	26 games
+2021	Wisconsin	possession	FGA	1689	1690	all three game files agree on every attempt count	29 games
+2023	Indiana	possession	FGA	1918	1919	all three game files agree on every attempt count	33 games
+2023	Iowa	possession	FGA	2008	2009	all three game files agree on every attempt count	32 games
+2024	Duke	possession	FGA	1895	1896	all three game files agree on every attempt count	32 games
+2024	Iowa State	possession	FGA	1987	1992	all three game files agree on every attempt count	34 games
+2024	Tennessee	possession	FGA	1977	1976	all three game files agree on every attempt count	32 games
+2025	Grand Canyon	possession	FGA	1862	1864	all three game files agree on every attempt count	32 games
+2025	Marquette	possession	FGA	2063	2064	all three game files agree on every attempt count	33 games
+2025	Saint Mary's	possession	FGA	1899	1900	all three game files agree on every attempt count	32 games
+2026	Duke	possession	FGA	1985	1986	all three game files agree on every attempt count	34 games
+2026	Missouri	possession	FGA	1820	1823	all three game files agree on every attempt count	32 games
+2011	Florida	possession	FTA	667	666	all three game files agree on every attempt count	33 games
+2011	Oakland	possession	FTA	796	797	all three game files agree on every attempt count	33 games
+2012	Belmont	possession	FTA	751	750	all three game files agree on every attempt count	33 games
+2012	Creighton	possession	FTA	711	712	all three game files agree on every attempt count	33 games
+2012	Long Beach State	possession	FTA	738	739	all three game files agree on every attempt count	31 games
+2012	Norfolk State	possession	FTA	759	760	all three game files agree on every attempt count	32 games
+2013	Bucknell	possession	FTA	618	619	all three game files agree on every attempt count	32 games
+2014	Baylor	possession	FTA	806	804	all three game files agree on every attempt count	33 games
+2014	George Washington	possession	FTA	821	820	all three game files agree on every attempt count	32 games
+2014	Kentucky	possession	FTA	1019	1020	all three game files agree on every attempt count	34 games
+2014	Oregon	possession	FTA	805	804	all three game files agree on every attempt count	32 games
+2014	San Diego State	possession	FTA	770	771	all three game files agree on every attempt count	31 games
+2014	Tulsa	possession	FTA	870	880	all three game files agree on every attempt count	33 games
+2014	Villanova	possession	FTA	809	808	all three game files agree on every attempt count	32 games
+2015	Dayton	possession	FTA	788	789	all three game files agree on every attempt count	33 games
+2015	Georgia State	possession	FTA	657	658	all three game files agree on every attempt count	32 games
+2015	Kansas	possession	FTA	805	804	all three game files agree on every attempt count	34 games
+2015	North Carolina	possession	FTA	745	746	all three game files agree on every attempt count	35 games
+2015	Texas	possession	FTA	660	659	all three game files agree on every attempt count	33 games
+2017	Kentucky	possession	FTA	898	899	all three game files agree on every attempt count	34 games
+2017	SMU	possession	FTA	685	686	all three game files agree on every attempt count	34 games
+2017	South Carolina	possession	FTA	731	732	all three game files agree on every attempt count	31 games
+2018	Arizona	possession	FTA	729	730	all three game files agree on every attempt count	34 games
+2018	Bucknell	possession	FTA	845	844	all three game files agree on every attempt count	34 games
+2018	Kansas State	possession	FTA	608	607	all three game files agree on every attempt count	33 games
+2018	NC State	possession	FTA	675	676	all three game files agree on every attempt count	32 games
+2018	Syracuse	possession	FTA	722	721	all three game files agree on every attempt count	33 games
+2019	Fairleigh Dickinson	possession	FTA	607	606	all three game files agree on every attempt count	31 games
+2019	Montana	possession	FTA	578	574	all three game files agree on every attempt count	32 games
+2019	Murray State	possession	FTA	582	581	all three game files agree on every attempt count	29 games
+2024	Iowa State	possession	FTA	717	719	all three game files agree on every attempt count	34 games
+2011	Belmont	possession	oFGA	1723	1724	all three game files agree on every attempt count	34 games
+2011	Boston	possession	oFGA	1904	1906	all three game files agree on every attempt count	34 games
+2011	Florida	possession	oFGA	1841	1842	all three game files agree on every attempt count	33 games
+2011	Kansas State	possession	oFGA	1625	1626	all three game files agree on every attempt count	31 games
+2011	Oakland	possession	oFGA	2084	2085	all three game files agree on every attempt count	33 games
+2012	Creighton	possession	oFGA	1935	1936	all three game files agree on every attempt count	33 games
+2012	Iowa State	possession	oFGA	1864	1865	all three game files agree on every attempt count	32 games
+2012	Long Beach State	possession	oFGA	1758	1759	all three game files agree on every attempt count	31 games
+2012	Missouri	possession	oFGA	1894	1897	all three game files agree on every attempt count	34 games
+2013	Georgetown	possession	oFGA	1599	1600	all three game files agree on every attempt count	31 games
+2013	Oklahoma	possession	oFGA	1759	1763	all three game files agree on every attempt count	31 games
+2013	Oregon	possession	oFGA	1881	1882	all three game files agree on every attempt count	34 games
+2013	Temple	possession	oFGA	1785	1786	all three game files agree on every attempt count	32 games
+2013	Villanova	possession	oFGA	1714	1715	all three game files agree on every attempt count	32 games
+2014	American	possession	oFGA	1568	1569	all three game files agree on every attempt count	32 games
+2014	Colorado	possession	oFGA	1925	1926	all three game files agree on every attempt count	34 games
+2014	Creighton	possession	oFGA	1871	1870	all three game files agree on every attempt count	33 games
+2014	Dayton	possession	oFGA	1725	1726	all three game files agree on every attempt count	33 games
+2014	Michigan State	possession	oFGA	1845	1844	all three game files agree on every attempt count	34 games
+2014	Nebraska	possession	oFGA	1617	1616	all three game files agree on every attempt count	31 games
+2014	Ohio State	possession	oFGA	1825	1824	all three game files agree on every attempt count	34 games
+2014	Oklahoma	possession	oFGA	1926	1925	all three game files agree on every attempt count	32 games
+2014	Syracuse	possession	oFGA	1575	1574	all three game files agree on every attempt count	32 games
+2014	Texas	possession	oFGA	1927	1929	all three game files agree on every attempt count	33 games
+2014	Villanova	possession	oFGA	1772	1771	all three game files agree on every attempt count	32 games
+2014	Virginia	possession	oFGA	1718	1719	all three game files agree on every attempt count	34 games
+2015	Albany	possession	oFGA	1599	1600	all three game files agree on every attempt count	32 games
+2015	Baylor	possession	oFGA	1715	1716	all three game files agree on every attempt count	32 games
+2015	Dayton	possession	oFGA	1737	1738	all three game files agree on every attempt count	33 games
+2015	Georgia	possession	oFGA	1825	1826	all three game files agree on every attempt count	32 games
+2015	Iowa State	possession	oFGA	2013	2012	all three game files agree on every attempt count	33 games
+2015	Louisville	possession	oFGA	1741	1740	all three game files agree on every attempt count	32 games
+2015	Northeastern	possession	oFGA	1904	1905	all three game files agree on every attempt count	34 games
+2015	Oklahoma	possession	oFGA	1887	1888	all three game files agree on every attempt count	32 games
+2015	VCU	possession	oFGA	1836	1835	all three game files agree on every attempt count	35 games
+2015	Wichita State	possession	oFGA	1497	1498	all three game files agree on every attempt count	31 games
+2015	Xavier	possession	oFGA	1860	1862	all three game files agree on every attempt count	34 games
+2016	Arizona	possession	oFGA	2008	2007	all three game files agree on every attempt count	33 games
+2016	Holy Cross	possession	oFGA	1756	1755	all three game files agree on every attempt count	33 games
+2016	Texas A&M	possession	oFGA	1929	1930	all three game files agree on every attempt count	34 games
+2016	UConn	possession	oFGA	1930	1931	all three game files agree on every attempt count	34 games
+2016	USC	possession	oFGA	2152	2153	all three game files agree on every attempt count	33 games
+2016	Wichita State	possession	oFGA	1515	1514	all three game files agree on every attempt count	31 games
+2017	Cincinnati	possession	oFGA	1858	1859	all three game files agree on every attempt count	34 games
+2017	Creighton	possession	oFGA	2008	2009	all three game files agree on every attempt count	33 games
+2017	Duke	possession	oFGA	2096	2097	all three game files agree on every attempt count	35 games
+2017	Florida	possession	oFGA	1846	1848	all three game files agree on every attempt count	32 games
+2017	Michigan	possession	oFGA	1877	1879	all three game files agree on every attempt count	35 games
+2017	Rhode Island	possession	oFGA	1758	1759	all three game files agree on every attempt count	33 games
+2017	Vanderbilt	possession	oFGA	1975	1976	all three game files agree on every attempt count	34 games
+2017	Virginia	possession	oFGA	1542	1543	all three game files agree on every attempt count	32 games
+2018	Alabama	possession	oFGA	1992	1991	all three game files agree on every attempt count	34 games
+2018	Arizona	possession	oFGA	1984	1985	all three game files agree on every attempt count	34 games
+2018	Houston	possession	oFGA	1773	1774	all three game files agree on every attempt count	33 games
+2018	Marshall	possession	oFGA	2194	2195	all three game files agree on every attempt count	33 games
+2018	Missouri	possession	oFGA	1846	1845	all three game files agree on every attempt count	31 games
+2018	Rhode Island	possession	oFGA	1671	1672	all three game files agree on every attempt count	32 games
+2018	Texas Tech	possession	oFGA	1780	1783	all three game files agree on every attempt count	33 games
+2019	Auburn	possession	oFGA	1799	1800	all three game files agree on every attempt count	34 games
+2019	Baylor	possession	oFGA	1762	1761	all three game files agree on every attempt count	32 games
+2019	Florida	possession	oFGA	1803	1804	all three game files agree on every attempt count	34 games
+2019	Montana	possession	oFGA	1737	1740	all three game files agree on every attempt count	32 games
+2019	Syracuse	possession	oFGA	1806	1807	all three game files agree on every attempt count	33 games
+2021	Liberty	possession	oFGA	1281	1282	all three game files agree on every attempt count	24 games
+2023	Auburn	possession	oFGA	1806	1807	all three game files agree on every attempt count	32 games
+2023	Duke	possession	oFGA	1955	1959	all three game files agree on every attempt count	34 games
+2023	Penn State	possession	oFGA	2050	2051	all three game files agree on every attempt count	35 games
+2024	Wagner	possession	oFGA	1562	1563	all three game files agree on every attempt count	29 games
+2025	Gonzaga	possession	oFGA	1982	1983	all three game files agree on every attempt count	33 games
+2025	Liberty	possession	oFGA	1804	1805	all three game files agree on every attempt count	31 games
+2025	Lipscomb	possession	oFGA	1931	1932	all three game files agree on every attempt count	32 games
+2025	Oregon	possession	oFGA	1977	1982	all three game files agree on every attempt count	33 games
+2026	Saint Mary's	possession	oFGA	1809	1808	all three game files agree on every attempt count	31 games
+2013	Iona	possession	oFTA	644	645	all three game files agree on every attempt count	33 games
+2013	Valparaiso	possession	oFTA	629	628	all three game files agree on every attempt count	32 games
+2014	Colorado	possession	oFTA	591	589	all three game files agree on every attempt count	34 games
+2014	Dayton	possession	oFTA	746	745	all three game files agree on every attempt count	33 games
+2014	VCU	possession	oFTA	720	719	all three game files agree on every attempt count	34 games
+2014	Villanova	possession	oFTA	684	685	all three game files agree on every attempt count	32 games
+2015	Kentucky	possession	oFTA	580	581	all three game files agree on every attempt count	34 games
+2015	New Mexico State	possession	oFTA	528	527	all three game files agree on every attempt count	31 games
+2015	Oklahoma State	possession	oFTA	657	660	all three game files agree on every attempt count	30 games
+2015	VCU	possession	oFTA	693	694	all three game files agree on every attempt count	35 games
+2017	Creighton	possession	oFTA	573	574	all three game files agree on every attempt count	33 games
+2017	Maryland	possession	oFTA	587	585	all three game files agree on every attempt count	31 games
+2017	Michigan	possession	oFTA	516	517	all three game files agree on every attempt count	35 games
+2018	Oklahoma	possession	oFTA	538	539	all three game files agree on every attempt count	31 games
+2019	Auburn	possession	oFTA	659	658	all three game files agree on every attempt count	34 games
+2019	Montana	possession	oFTA	643	644	all three game files agree on every attempt count	32 games
+2019	Murray State	possession	oFTA	498	499	all three game files agree on every attempt count	29 games
+2025	Mount St. Mary's	possession	oFTA	532	534	all three game files agree on every attempt count	33 games
+2014	Louisiana	shots	oFGA	1802	1801	scorebook correction	2014-03-02 USA box, ESPN 400502474
+2014	Louisiana	shots	oFGM	813	812	scorebook correction	2014-03-02 USA box, ESPN 400502474
+2014	Louisiana	shots	oScore	2363	2361	scorebook correction	2014-03-02 USA box, ESPN 400502474
+2025	Bryant	shots	FGA	2076	2077	scorebook correction	2025-03-15 Bryant and America East, ESPN 401745889
+2025	Bryant	possession	FGA	2076	2077	scorebook correction	2025-03-15 Bryant and America East, ESPN 401745889
+2025	Bryant	shots	FGM	938	939	scorebook correction	2025-03-15 Bryant and America East, ESPN 401745889
+2025	Bryant	shots	Score	2571	2573	scorebook correction	2025-03-15 Bryant and America East, ESPN 401745889
