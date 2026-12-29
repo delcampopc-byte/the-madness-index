@@ -4,7 +4,7 @@
     "overline": "NCAA TOURNAMENT MATCHUP ENGINE",
     "title_main": "THE MADNESS INDEX",
     "subtitle": "Head-to-head NCAA Tournament matchup engine",
-    "subtitle_highlight": "powered by advanced analytics."
+    "subtitle_highlight": "using Baseline MI, seed and résumé."
   },
   "core_profile_ui": {
     "title_label": "Battlefield",
@@ -17,7 +17,7 @@
     "sd_label": "SD",
     "breadth_label": "Breadth",
     "no_data_text": "No core battlefield data.",
-    "spread_tooltip": "Standard deviation of the battlefield across the tournament field. Larger spread means more separation between teams in this area.",
+    "spread_tooltip": "Standard deviation of this trait across the tournament field. Larger spread means more separation between teams in this area.",
     "score_tooltip": "Standardized team score in this battlefield. 0 = tournament average. Positive values are above average; negative values are below average.",
     "percentile_tooltip": "Approximate percentile of this battlefield score relative to the tournament field.",
     "points_tooltip": "Contribution of this battlefield to the internal efficiency foundation before breadth and résumé calibration.",
@@ -33,83 +33,23 @@
       "defense_domain": "Internal defensive efficiency built from def eFG suppression, DRB, forced turnovers, and opp FTR suppression.",
       "possession_domain": "Possession-level control and stability within the team profile.",
       "rebounding_domain": "Missed-shot control and second-chance environment.",
-      "adjem_stabilizer": "Overall efficiency margin signal used as a broad profile stabilizer."
+      "adjem_stabilizer": "The offensive and defensive signals combine to form the efficiency margin within Baseline MI."
     }
   },
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.39 (Build 53)",
-    "max_items": 10,
+    "badge": "Ver. 5.40 (Build 54)",
+    "max_items": 1,
     "items": [
       {
-        "build": "Build 53",
+        "build": "Build 54",
         "date": "2026-12-28",
         "bullets": [
-          "Updated historical team statistics across 15 tournaments. Recalculated matchups may give different picks.",
-          "Corrected six 2026 quadrant records and two ESPN schedule ranks. Earlier schedule ranks remain under review, especially 2024.",
-          "Scoring rules are unchanged. Use historical results for retrospective comparisons only."
-        ]
-      },
-      {
-        "build": "Build 52",
-        "date": "2026-12-28",
-        "bullets": [
-          "Enter the site and choose a tournament, two teams and a round before running a matchup.",
-          "Open the bracket and saved matchups from setup. Sandbox and First Four comparisons retain the original analysis tools.",
-          "Open the full scorecard and matchup log directly from Courtside. Existing shared links and saved matchups still work."
-        ]
-      },
-      {
-        "build": "Build 51",
-        "date": "2026-12-28",
-        "bullets": [
-          "Matchup now opens with both teams, the model pick and the five factors that explain it.",
-          "Preview a different pick, follow its path through the bracket and undo or save the scenario.",
-          "Open More for tournament fields, Field Leaders, the matchup log and the full scorecard."
-        ]
-      },
-      {
-        "build": "Build 49",
-        "date": "2026-12-22",
-        "bullets": [
-          "Switching team positions preserves the pick and explanation. Exact ties show Push everywhere.",
-          "Tournament Identity uses all eight core traits. Seed Fit compares only with earlier fields.",
-          "Profile Marks show the most severe flags first. Shared scores and the matchup log use the same scale as the verdict."
-        ]
-      },
-      {
-        "build": "Build 48",
-        "date": "2026-12-22",
-        "bullets": [
-          "Every season now uses Q1 through Q4 records to evaluate team résumés.",
-          "Profile Subtotal now shows the same calibrated baseline used in matchup scoring."
-        ]
-      },
-      {
-        "build": "Build 47",
-        "date": "2026-12-22",
-        "bullets": [
-          "Swapping teams now keeps each team’s score and the winner unchanged.",
-          "Foul Pressure gives more credit to the attack when the defense allows more free throws.",
-          "The quadrant résumé now treats a lower schedule rank as a tougher schedule."
-        ]
-      },
-      {
-        "build": "Build 46",
-        "date": "2026-12-22",
-        "bullets": [
-          "Choose an official tournament from 2011 through 2026, excluding 2020.",
-          "Each field is checked before comparison. Offline copies are labeled.",
-          "Manual uploads have been retired. The corrected turnover calculation and season data are included."
-        ]
-      },
-      {
-        "build": "Build 45",
-        "date": "2026-05-01",
-        "bullets": [
-          "Added a new feature called Field Leaders, which shows the top 3 teams per tournament in 6 identified categories.",
-          "Mobile is now fully optimized. Strongly recommended adding to homescreen for better visibility."
+          "Baseline MI, tournament seed and résumé determine each team’s score and estimated chance of winning.",
+          "Matchup volatility measures uncertainty about the winner. A 50/50 matchup scores 100.",
+          "The five interaction channels describe playing style. Their edges carry no scoring weight.",
+          "Updated team statistics across 15 tournaments. Schedule ranks before 2026 remain under review, especially 2024."
         ]
       }
     ]
@@ -117,237 +57,29 @@
   "volatility": {
     "copy": {
       "environment": {
-        "empty": "Run a matchup to populate the volatility environment.",
-        "stable": "Game control should closely reflect the teams' baseline strength.",
-        "low": "The flow of play should remain steady with only minor swings.",
-        "moderate": "Momentum and matchup pressure may begin to shift control in stretches.",
-        "high": "Extended runs and pressure points could tilt the balance of the game.",
-        "extreme": "Momentum swings and shot variance could repeatedly reshape the balance."
+        "empty": "Compare two teams to see how uncertain the pick is.",
+        "stable": "The model strongly favors one team.",
+        "low": "One team has a clear advantage.",
+        "moderate": "One team has the higher win probability, with some uncertainty remaining.",
+        "high": "Both teams have a meaningful chance to win.",
+        "extreme": "The win probabilities are closest to even in this range."
       },
-      "chaos_line": {
-        "empty": "Run a matchup to reveal the chaos line.",
-        "balanced": "Chaos line: balanced matchup • neither side shows a strong volatility ownership edge.",
-        "favors_a": "Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.",
-        "favors_b": "Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility."
+      "style": {
+        "empty": "Compare two teams to see their playing styles.",
+        "balanced": "The four style readings are balanced overall.",
+        "favors": "The four style readings lean toward {{team}} overall."
       }
     }
   },
   "verdict": {
     "metrics": {
-      "primary_text": {
-        "tiny_0_25": [
-          "{{WINNER}} holds the narrowest measurable edge over {{LOSER}} in a matchup that likely projects to stay within one or two key possessions.",
-          "{{WINNER}} sits just ahead of {{LOSER}} in a matchup where the separation is minimal and the contest projects as highly competitive.",
-          "The separation here is near-zero, with {{WINNER}} only marginally ahead of {{LOSER}}, and normal variance presenting enough to swing the outcome either way.",
-          "{{WINNER}} edges {{LOSER}} by the slimmest of margins, making this a matchup likely to be decided in the smallest stretches of the game.",
-          "{{WINNER}} enters only slightly ahead of {{LOSER}}, with the gap small enough that either side can seize control over the course of the game."
-        ],
-        "tiny_0_50": [
-          "The Madness Index shows a slight statistical lean toward {{WINNER}} over {{LOSER}}, but the separation is fragile and highly sensitive to game flow.",
-          "{{WINNER}} comes out barely ahead of {{LOSER}} in the model, though the margin is thin enough that a single swing factor can flip it.",
-          "This projects as a volatile matchup with only minimal separation where {{WINNER}} has a small edge, but it doesn’t travel well through variance.",
-          "The model leans {{WINNER}} but only by a small margin, so expect this to behave like a toss-up with a faint statistical tilt.",
-          "{{WINNER}} is the technical pick, yet the distance is modest enough that the game could swing in either direction."
-        ],
-        "tiny_0_75": [
-          "{{WINNER}} holds a narrow edge over {{LOSER}}, yet the matchup still projects as tightly contested over the course of the game.",
-          "{{WINNER}} grades out slightly stronger than {{LOSER}}, though the separation is not large enough to imply reliability.",
-          "There’s a modest statistical advantage for {{WINNER}}, but it’s the kind that can disappear fast if the game tilts in either direction.",
-          "{{WINNER}} carries the clearer case over {{LOSER}}, even if the gap remains thin and competitive.",
-          "The comparison favors {{WINNER}} over {{LOSER}}, but the distance between them stays modest from start to finish."
-        ],
-        "tiny_1_00": [
-          "{{WINNER}} enters with a defined but still narrow edge over {{LOSER}}, creating a competitive projection across forty minutes.",
-          "The matchup tilts toward {{WINNER}} against {{LOSER}}, though the advantage stops short of true separation.",
-          "The gap favors {{WINNER}}, though it remains close enough that the outcome is still sensitive to momentum and execution.",
-          "{{WINNER}} stands ahead of {{LOSER}} in this pairing, yet the gap remains within reach throughout the game.",
-          "{{WINNER}} projects in front of {{LOSER}}, even if the distance between them remains modest."
-        ],
-        "small_gap": [
-          "{{WINNER}} holds the clearer edge in this matchup, even if {{LOSER}} keeps it competitive into the final stretch.",
-          "This matchup leans toward {{WINNER}} against {{LOSER}}, yet the margin still invites momentum swings.",
-          "Across extended stretches, {{WINNER}} carries a slightly firmer foundation than {{LOSER}}, even if the gap is not wide.",
-          "If {{LOSER}} disrupts the rhythm early, the pressure shifts, but {{WINNER}} maintains the clearer advantage entering tip-off.",
-          "In this pairing, {{WINNER}} separates from {{LOSER}} in ways that should matter over forty minutes, though resistance is likely.",
-          "Across forty minutes, {{WINNER}} is positioned to outlast {{LOSER}}, though resistance should be expected.",
-          "The projection favors {{WINNER}} over {{LOSER}} with steady confidence, without dismissing the possibility of resistance."
-        ],
-        "medium_gap": [
-          "{{WINNER}} enters this matchup clearly ahead of {{LOSER}} and projects to control the tone from the outset.",
-          "{{WINNER}} enters this matchup with a strong enough edge to carry them past {{LOSER}} over the course of the game.",
-          "This matchup points firmly toward {{WINNER}} against {{LOSER}}, with sustained pressure shaping the flow.",
-          "While {{LOSER}} can compete in stretches, {{WINNER}} holds the stronger footing over the course of the game.",
-          "From opening possession through the final stretch, {{WINNER}} stands in front of {{LOSER}} with a defined edge.",
-          "{{WINNER}} stands well ahead of {{LOSER}} in overall profile strength, entering with a clearly defined advantage.",
-          "Across the full evaluation, {{WINNER}} separates meaningfully from {{LOSER}}, suggesting control over the broader game flow.",
-          "{{LOSER}} may generate competitive moments, but {{WINNER}} projects as the more stable and sustainable side.",
-          "The edge for {{WINNER}} over {{LOSER}} appears strong enough to hold across a complete performance."
-        ],
-        "large_gap": [
-          "{{WINNER}} enters with a commanding overall advantage compared to {{LOSER}}, creating a firmly tilted projection.",
-          "From the opening sequence onward, {{WINNER}} stands well ahead of {{LOSER}}.",
-          "{{WINNER}} holds a decisive edge in this matchup and is projected to finish clearly ahead of {{LOSER}}.",
-          "Across forty minutes, {{WINNER}} is expected to dictate the game against {{LOSER}}.",
-          "Even with competitive effort from {{LOSER}}, {{WINNER}} remains firmly in control entering this game.",
-          "The gap in this pairing points to {{WINNER}} separating from {{LOSER}} from tip to finish.",
-          "{{WINNER}} positions well above {{LOSER}} in the broader comparison, signaling a matchup that leans heavily in one direction.",
-          "The overall evaluation places {{WINNER}} comfortably ahead of {{LOSER}}, establishing strong control entering the game."
-        ],
-        "default": [
-          "This pairing between {{WINNER}} and {{LOSER}} projects as tightly contested from start to finish.",
-          "Neither {{WINNER}} nor {{LOSER}} enters with meaningful daylight between them.",
-          "Over the course of the game, {{WINNER}} and {{LOSER}} appear closely matched.",
-          "While {{WINNER}} is positioned slightly ahead of {{LOSER}}, the gap remains narrow.",
-          "In this matchup, {{WINNER}} and {{LOSER}} look capable of trading control across extended stretches.",
-          "{{WINNER}} and {{LOSER}} appear closely aligned in the overall comparison, with little meaningful separation detected.",
-          "The projection between {{WINNER}} and {{LOSER}} suggests a competitive environment where either side can assert control.",
-          "{{WINNER}} edges {{LOSER}} only marginally in the broader view, reinforcing the tight nature of the matchup.",
-          "Neither {{WINNER}} nor {{LOSER}} presents a decisive advantage, keeping expectations balanced.",
-          "The evaluation frames {{WINNER}} and {{LOSER}} as tightly grouped, pointing toward a game shaped by execution rather than clear disparity."
-        ]
-      },
-      "secondary_text": {
-        "tiny_0_25": [
-          "{{WINNER}} and {{LOSER}} counter each other’s strengths closely, leaving the outcome sensitive to small swings.",
-          "Both teams check similar boxes across key interactions, keeping the matchup fragile and variable.",
-          "The matchup remains fluid, with neither side exerting consistent leverage over the other.",
-          "Subtle differences appear, though neither profile clearly reshapes the game environment.",
-          "Neither {{WINNER}} nor {{LOSER}} holds a decisive stylistic advantage, placing added weight on shot-making and late-game execution."
-        ],
-        "tiny_0_50": [
-          "{{WINNER}} and {{LOSER}} counter each other’s strengths closely, leaving the outcome sensitive to small swings.",
-          "Both teams check similar boxes across key interactions, keeping the matchup fragile and variable.",
-          "Minor advantages surface for {{WINNER}}, but they are easily offset by {{LOSER}}’s counters.",
-          "The matchup remains fluid, with neither side exerting consistent leverage over the other.",
-          "Subtle differences appear, though neither profile clearly reshapes the game environment."
-        ],
-        "tiny_0_75": [
-          "{{WINNER}} and {{LOSER}} counter each other’s strengths closely, leaving the outcome sensitive to small swings.",
-          "Both teams check similar boxes across key interactions, keeping the matchup fragile and variable.",
-          "Minor advantages surface for {{WINNER}}, but they are easily offset by {{LOSER}}’s counters.",
-          "The matchup remains fluid, with neither side exerting consistent leverage over the other.",
-          "Subtle differences appear, though neither profile clearly reshapes the game environment."
-        ],
-        "tiny_1_00": [
-          "{{WINNER}} and {{LOSER}} counter each other’s strengths closely, leaving the outcome sensitive to small swings.",
-          "Both teams check similar boxes across key interactions, keeping the matchup fragile and variable.",
-          "Minor advantages surface for {{WINNER}}, but they are easily offset by {{LOSER}}’s counters.",
-          "The matchup remains fluid, with neither side exerting consistent leverage over the other.",
-          "Subtle differences appear, though neither profile clearly reshapes the game environment."
-        ],
-        "small_gap": [
-          "{{WINNER}} shows narrow advantages that matter if the game follows expected patterns.",
-        "Several small edges tilt toward {{WINNER}}, though {{LOSER}} retains viable counterpaths.",
-        "The matchup favors {{WINNER}} in specific areas, but outcomes remain sensitive to execution.",
-        "{{LOSER}} can resist portions of {{WINNER}}’s edge, keeping the game competitive.",
-        "Separation emerges in spots, though the overall structure remains contestable."
-        ],
-        "medium_gap": [
-          "{{WINNER}} holds advantages across multiple interaction points that begin to align.",
-        "The matchup tilts toward {{WINNER}} as several strengths reinforce one another.",
-        "{{LOSER}} faces increasing friction across key areas as the profiles diverge.",
-        "The balance of the game shifts toward {{WINNER}} as advantages compound.",
-        "{{WINNER}} is positioned to benefit from cleaner interaction pathways in this matchup."
-        ],
-        "large_gap": [
-          "{{WINNER}} benefits from advantages that align cleanly across the matchup.",
-        "{{LOSER}} has fewer effective counters as the profiles separate sharply.",
-        "The matchup structure favors {{WINNER}} across several interacting dimensions.",
-        "{{WINNER}} enters with multiple advantages that reinforce one another.",
-        "{{LOSER}} faces limited avenues to neutralize {{WINNER}}’s strengths."
-        ],
-        "default": [
-          "Both teams trade advantages in ways that keep the matchup open-ended.",
-        "The profiles intersect without clear leverage emerging for either side.",
-        "Strengths and weaknesses remain largely balanced across the matchup.",
-        "No single interaction clearly reshapes how the game is likely to unfold.",
-        "The matchup presents competing elements without a dominant throughline."
-        ]
-      },
-      "secondary_driver_phrases": {
-        "turnover_pressure": "turnover pressure and ball security",
-        "rebounding_pressure": "rebounding pressure and second-chance control",
-        "foul_pressure": "foul pressure and free-throw leverage",
-        "rim_access_pressure": "rim pressure and interior access",
-        "perimeter_variance_pressure": "perimeter variance and three-point pressure",
-        "mibs": "overall profile strength",
-        "breadth": "possession balance across the floor"
-      },
-      "secondary_dynamic": {
-        "case1": [
-          "The clearest separation appears in {{DRIVER_1}} and {{DRIVER_2}}.",
-          "This matchup shows its biggest differences in {{DRIVER_1}} and {{DRIVER_2}}."
-        ],
-        "case1_major3": [
-          "The clearest separation appears in {{DRIVER_1}} and {{DRIVER_2}}, with {{DRIVER_3}} also playing a meaningful role.",
-          "This matchup shows its biggest differences in {{DRIVER_1}} and {{DRIVER_2}}, while {{DRIVER_3}} further shapes the margin."
-        ],
-        "case2": [
-          "Some separation appears in {{DRIVER_1}} and {{DRIVER_2}}, though the overall profile remains fairly balanced.",
-          "There are differences in {{DRIVER_1}} and {{DRIVER_2}}, but the broader matchup still holds relatively even."
-        ],
-        "case2_major3": [
-          "Some separation appears in {{DRIVER_1}} and {{DRIVER_2}}, with {{DRIVER_3}} also in play, though the matchup overall remains tight.",
-          "There are differences in {{DRIVER_1}} and {{DRIVER_2}}, with {{DRIVER_3}} contributing, but the full profile still balances out."
-        ],
-        "case3": [
-          "The most noticeable difference comes in {{DRIVER_1}}, with overall profile strength accounting for the remaining gap.",
-          "The clearest distinction lies in {{DRIVER_1}}, while overall profile strength does the rest."
-        ],
-        "case4": [
-          "No single area clearly separates the teams, pointing to a balanced matchup.",
-          "With no strong differences in the key areas, this projects as tightly contested."
-        ]
-      },
+      "primary_text": "{{winner}} leads {{loser}} by {{gap}} MI.",
+      "explanation": "{{winner}} has a win probability of {{chance}}. {{advantage}}",
+      "push": "The unrounded scores are equal. Each team has a 50% chance to win.",
+      "back_text": "Baseline MI measures each team against its tournament field. MI weights that baseline, seed and résumé to get the final score. The score gap determines the win probabilities. The closer they are to 50%, the higher the volatility. All five interaction channels describe playing style only.",
       "disclaimer_line": [
-          "This predicted outcome reflects a model-based matchup analysis, is designed for entertainment purposes only, and does not indicate a guaranteed result."
-      ],
-      "back_text": {
-        "base": [
-          "The Baseline Madness Index measures each team’s underlying strength using possession-level performance across the full season.",
-          "Eight core possession battles shape the profile: shooting efficiency, rebounding, ball security, and foul pressure on both ends of the floor.",
-          "The résumé then calibrates how much trust to place in that profile, anchoring extreme signals toward the tournament field when results are less proven."
-        ],
-        "matchup": [
-          "The matchup-adjusted rating shows how those baseline profiles change when the two teams are evaluated against each other directly.",
-          "Five stylistic pressure channels — turnovers, rebounding, fouls, rim access, and perimeter variance — measure where one team can stress the other.",
-          "These pressures reshape the baseline comparison, revealing which team’s style gains leverage in this specific game environment."
-        ],
-        "gap": {
-          "tiny_0_25": [
-            "The ratings remain virtually aligned, with almost no measurable separation between the two profiles in this matchup.",
-            "At this margin, the comparison offers minimal structural distinction between the two teams."
-          ],
-          "tiny_0_50": [
-            "The profiles are still closely matched, with only slight separation emerging in this specific head-to-head context.",
-            "The comparison begins to show light differentiation, though overall alignment remains tight."
-          ],
-          "tiny_0_75": [
-            "Some separation is visible in the matchup view, though the overall profiles remain competitive against one another.",
-            "The head-to-head comparison introduces modest differentiation without creating clear structural distance."
-          ],
-          "tiny_1_00": [
-            "The gap shows noticeable but still limited separation between the two profiles in this matchup context.",
-            "There is emerging distinction in how the ratings compare, though the margin remains within a competitive range."
-          ],
-          "small_gap": [
-            "The modest gap reflects some differentiation, though the teams still compare closely in this matchup.",
-            "A small separation suggests one profile edges ahead without establishing clear dominance."
-          ],
-          "medium_gap": [
-            "The gap indicates meaningful separation, showing that the matchup context favors one profile more clearly.",
-            "This level of separation reflects noticeable divergence between how the two teams compare head-to-head."
-          ],
-          "large_gap": [
-            "The large gap reflects strong separation between the profiles, signaling high confidence in how the matchup favors one side.",
-            "Pronounced separation indicates that, while an outcome is never guaranteed, the matchup comparison strongly distinguishes the two teams."
-          ],
-          "default": [
-            "The gap between the ratings provides context for how clearly the matchup separates the two profiles.",
-            "The difference offers perspective on separation without implying certainty about the outcome."
-          ]
-        }
-      }
+        "Win probabilities are estimates. The MI gap measures the model’s advantage in index units. It does not predict a point margin."
+      ]
     }
   },
   "prematch": {
@@ -378,11 +110,11 @@
     "step2": "Teams",
     "step3": "Round + Run",
     "note": "Once a matchup is active, this briefing clears and the app shifts into analysis mode.",
-    "preview_caption": "After compare is run, the app will generate full scorecards, interaction leverage, and an explained lean in one direction or the other.",
+    "preview_caption": "Compare the model’s pick, win probabilities and matchup volatility. Explore five playing-style diagnostics separately.",
     "preview_title": "First time here?",
-    "preview_text": "Pick any two teams. Run Compare. The model will take a side — and show why.",
+    "preview_text": "Choose two teams and select Compare to see what drives the pick.",
     "preview_b1": "Lean: —  (pending matchup)",
-    "preview_b2": "Pressure profile: —  (pending matchup)",
+    "preview_b2": "Style diagnostics · Pending matchup",
     "preview_b3": "Identity read: —  (pending matchup)",
     "more_btn_closed": "What you'll get (optional)",
     "more_btn_open": "Hide details"
@@ -392,7 +124,7 @@
    "intro": {
     "eyebrow": "Matchup Brief",
     "title": "Build a matchup and reveal who has the edge.",
-    "lead": "The Madness Index compares two NCAA tournament teams using 24 different season-long metrics, including efficiency, résumé strength, and matchup-specific statistical interactions.",
+    "lead": "Baseline MI, tournament seed and résumé determine each team’s final score. The score difference gives the model’s win probabilities.",
     "secondary": "Run Compare to unlock the full breakdown."
   },
   "steps": [
@@ -404,21 +136,21 @@
     {
       "step": "2",
       "title": "Choose two teams to queue the matchup.",
-      "description": "Select one team for each side. The model automatically assigns Favorite and Cinderella based on seed unless overridden using Sandbox mode."
+      "description": "Select a team for each side. Favorite and Cinderella describe tournament roles. Either team can be the model pick."
     },
     {
       "step": "3",
       "title": "Run the matchup",
-      "description": "Click Compare to generate full scorecards, matchup pressure analysis, and a predicted lean."
+      "description": "Select Compare to see the projected winner, win probabilities and matchup volatility."
     }
   ],
   "outcome": {
     "title": "What unlocks after a matchup is run",
     "items": [
       "A side-by-side scorecard for each team.",
-      "A single Madness Index rating for each side.",
-      "Matchup pressure points that explain why one team has an edge.",
-      "A clear model lean and a grounded read of the matchup."
+      "A final score based on Baseline MI, seed and résumé.",
+      "Five diagnostic channels that compare playing styles.",
+      "Win probabilities and a 1–100 measure of uncertainty about the winner."
     ]
   },
   "cta": {
@@ -463,12 +195,12 @@
     "cind_profile_title": "Cinderella Core Traits Profile",
     "fav_profile_title": "Favorite Core Traits Profile",
     "explain_btn": "Explain",
-    "profile_subtotal": "Profile Subtotal",
+    "profile_subtotal": "Baseline MI",
     "identity_label": "Tournament Identity",
     "resume_label": "Résumé Context",
     "marks_label": "Profile Marks",
     "marks_subtitle": "Team profile diagnostics",
-    "madness_label": "Madness Index Rating",
+    "madness_label": "Final MI",
     "core_tile_header": "Explanation:",
     "marks_tile_header": "Explanation:",
     "identity_tile_header": "Explanation:",
@@ -489,14 +221,14 @@
     "howto_items": [
       "Each row corresponds to a single pressure channel.",
       "The edge pill shows which team holds the leverage in that channel, or if it’s essentially even.",
-      "The bar points toward the team with the advantage, regardless of seed or selection order.",
-      "Edges come from matchup-based adjustments, not just the raw team ratings — a strong unit can still be neutralized by a great counter.",
-      "The totals show the adjustment each team receives after résumé trust is applied."
+      "The bar points toward the team with the stronger reading in that channel.",
+      "Each edge compares one team’s strengths with the other team’s vulnerabilities.",
+      "The totals summarize pressure across the five channels after résumé scaling. They are separate from MI scores."
     ],
-    "howto_note": "Add each team’s adjustment to its Baseline MI to get its Matchup MI.",
+    "howto_note": "These five diagnostics do not change the score, pick or volatility.",
     "flip_tile": {
-      "front_hint": "Flip for channel guide",
-      "back_intro": "These five channels describe where one team can create directional matchup pressure. The front face shows who benefits; the back face explains how to interpret those edges.",
+      "front_hint": "Flip for style diagnostics",
+      "back_intro": "Each channel compares the teams in one area of play. These diagnostics do not change the pick, win probabilities or volatility.",
       "back_helper": "Tap again to return to the Interaction Channels."
     }
   },
@@ -520,31 +252,31 @@
     "push": { "label": "Push", "description": "Exact tie. Neither team has an edge." },
     "tiny_0_25": {
       "label": "Minimal lean",
-      "description": "The scores are close. Check the volatility meter separately."
+      "description": "The win probabilities are nearly even."
     },
     "tiny_0_50": {
       "label": "Very slight lean",
-      "description": "The edge exists, but it is extremely fragile."
+      "description": "The win probabilities are close."
     },
     "tiny_0_75": {
       "label": "Narrow lean",
-      "description": "A small statistical tilt with upset risk fully live."
+      "description": "Both teams have a meaningful chance to win."
     },
     "tiny_1_00": {
       "label": "Slim lean",
-      "description": "There is a measurable edge, but it can flip quickly."
+      "description": "The model gives one team a small advantage."
     },
     "small_gap": {
       "label": "Modest lean",
-      "description": "A modest edge, but upset risk remains possible."
+      "description": "One team has the higher estimated win probability."
     },
     "medium_gap": {
       "label": "Clear lean",
-      "description": "A defined edge, but not enough to dismiss variance."
+      "description": "The model clearly favors one team."
     },
     "large_gap": {
       "label": "Strong lean",
-      "description": "Significant separation that likely holds barring extreme disruption."
+      "description": "The model strongly favors one team."
     },
     "default": {
       "label": "Lean",
@@ -564,8 +296,8 @@
     "step3_label": "STEP 3: Select Round",
     "step4_label": "STEP 4: Run the Matchup",
     "role_mode_label": "Role Mode",
-    "role_mode_hint": "The app automatically assigns roles by seed specific to the matchup chosen.",
-    "role_auto": "Auto (by seed)",
+    "role_mode_hint": "Seed and round determine tournament roles. The roles have no scoring weight.",
+    "role_auto": "Auto (by seed and round)",
     "role_Afav": "Force Team A Favorite",
     "role_Bfav": "Force Team B Favorite",
     "compare_btn": "Compare Teams",
@@ -597,20 +329,14 @@
   },
 
   "score_build": {
-    "baseline": "Baseline MI",
-    "baseline_hint": "Team score before any adjustments",
+    "baseline": "Weighted baseline",
+    "baseline_hint": "Baseline MI after weighting",
 
-    "breadth_bonus": "Breadth Bonus",
-    "breadth_bonus_hint": "Bonus for total hits across Core Traits",
-
-    "effective_adj": "Interactions Adjustment",
-    "effective_adj_hint": "Driven by how each team's strengths and weaknesses interact.",
-
-    "total_adj": "Net Matchup Adjustment",
-    "total_adj_hint": "Combined effect of Interaction Channels and breadth bonus.",
+    "effective_adj": "Seed + résumé",
+    "effective_adj_hint": "Combined score contribution",
 
     "final": "Final MI",
-    "final_hint": ""
+    "final_hint": "Weighted baseline + seed + résumé"
   },
 
   "synthesis": {
@@ -636,37 +362,43 @@
       "term": "The Madness Index",
       "abbr": "",
       "category": "Overview",
-      "definition": "MI compares two teams using calibrated baselines and five matchup adjustments. The higher unrounded score wins. A zero difference is a Push. The displayed gap is in index units, not a predicted basketball margin."
+      "definition": "The model scores teams using Baseline MI, tournament seed and the continuous résumé index. The higher unrounded score wins the pick. A tie is a Push. The five interaction channels describe playing style only."
     },
     {
       "term": "Matchup Log",
       "abbr": "",
       "category": "Overview",
-      "definition": "A running record of evaluated matchups, capturing the teams, round context, and the system’s outputs at the time of analysis. It functions as an audit trail for recent comparisons."
+      "definition": "Recent comparisons saved on this device. Open a pairing to evaluate it using the current model. The tournament field and round identify the matchup."
     },
     {
       "term": "Sandbox Mode",
       "abbr": "",
       "category": "Overview",
-      "definition": "An alternate evaluation state that allows manual adjustments without treating the result as an official matchup outcome. It is used for testing inputs, edge cases, and “what-if” scenarios."
+      "definition": "Compare teams outside the usual bracket restrictions. The same three scoring inputs and volatility formula apply."
     },
     {
       "term": "Baseline MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "A team’s baseline matchup starting point before opponent-specific interaction effects are added. In the current engine, it begins with foundation, which is the team’s adjusted MI Efficiency Margin, then applies Résumé Base Trust to calibrate that raw baseline toward the field mean. So it is not just 'how good the team is', but 'how strong the team’s normalized internal profile is after structural adjustment and résumé calibration'."
+      "definition": "The baseline combines offense, defense and their separate breadth adjustments. Résumé trust scales the difference from the field mean. This score is the first of three inputs to Matchup MI."
     },
     {
       "term": "Matchup MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "A team’s final matchup score after adding opponent-specific interaction adjustments to Baseline MI. The interaction adjustment is also scaled by résumé-based interaction trust, so Matchup MI is the model’s final score for this exact pairing, not a general team power rating."
+      "definition": "The raw score is approximately 0.209463 × raw Baseline MI + 0.312808 × résumé index − 0.350569 × seed / 5. A lower seed number helps. Scores on screen equal raw values × 100. The model uses full precision before rounding."
     },
     {
       "term": "Madness Delta",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "Signed Delta equals the baseline difference plus the difference in applied matchup adjustments. Its sign selects the winner. The display shows the absolute gap in MI units. An exact tie is a Push."
+      "definition": "Subtract the second team’s final score from the first team’s score. The sign determines the pick. The displayed lead is the absolute difference in MI units. Divide the signed difference by 100 to recover the raw gap."
+    },
+    {
+      "term": "Win Probability",
+      "abbr": "",
+      "category": "Score Synthesis",
+      "definition": "Let L be the first team’s raw final score minus the second team’s. Its estimated chance to win is 1 / (1 + exp(−L)). The other team receives the remaining probability. The model uses unrounded scores."
     },
     {
       "term": "Offensive Rebounding",
@@ -732,31 +464,37 @@
       "term": "Volatility Meter",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A separate matchup-environment score from 1–100 created by equally weighting four normalized volatility drivers: tempo, 3-point environment, EPR environment, and extra scoring chances. It does not directly decide the winner; it describes how unstable or swing-prone the matchup environment is."
+      "definition": "How uncertain is the winner? For either team’s win probability p between 0 and 1, round 1 + 396 × p × (1 − p). A 50/50 game scores 100. A 90/10 game scores 37. The four style readings are separate diagnostics."
+    },
+    {
+      "term": "Team Style Volatility",
+      "abbr": "",
+      "category": "Volatility",
+      "definition": "Field Leaders ranks individual teams using pace, three-point reliance, possession efficiency and extra scoring chances. The matchup meter instead measures uncertainty about the winner from both teams’ win probabilities."
     },
     {
       "term": "Tempo",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A volatility driver built from both the average field-relative tempo level in the matchup and the tempo gap between the two teams. So it measures not just pace, but how much pace itself may destabilize the game environment."
+      "definition": "A style reading that combines the teams’ average tempo relative to the field with their difference in pace."
     },
     {
       "term": "3PT Dependence",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A volatility driver built from average 3-point rate, average share of points from 3, the gap in 3-point rate between teams, and a small 3P% modifier that only matters when the matchup is already high-volume from deep. So it is really a 3-point environment / reliance signal, not just simple dependence."
+      "definition": "A style reading that combines three-point attempt rate, scoring share from threes and the difference in attempt rates, with an accuracy modifier for high-volume matchups."
     },
     {
       "term": "Effective Possession Ratio",
       "abbr": "EPR",
       "category": "Volatility",
-      "definition": "A volatility driver built from the matchup’s average field-relative EPR and the gap between the teams’ EPR values. The engine inverts the average component, so weaker possession efficiency environments increase volatility."
+      "definition": "A style reading that combines the teams’ average field-relative EPR with the gap between them. Lower average possession efficiency raises the reading."
     },
     {
       "term": "Extra Scoring Chances/Game",
       "abbr": "SCPG",
       "category": "Volatility",
-      "definition": "A volatility driver built from average and gap values in extra scoring chances per game. Higher second-chance / extra-possession environments raise volatility."
+      "definition": "This compares the average number of extra scoring chances with the difference between the teams. It describes style only."
     },
     {
       "term": "Cinderella Credibility",
@@ -786,19 +524,19 @@
       "term": "Seed Fit",
       "abbr": "",
       "category": "Tournament Identities",
-      "definition": "Seed Fit compares Baseline MI with earlier teams at the same seed, measured in sample standard deviations. Positive values are above that average. Values between −0.25 and +0.25 are typical. The card shows the years and sample size. Seed Fit never changes a pick."
+      "definition": "Seed Fit compares Baseline MI with earlier teams at the same seed in sample standard deviations. Values from −0.25 to +0.25 are typical. Tournament seed affects the forecast directly. Seed Fit is a separate diagnostic."
     },
     {
       "term": "Tournament Identity Profile",
       "abbr": "",
       "category": "Tournament Identities",
-      "definition": "Seed, field rank, eight core traits and résumé trust describe each team’s profile. Starting in the Sweet 16, live roles also reflect the round and opponent seed. Mirror matchups compare the same metric for both teams. Identity does not change scores."
+      "definition": "Favorite and Cinderella describe how a team fits its tournament role. Round and seed help determine the comparison. The identity score is separate from the win probability and has no scoring weight."
     },
     {
       "term": "Résumé Context",
       "abbr": "",
       "category": "Résumé Context",
-      "definition": "MI compares each team with its tournament field. The résumé blends Q1 and Q2 win rates adjusted for sample size (30%), weighted quality wins (20%), avoiding Q3 and Q4 losses (25%), schedule rank and opponent mix (15%), and overall win percentage (10%). The resulting tier sets trust factors for the baseline, matchup adjustments and confidence."
+      "definition": "The résumé index combines Q1 and Q2 win rates adjusted for sample size (30%), weighted quality wins (20%), avoiding Q3 and Q4 losses (25%), schedule strength (15%) and overall win percentage (10%). It enters the forecast directly. Its tier also sets how much the baseline differs from the field mean."
     },
     {
       "term": "Résumé Tier",
@@ -858,37 +596,37 @@
       "term": "Channels Overview",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "These are directional, opponent-specific channels. They do not just ask, “Is Team A good at X?” They ask, “How much does Team A’s strength in X pressure Team B’s vulnerability in X, and how much does the reverse apply?” They are also gated by baseline difference, so interactions matter less in lopsided matchups."
+      "definition": "Perimeter variance, rim access, rebounding, turnover pressure and foul pressure compare strengths and vulnerabilities. The baseline gap and résumé trust scale the readings. Channel values never enter the final score, win probabilities or matchup volatility."
     },
     {
       "term": "Perimeter Variance",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that compares one team’s 3-point volume / scoring reliance against the opponent’s ability to limit opponent 3-point rate and accuracy. It is not merely “who shoots more threes,” but whether one side can impose a high-variance perimeter environment on the other."
+      "definition": "This diagnostic compares three-point volume and scoring share with the opponent’s three-point attempts and accuracy allowed. It describes a style matchup and has no direct effect on the volatility meter."
     },
     {
       "term": "Rim Access",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that compares one team’s interior access profile, which is driven by non-blocked 2-point creation, 2-point scoring share, and eFG support, against the opponent’s rim protection and interior shot suppression."
+      "definition": "This diagnostic compares shooting on unblocked twos, scoring share from twos and effective field goal percentage with the opponent’s blocks and shooting defense."
     },
     {
       "term": "Turnover Pressure",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that combines one team’s turnover-forcing ability with the opponent’s turnover vulnerability. In the engine, pressure side includes forced-turnover proxies and steal pressure, while vulnerability side includes the opponent’s turnover rate and assist/possession shape."
+      "definition": "This diagnostic compares forced turnovers, steals and opponent assists per possession with the other team’s turnover and assist-related rates. The separate turnover traits in Baseline MI still count toward the forecast."
     },
     {
       "term": "Rebounding Pressure",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that compares one team’s offensive rebounding pressure against the opponent’s defensive rebounding resistance. It models extra-possession stress at the glass, not general rebounding quality in isolation."
+      "definition": "This diagnostic compares each team’s offensive rebounding with the other team’s defensive rebounding. The difference shows who has the stronger second-chance profile."
     },
     {
       "term": "Foul Pressure",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "An interaction channel that compares one team’s free-throw drawing profile against the opponent’s foul-discipline vulnerability. In the engine it blends free-throw rate and FT scoring share on the offensive side with the free throws allowed per field goal attempt by the opposing defense."
+      "definition": "This diagnostic compares how often each team gets to the line and how much it scores there with the free throws the opposing defense allows."
     },
     {
       "term": "",
@@ -972,15 +710,15 @@
   },
   "back": {
     "formula": {
-      "card": "Each Madness Index score starts from MI_base, a blend of Core Traits, Breadth, and Résumé Context. Matchup-specific interaction leverage is added on top to get MI_matchup."
+      "card": "The final score combines weighted Baseline MI, tournament seed and the résumé index. The five interaction channels are diagnostics only."
     },
     "core": {
       "card": "Core Traits measure who a team is possession-to-possession: offensive efficiency, defensive efficiency, shooting quality, and possession control.",
       "tile": "This tile shows each core stat, how it grades versus the 64-team field, and how much weight it carries in the Core composite."
     },
     "breadth": {
-      "card": "Breadth rewards teams that are strong in multiple core areas at once rather than leaning on a single spike. More overlapping strengths create a larger Breadth bonus.",
-      "tile": "The Breadth summary highlights how many core metrics clear the above-average threshold and how much bonus that coverage adds."
+      "card": "Breadth measures how evenly a team performs across four offensive traits and four defensive traits. The model calculates each side separately within Baseline MI.",
+      "tile": "Each breadth value reflects the spread of four standardized traits. More even performance produces a higher value."
     },
     "marks": {
       "card": "Profile Marks are diagnostic flags. They do not change the score directly, but they reveal structural strengths or vulnerabilities that may matter in specific matchups.",
@@ -1242,28 +980,28 @@
       "mi_off_eff_base": {
         "label": "Offensive Signal",
         "bands": {
-          "strong_positive": "This team brings a strong offensive signal into the game, with its base possession profile creating real scoring pressure before matchup effects are even applied.",
+          "strong_positive": "The four offensive traits combine for a strong contribution to the baseline.",
           "positive": "This team carries a positive offensive signal, giving it a workable scoring foundation across its core offensive drivers.",
           "neutral": "The offensive signal is fairly neutral, so this side is not bringing a clear built-in scoring push from its base possession profile alone.",
-          "negative": "The offensive signal is below field level, meaning this team starts from a weaker scoring foundation before any matchup-specific lift shows up.",
+          "negative": "The weighted offensive traits fall below the field average.",
           "strong_negative": "This team enters with a clearly negative offensive signal, leaving its scoring profile under real pressure at the foundation level."
         }
       },
       "mi_def_eff_base": {
         "label": "Defensive Signal",
         "bands": {
-          "strong_positive": "This team carries a strong defensive signal, giving it multiple ways to make offense harder before matchup effects are layered in.",
+          "strong_positive": "The four defensive traits combine for a strong contribution to the baseline.",
           "positive": "The defensive signal is positive, pointing to a base profile that can hold up and force tougher possessions.",
           "neutral": "The defensive signal is close to neutral, so the profile does not start with a major built-in edge in controlling opponent offense.",
           "negative": "The defensive signal is below field level, which means opponents are more likely to find workable offense against the base profile.",
-          "strong_negative": "This team comes in with a clearly negative defensive signal, leaving the foundation vulnerable before matchup-specific resistance can help."
+          "strong_negative": "The weighted defensive traits fall well below the field average."
         }
       },
       "mi_eff_margin_base": {
         "label": "Combined Margin",
         "bands": {
           "strong_positive": "Taken together, the offensive and defensive signals produce a strong combined margin, giving this team a sturdy possession-level base profile.",
-          "positive": "The combined margin is positive, so this team starts from the stronger overall possession base.",
+          "positive": "The combined offensive and defensive signals are above the field average.",
           "neutral": "The combined margin sits near the middle, leaving the broader possession foundation relatively balanced.",
           "negative": "The combined margin is negative, so this team begins from a weaker overall possession base than the field average.",
           "strong_negative": "The combined margin is clearly negative, showing a possession-level foundation that gives back too much ground before other layers of the model step in."
@@ -1278,31 +1016,8 @@
     }
   },
   "breadth_explain": {
-    "template": "{{team}}’s breadth score reflects {{summary}}. {{support}}",
-    "fallback_template": "{{team}} shows a narrow core profile with limited overlap across efficiency, shooting, and possession stability.",
-    "lanes": {
-      "efficiency": {
-        "0": "no consistent advantage in overall efficiency",
-        "1": "a modest efficiency edge in one or two areas",
-        "2plus": "stacked efficiency strengths across multiple metrics"
-      },
-      "shooting": {
-        "0": "no clear shooting advantage versus the field",
-        "1": "at least one above-average shooting angle",
-        "2plus": "multiple strong shooting levers that travel well"
-      },
-      "possession": {
-        "0": "no meaningful possession-control edge",
-        "1": "a basic possession-control cushion",
-        "2plus": "strong possession stability through EPR and turnover management"
-      }
-    },
-    "support_phrases": {
-      "high": "With this many overlapping hits, the profile tends to hold up even when one area is off on a given night.",
-      "medium": "The breadth is good enough to survive most matchups, but extreme opponents can still drag the game into narrow territory.",
-      "low": "With limited overlap, this team leans heavily on its primary strengths and can feel brittle when those are taken away.",
-      "none": "Without notable breadth, this profile is highly dependent on matchup and game script."
-    }
+    "template": "{{team}}’s offensive and defensive breadth measure the spread of four traits on each side of the ball. More even ratings raise that side’s contribution to Baseline MI.",
+    "fallback_template": "Breadth measures how evenly {{team}} performs across its offensive and defensive traits."
   },
   "marks_explain": {
     "template_some": "{{team}} currently carries {{summary}}. {{details}} {{impact}}",
@@ -1335,644 +1050,263 @@
   "identity_explain": {
     "CIS": {
       "b0_25": {
-        "text": "{{team}} shows minimal surprise signal. The profile largely aligns with baseline expectations, indicating that unexpected elements carry little weight in how the team is currently interpreted."
+        "text": "{{team}} has a limited Cinderella profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b26_50": {
-        "text": "{{team}} reflects a light surprise signal. Some indicators suggest mild deviation from expectation, but this lens remains secondary within the overall profile."
+        "text": "{{team}} has a moderate Cinderella profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b51_85": {
-        "text": "{{team}} presents a clear surprise signal. Several indicators diverge from expectation, making unexpected performance a meaningful factor in current interpretation."
+        "text": "{{team}} has a strong Cinderella profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b86_100": {
-        "text": "{{team}} exhibits a dominant surprise signal. The profile strongly reflects outcomes that differ from expectation, with this lens guiding much of the team’s interpretation."
+        "text": "{{team}} has a very strong Cinderella profile. This reading describes the team’s position in the field. It does not change the pick."
       }
     },
     "FAS": {
       "b0_25": {
-        "text": "{{team}} shows minimal safety signal. The profile offers little evidence that expectations have been held, limiting the role of assumed reliability in interpretation."
+        "text": "{{team}} has a limited favorite profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b26_50": {
-        "text": "{{team}} reflects a light safety signal. Some expectations have been met, though alignment remains partial and plays a restrained role in the profile."
+        "text": "{{team}} has a moderate favorite profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b51_85": {
-        "text": "{{team}} presents a strong safety signal. Performance has largely met expectation, making reliability a meaningful lens in how the team is currently viewed."
+        "text": "{{team}} has a strong favorite profile. This reading describes the team’s position in the field. It does not change the pick."
       },
       "b86_100": {
-        "text": "{{team}} exhibits a dominant safety signal. Expectations have been consistently met and reinforced, placing reliability at the center of interpretation."
+        "text": "{{team}} has a very strong favorite profile. This reading describes the team’s position in the field. It does not change the pick."
       }
     },
     "LCI": {
       "b0_25": {
-        "text": "{{team}} shows minimal reinforcement of earlier surprise. Initial unexpected indicators lack sustained confirmation, limiting their credibility within the current profile."
+        "text": "{{team}} has a limited Cinderella profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b26_50": {
-        "text": "{{team}} reflects light reinforcement of earlier surprise. Some confirmation is present, though credibility remains modest and situational."
+        "text": "{{team}} has a moderate Cinderella profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b51_85": {
-        "text": "{{team}} presents a strongly reinforced surprise signal. Continued confirmation has validated this lens as a meaningful part of the team’s interpretation."
+        "text": "{{team}} has a strong Cinderella profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b86_100": {
-        "text": "{{team}} exhibits a dominantly reinforced surprise signal. Sustained validation firmly establishes this lens as a central component of the profile."
+        "text": "{{team}} has a very strong Cinderella profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       }
     },
     "LFI": {
       "b0_25": {
-        "text": "{{team}} shows minimal reinforcement of expected safety. Indicators of authority lack confirmation, limiting the credibility of reliability within the profile."
+        "text": "{{team}} has a limited favorite profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b26_50": {
-        "text": "{{team}} reflects light reinforcement of expected safety. Some validation is present, though authority remains only partially confirmed."
+        "text": "{{team}} has a moderate favorite profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b51_85": {
-        "text": "{{team}} presents a strongly reinforced safety signal. Continued confirmation has validated expected authority as a meaningful interpretive lens."
+        "text": "{{team}} has a strong favorite profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       },
       "b86_100": {
-        "text": "{{team}} exhibits a dominantly reinforced safety signal. Sustained confirmation firmly establishes expected authority and reliability within the profile."
+        "text": "{{team}} has a very strong favorite profile. The selected round and opposing seed help shape this reading. It does not change the pick."
       }
     }
   },
   "madness_explain": {
-    "template": "{{team}}’s Madness Index sits in {{mi_tier}} for this matchup. {{role_clause}} {{gap_clause}} {{round_clause}}",
-    "fallback_template": "{{team}}’s Madness Index does not show a meaningful edge in either direction for this matchup.",
-    "mi_tiers": {
-      "Top": "the very top tier of the field for this round",
-      "High": "a clearly favorable tier versus most of the bracket",
-      "Solid": "a solid, above-field baseline",
-      "Balanced": "a roughly field-average tier",
-      "Low": "a vulnerable tier that leans on matchup help",
-      "Fragile": "a fragile tier that often needs chaos to break through"
-    },
-    "role_phrases": {
-      "Favorite": "The model treats this side as the functional favorite once all matchup adjustments are applied.",
-      "Cinderella": "The model reads this as a live Cinderella profile — capable of punching up when the matchup cooperates.",
-      "Neutral": "The model doesn’t see a clear favorite; both sides live in roughly the same tier.",
-      "Auto": "Role mode is auto-assigned by seed, but the scoring still reflects pure matchup behavior rather than committee seeding."
-    },
-    "gap_phrases": {
-      "Major": "The MI_gap is substantial; it usually takes extreme shot variance or foul trouble to flip a game like this.",
-      "Moderate": "The MI_gap is meaningful but still in the range where game script, whistle, or shooting luck can swing it.",
-      "Thin": "The MI_gap is thin enough that this plays like a true coin flip.",
-      "None": "With almost no MI_gap, this is effectively a pick’em; bracket context and personal risk tolerance matter more than the raw number."
-    },
-    "round_phrases": {
-      "R64": "In the Round of 64, these edges mostly translate into upset insulation or upset risk.",
-      "R32": "By the Round of 32, the remaining field is stronger, so edges tighten and interaction leverage matters more.",
-      "S16": "In the Sweet 16, structural strengths and weaknesses tend to show up more reliably over 40 minutes.",
-      "E8": "In the Elite Eight, a strong MI tier often reflects both quality and survivor bias from earlier rounds.",
-      "F4": "Final Four matchups exaggerate tiny gaps; any edge here is real but not deterministic.",
-      "First4": "In the First Four, this is best read as a play-in environment: early-round pressure, but without a true favorite-versus-Cinderella identity lens.",
-      "Champ": "In the title game, the Madness Index behaves more like a probability nudge than a guarantee."
-    },
-    "driver_phrases": {
-      "core_led": "Most of the score comes from core efficiency and breadth rather than matchup quirks.",
-      "resume_led": "Résumé context adds a meaningful credibility nudge on top of the underlying efficiency profile.",
-      "interaction_led": "Most of the edge is driven by matchup-specific interactions where their strengths line up cleanly against the opponent’s weaknesses.",
-      "balanced": "The score reflects a fairly even blend of core profile, résumé context, and matchup interaction leverage."
-    }
+    "template": "{{team}} has a final score of {{score}} MI and a win probability of {{probability}}. The score combines weighted Baseline MI, seed and résumé.",
+    "fallback_template": "The score combines weighted Baseline MI, seed and résumé."
   },
   "interactions_console": {
-  "meta": {
-    "team_tokens": {
-      "a": "{{TEAM_A}}",
-      "b": "{{TEAM_B}}"
-    },
-    "defaults": {
-      "pair_count_default": 1,
-      "pair_count_if_top_driver": 2,
-      "pair_count_if_strength_at_least": "thin",
-      "matchup_anchor_required": true,
-      "ambiguity_required": true
-    }
-  },
-
-  "channels": {
-    "three_pt_tension": {
-      "label": "Perimeter Pressure",
-      "pov": "constraint",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_A}}’s closeout discipline can make it harder for {{TEAM_B}} to find clean perimeter looks and sustain shooting rhythm.",
-              "When {{TEAM_B}}’s perimeter approach meets {{TEAM_A}}’s contest profile, outside attempts may become more crowded and less rhythmic."
-            ],
-            "s2": [
-              "That shift can push {{TEAM_B}} toward lower-comfort attempts, reducing the payoff of its preferred offensive identity.",
-              "Over possessions, shot selection may drift away from {{TEAM_B}}’s most efficient perimeter outcomes."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_A}} can narrow the margin for error on the perimeter, making rhythm threes harder for {{TEAM_B}} to access consistently.",
-              "When {{TEAM_A}}’s perimeter coverage meets {{TEAM_B}}’s shooting profile, outside looks can arrive with less balance and timing."
-            ],
-            "s2": [
-              "That pressure can push {{TEAM_B}} toward more improvised perimeter attempts as {{TEAM_A}} keeps recovery angles intact.",
-              "Across possessions, {{TEAM_A}} may subtly influence how confidently {{TEAM_B}} steps into catch-and-shoot chances."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_B}}’s closeout discipline can make it harder for {{TEAM_A}} to find clean perimeter looks and sustain shooting rhythm.",
-      "When {{TEAM_A}}’s perimeter approach meets {{TEAM_B}}’s contest profile, outside attempts may become more crowded and less rhythmic."
-            ],
-            "s2": ["That shift can push {{TEAM_A}} toward lower-comfort attempts, reducing the payoff of its preferred offensive identity.",
-      "Over possessions, shot selection may drift away from {{TEAM_A}}’s most efficient perimeter outcomes."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_B}} can narrow the margin for error on the perimeter, making rhythm threes harder for {{TEAM_A}} to access consistently.",
-      "When {{TEAM_B}}’s perimeter coverage meets {{TEAM_A}}’s shooting profile, outside looks can arrive with less balance and timing."
-            ],
-            "s2": [
-              "That pressure can push {{TEAM_A}} toward more improvised perimeter attempts as {{TEAM_B}} keeps recovery angles intact.",
-      "Across possessions, {{TEAM_B}} may subtly influence how confidently {{TEAM_A}} steps into catch-and-shoot chances."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} appear closely matched in how perimeter looks are created and contested, making arc outcomes more execution-dependent than profile-driven.",
-      "When {{TEAM_A}}’s perimeter approach meets {{TEAM_B}}’s closeout structure (and vice versa), neither side projects a built-in three-point separation in this specific pairing."
-            ], 
-            "s2": ["That balance can keep perimeter scoring from tilting structurally toward either {{TEAM_A}} or {{TEAM_B}}, with short-run rhythm potentially carrying extra weight in this head-to-head context.",
-      "If the arc becomes decisive here, it may reflect timing and shot selection within this pairing rather than a consistent mismatch between {{TEAM_A}} and {{TEAM_B}}."
-            ]
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may neutralize each other’s perimeter identity enough that clean looks come and go without a sustained advantage from either side.",
-      "Against each other’s specific profiles, {{TEAM_A}} and {{TEAM_B}} can trade perimeter pressure in ways that keep three-point leverage from settling into a clear direction."
-                  ], 
-            "s2": ["That dynamic can shift emphasis toward possession quality and secondary creation for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If one side gains perimeter control here, it may come from in-game adjustments rather than an inherent edge for {{TEAM_A}} or {{TEAM_B}} in this interaction."
-            ]
-        }
-      }
-    }
-  },
-    "ft_pressure": {
-      "label": "Whistle Bias",
-      "pov": "imposition",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "Against {{TEAM_B}}’s defensive tendencies, {{TEAM_A}} may be positioned to convert pressure into frequent contact and sustained foul stress.",
-              "In this head-to-head context, {{TEAM_A}}’s ability to draw contact can put {{TEAM_B}} in more defensive decision pressure than usual."
-            ],
-            "s2": [
-              "As possessions tighten, that dynamic can create scoring equity for {{TEAM_A}} even when clean looks are limited.",
-              "If contact accumulates, {{TEAM_B}} may be forced into more conservative defense, changing how {{TEAM_A}} can attack."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_A}} can generate enough downhill contact to test how {{TEAM_B}} manages fouls across defensive possessions.",
-              "When {{TEAM_A}}’s attacking lanes meet {{TEAM_B}}’s defensive habits, free-throw pressure can quietly accumulate."
-            ],
-            "s2": [
-              "That contact profile can keep {{TEAM_A}} productive even if shot efficiency fluctuates against {{TEAM_B}}.",
-              "If whistles stack up, {{TEAM_B}} may adjust its aggression level, opening different driving windows for {{TEAM_A}}."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "Against {{TEAM_A}}’s defensive tendencies, {{TEAM_B}} may be positioned to convert pressure into frequent contact and sustained foul stress.",
-      "In this head-to-head context, {{TEAM_B}}’s ability to draw contact can put {{TEAM_A}} in more defensive decision pressure than usual."
-            ],
-            "s2": [
-              "As possessions tighten, that dynamic can create scoring equity for {{TEAM_B}} even when clean looks are limited.",
-      "If contact accumulates, {{TEAM_A}} may be forced into more conservative defense, changing how {{TEAM_B}} can attack."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_B}} can generate enough downhill contact to test how {{TEAM_A}} manages fouls across defensive possessions.",
-      "When {{TEAM_B}}’s attacking lanes meet {{TEAM_A}}’s defensive habits, free-throw pressure can quietly accumulate."
-            ],
-            "s2": [
-              "That contact profile can keep {{TEAM_B}} productive even if shot efficiency fluctuates against {{TEAM_A}}.",
-      "If whistles stack up, {{TEAM_A}} may adjust its aggression level, opening different driving windows for {{TEAM_B}}."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-             "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} project similar leverage in how contact is created and absorbed, making free-throw impact more situational within this specific pairing.",
-      "When {{TEAM_A}}’s pressure meets {{TEAM_B}}’s foul discipline (and vice versa), neither side appears positioned to generate a consistent line-based advantage in this head-to-head context."], 
-             "s2": ["That balance can keep scoring equity tied more closely to shot quality and possession execution for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If foul pressure becomes decisive here, it may reflect game texture and tactical choices rather than a built-in contact mismatch between {{TEAM_A}} and {{TEAM_B}}."
-          ] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may trade stretches of contact advantage without either side sustaining foul-driven control across the game.",
-      "Against each other’s tendencies, {{TEAM_A}} and {{TEAM_B}} can keep whistle leverage from becoming a stable scoring outlet for either team in this matchup."], "s2": [] }
-        }
+    "meta": {
+      "team_tokens": {
+        "a": "{{TEAM_A}}",
+        "b": "{{TEAM_B}}"
+      },
+      "defaults": {
+        "pair_count_default": 1,
+        "pair_count_if_top_driver": 2,
+        "pair_count_if_strength_at_least": "thin",
+        "matchup_anchor_required": true,
+        "ambiguity_required": true
       }
     },
-
-    "paint_tension": {
-      "label": "Rim Access",
-      "pov": "constraint",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_A}} can make interior access less available, removing the easy finishes {{TEAM_B}} often depends on when actions break down.",
-              "When {{TEAM_B}}’s rim-oriented pressure runs into {{TEAM_A}}’s interior resistance, paint efficiency may be harder to sustain."
-            ],
-            "s2": [
-              "As rim access tightens, {{TEAM_B}} may be pushed outward into attempts that fall outside its preferred scoring profile.",
-              "That constraint can narrow {{TEAM_B}}’s bailout options and increase reliance on tougher shot outcomes."
-            ]
+    "channels": {
+      "three_pt_tension": {
+        "label": "Perimeter Variance",
+        "cases": {
+          "a_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} has the edge over {{TEAM_B}} on the perimeter."
+              ],
+              "s2": [
+                "The comparison weighs how often teams shoot and score from three against the volume and accuracy their opponents allow."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_A}}’s interior presence can compress space, making paint touches more contested for {{TEAM_B}}.",
-              "When {{TEAM_B}} looks to establish inside scoring, {{TEAM_A}} can make those entries arrive under heavier resistance."
-            ],
-            "s2": [
-              "As interior paths tighten, {{TEAM_B}} may be redirected toward secondary options rather than direct rim pressure against {{TEAM_A}}.",
-              "That constraint can change how {{TEAM_B}} sequences its offense when early paint reads aren’t available."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_B}} can make interior access less available, removing the easy finishes {{TEAM_A}} often depends on when actions break down.",
-      "When {{TEAM_A}}’s rim-oriented pressure runs into {{TEAM_B}}’s interior resistance, paint efficiency may be harder to sustain."
-            ],
-            "s2": [
-              "As rim access tightens, {{TEAM_A}} may be pushed outward into attempts that fall outside its preferred scoring profile.",
-      "That constraint can narrow {{TEAM_A}}’s bailout options and increase reliance on tougher shot outcomes."
-            ]
+          "b_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_B}} has the edge over {{TEAM_A}} on the perimeter."
+              ],
+              "s2": [
+                "The comparison weighs how often teams shoot and score from three against the volume and accuracy their opponents allow."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_B}}’s interior presence can compress space, making paint touches more contested for {{TEAM_A}}.",
-      "When {{TEAM_A}} looks to establish inside scoring, {{TEAM_B}} can make those entries arrive under heavier resistance."
-            ],
-            "s2": [
-              "As interior paths tighten, {{TEAM_A}} may be redirected toward secondary options rather than direct rim pressure against {{TEAM_B}}.",
-      "That constraint can change how {{TEAM_A}} sequences its offense when early paint reads aren’t available."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} look relatively matched in rim access and interior resistance, making paint outcomes more dependent on finishing and timing within this specific pairing.",
-      "When {{TEAM_A}}’s interior approach meets {{TEAM_B}}’s rim deterrence (and vice versa), neither side projects a clear paint-based separation in this head-to-head context."], 
-            "s2": ["That balance can keep shot geography from tilting heavily toward either {{TEAM_A}} or {{TEAM_B}}, elevating the importance of secondary creation paths in this matchup.",
-      "If interior scoring separates here, it may reflect sequencing and conversion rather than a consistent profile mismatch between {{TEAM_A}} and {{TEAM_B}} in this interaction."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may contest the rim at similar levels, keeping paint touches valuable but not reliably advantaged for either side in this matchup.",
-      "Against each other’s interior profiles, {{TEAM_A}} and {{TEAM_B}} can trade stretches of rim success without a stable paint edge emerging in this interaction."], 
-            "s2": ["That dynamic can push both {{TEAM_A}} and {{TEAM_B}} to win possessions through shot selection and movement rather than interior dominance in this matchup.",
-      "If one team gains paint control here, it may come from tactical adjustments rather than an inherent mismatch for {{TEAM_A}} or {{TEAM_B}} in this pairing."] 
+          "even": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} and {{TEAM_B}} are even on the perimeter."
+              ],
+              "s2": [
+                "The comparison weighs how often teams shoot and score from three against the volume and accuracy their opponents allow."
+              ]
+            }
           }
         }
-      }
-    },
-
-    "turnover_pressure": {
-      "label": "Possession Security",
-      "pov": "imposition",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "When {{TEAM_A}}’s disruption profile meets {{TEAM_B}}’s ball-handling tendencies, early pressure may prevent {{TEAM_B}} from settling into its preferred structure.",
-              "In this pairing, {{TEAM_A}} can create enough defensive activity to speed {{TEAM_B}} into earlier decisions than it wants."
-            ],
-            "s2": [
-              "That can shift possession value toward reaction and short-clock execution for {{TEAM_B}}, rather than extended half-court comfort against {{TEAM_A}}.",
-              "If empty possessions show up, {{TEAM_A}} can find scoring chances without needing perfect shot-making against {{TEAM_B}}."
-            ]
+      },
+      "ft_pressure": {
+        "label": "Foul Pressure",
+        "cases": {
+          "a_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} has the edge over {{TEAM_B}} on free throws."
+              ],
+              "s2": [
+                "It compares each offense’s trips to the line and share of points from free throws with the opponent’s foul rate."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_A}} can apply enough ball pressure to disrupt how comfortably {{TEAM_B}} initiates offense.",
-              "When {{TEAM_A}}’s activity level meets {{TEAM_B}}’s handling profile, possessions can feel rushed earlier than planned."
-            ],
-            "s2": [
-              "That tempo stress can shift {{TEAM_B}} into quicker decisions, reducing time to fully organize against {{TEAM_A}}.",
-              "If mistakes surface, {{TEAM_A}} can benefit from shortened possessions without changing its own shot selection."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "When {{TEAM_B}}’s disruption profile meets {{TEAM_A}}’s ball-handling tendencies, early pressure may prevent {{TEAM_A}} from settling into its preferred structure.",
-      "In this pairing, {{TEAM_B}} can create enough defensive activity to speed {{TEAM_A}} into earlier decisions than it wants."
-            ],
-            "s2": [
-              "That can shift possession value toward reaction and short-clock execution for {{TEAM_A}}, rather than extended half-court comfort against {{TEAM_B}}.",
-      "If empty possessions show up, {{TEAM_B}} can find scoring chances without needing perfect shot-making against {{TEAM_A}}."
-            ]
+          "b_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_B}} has the edge over {{TEAM_A}} on free throws."
+              ],
+              "s2": [
+                "It compares each offense’s trips to the line and share of points from free throws with the opponent’s foul rate."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_B}} can apply enough ball pressure to disrupt how comfortably {{TEAM_A}} initiates offense.",
-      "When {{TEAM_B}}’s activity level meets {{TEAM_A}}’s handling profile, possessions can feel rushed earlier than planned."
-            ],
-            "s2": [
-              "That tempo stress can shift {{TEAM_A}} into quicker decisions, reducing time to fully organize against {{TEAM_B}}.",
-      "If mistakes surface, {{TEAM_B}} can benefit from shortened possessions without changing its own shot selection."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} appear closely matched in disruption and ball security, making the possession battle more sequence-dependent within this specific pairing.",
-      "When {{TEAM_A}}’s pressure meets {{TEAM_B}}’s handling profile (and vice versa), neither side projects a consistent turnover-driven separation in this head-to-head context."], 
-            "s2": ["That balance can keep the game from being decided by giveaways alone, placing more weight on shot-making and rebounding outcomes for both {{TEAM_A}} and {{TEAM_B}} here.",
-      "If the turnover margin swings in this matchup, it may reflect moment-to-moment execution under stress rather than a stable mismatch between {{TEAM_A}} and {{TEAM_B}} in this interaction."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may trade stretches of ball pressure without either side sustaining a clear possession-control advantage through turnovers in this matchup.",
-      "Against each other’s profiles, {{TEAM_A}} and {{TEAM_B}} can keep disruption from becoming a predictable source of scoring chances in this specific interaction."], 
-            "s2": ["That dynamic can shift emphasis toward half-court quality for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If mistakes cluster for one side here, it may come from pace spikes and situational decisions rather than a built-in edge for {{TEAM_A}} or {{TEAM_B}}."] 
+          "even": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} and {{TEAM_B}} are even on free throws."
+              ],
+              "s2": [
+                "It compares each offense’s trips to the line and share of points from free throws with the opponent’s foul rate."
+              ]
+            }
           }
         }
-      }
-    },
-
-    "glass_tension": {
-      "label": "Second-Chance Equity",
-      "pov": "control",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, the glass can become a control point, where {{TEAM_A}}’s rebounding presence can limit {{TEAM_B}}’s extra possessions and runouts.",
-              "When {{TEAM_A}}’s box-out discipline meets {{TEAM_B}}’s crash tendencies, the second-chance economy can swing on a few bounces and clean-outs."
-            ],
-            "s2": [
-              "If the rebound battle tilts, {{TEAM_B}} may see fewer reset opportunities, while {{TEAM_A}} can extend possessions without changing its shot mix.",
-              "That possession texture can amplify small stretches of shot-making, since {{TEAM_A}} and {{TEAM_B}} aren’t getting the same number of clean repeats."
-            ]
+      },
+      "paint_tension": {
+        "label": "Rim Access",
+        "cases": {
+          "a_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} has the edge over {{TEAM_B}} on interior scoring."
+              ],
+              "s2": [
+                "It compares how each team scores inside with how well the other blocks shots and limits shooting efficiency."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, control of the boards can tilt possession flow as {{TEAM_A}} challenges {{TEAM_B}}’s ability to extend trips.",
-              "When both teams contest the glass, {{TEAM_A}}’s positioning can limit how often {{TEAM_B}} earns second looks."
-            ],
-            "s2": [
-              "That rebounding texture can reduce reset chances for {{TEAM_B}}, placing more weight on first-shot efficiency.",
-              "Small rebounding swings may carry extra weight as {{TEAM_A}} and {{TEAM_B}} trade possessions without easy repeats."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, the glass can become a control point, where {{TEAM_B}}’s rebounding presence can limit {{TEAM_A}}’s extra possessions and runouts.",
-      "When {{TEAM_B}}’s box-out discipline meets {{TEAM_A}}’s crash tendencies, the second-chance economy can swing on a few bounces and clean-outs."
-            ],
-            "s2": [
-              "If the rebound battle tilts, {{TEAM_A}} may see fewer reset opportunities, while {{TEAM_B}} can extend possessions without changing its shot mix.",
-      "That possession texture can amplify small stretches of shot-making, since {{TEAM_A}} and {{TEAM_B}} aren’t getting the same number of clean repeats."
-            ]
+          "b_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_B}} has the edge over {{TEAM_A}} on interior scoring."
+              ],
+              "s2": [
+                "It compares how each team scores inside with how well the other blocks shots and limits shooting efficiency."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, control of the boards can tilt possession flow as {{TEAM_B}} challenges {{TEAM_A}}’s ability to extend trips.",
-      "When both teams contest the glass, {{TEAM_B}}’s positioning can limit how often {{TEAM_A}} earns second looks."
-            ],
-            "s2": [
-              "That rebounding texture can reduce reset chances for {{TEAM_A}}, placing more weight on first-shot efficiency.",
-      "Small rebounding swings may carry extra weight as {{TEAM_A}} and {{TEAM_B}} trade possessions without easy repeats."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} appear closely matched on the glass, making second-chance outcomes more bounce- and positioning-dependent within this specific pairing.",
-      "When {{TEAM_A}}’s crash tendencies meet {{TEAM_B}}’s box-out structure (and vice versa), neither side projects a consistent rebounding-based separation in this head-to-head context."], 
-            "s2": ["That balance can keep possession volume relatively even for {{TEAM_A}} and {{TEAM_B}}, placing more weight on first-shot efficiency in this matchup.",
-      "If the board battle tilts here, it may reflect lineup moments and effort swings rather than a stable mismatch between {{TEAM_A}} and {{TEAM_B}} in this interaction."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may trade rebounding runs without either side consistently extending possessions or shutting them down in this matchup.",
-      "Against each other’s rebounding profiles, {{TEAM_A}} and {{TEAM_B}} can keep the second-chance economy from settling into a clear direction in this specific interaction."], 
-            "s2": ["That dynamic can make small rebounding sequences feel amplified, since {{TEAM_A}} and {{TEAM_B}} aren’t projecting a built-in possession edge here.",
-      "If one team earns extra looks in this matchup, it may come from tactical emphasis rather than an inherent glass advantage for {{TEAM_A}} or {{TEAM_B}}."] 
+          "even": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} and {{TEAM_B}} are even on interior scoring."
+              ],
+              "s2": [
+                "It compares how each team scores inside with how well the other blocks shots and limits shooting efficiency."
+              ]
+            }
           }
         }
-      }
-    },
-
-    "physicality_tolerance": {
-      "label": "Contact Advantage",
-      "pov": "imposition",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_A}} can apply a more physical screen-and-bodying level that tests how comfortably {{TEAM_B}} holds spacing and balance through contact.",
-              "When {{TEAM_A}}’s strength profile meets {{TEAM_B}}’s tolerance, drives and cuts can turn into collision possessions that wear on timing."
-            ],
-            "s2": [
-              "If the contact tone rises, {{TEAM_B}} may spend more energy finishing plays than creating them, while {{TEAM_A}} can keep pressure on the next action.",
-              "That can affect late-game legs, where {{TEAM_A}} and {{TEAM_B}} may not get the same lift on jumpers or the same sharpness on closeouts."
-            ]
+      },
+      "turnover_pressure": {
+        "label": "Turnover Pressure",
+        "cases": {
+          "a_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} has the edge over {{TEAM_B}} on turnover pressure."
+              ],
+              "s2": [
+                "The reading combines forced turnovers, steals, opponent assists and each team’s turnover rate."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_A}} can sustain a physical tone that tests how smoothly {{TEAM_B}} executes through contact.",
-              "When bodies collide on cuts and screens, {{TEAM_A}}’s strength can challenge {{TEAM_B}}’s offensive balance."
-            ],
-            "s2": [
-              "That contact level can tax timing and lift for {{TEAM_B}} as the game progresses against {{TEAM_A}}.",
-              "Over time, physical exchanges may influence how both teams finish plays and recover defensively."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, {{TEAM_B}} can apply a more physical screen-and-bodying level that tests how comfortably {{TEAM_A}} holds spacing and balance through contact.",
-      "When {{TEAM_B}}’s strength profile meets {{TEAM_A}}’s tolerance, drives and cuts can turn into collision possessions that wear on timing."
-            ],
-            "s2": [
-              "If the contact tone rises, {{TEAM_A}} may spend more energy finishing plays than creating them, while {{TEAM_B}} can keep pressure on the next action.",
-      "That can affect late-game legs, where {{TEAM_A}} and {{TEAM_B}} may not get the same lift on jumpers or the same sharpness on closeouts."
-            ]
+          "b_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_B}} has the edge over {{TEAM_A}} on turnover pressure."
+              ],
+              "s2": [
+                "The reading combines forced turnovers, steals, opponent assists and each team’s turnover rate."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this matchup, {{TEAM_B}} can sustain a physical tone that tests how smoothly {{TEAM_A}} executes through contact.",
-      "When bodies collide on cuts and screens, {{TEAM_B}}’s strength can challenge {{TEAM_A}}’s offensive balance."
-            ],
-            "s2": [
-              "That contact level can tax timing and lift for {{TEAM_A}} as the game progresses against {{TEAM_B}}.",
-      "Over time, physical exchanges may influence how both teams finish plays and recover defensively."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} appear similarly equipped to play through contact, making physical exchanges less likely to create a consistent separation in this specific pairing.",
-      "When {{TEAM_A}}’s contact level meets {{TEAM_B}}’s tolerance (and vice versa), neither side projects a clear advantage in how physicality reshapes timing and balance here."], 
-            "s2": ["That balance can keep finishing and defensive recovery more execution-dependent for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If physicality becomes decisive here, it may reflect whistle texture and rotation stress rather than an inherent mismatch between {{TEAM_A}} and {{TEAM_B}}."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may absorb contact at similar levels, keeping collision possessions meaningful but not predictably advantaged for either side in this matchup.",
-      "Against each other’s profiles, {{TEAM_A}} and {{TEAM_B}} can trade physical stretches without a stable tone advantage emerging in this head-to-head context."], 
-            "s2": ["That dynamic can push both {{TEAM_A}} and {{TEAM_B}} to win possessions through precision rather than pure force in this matchup.",
-      "If one team imposes more physical control here, it may come from tactical emphasis rather than a built-in edge for {{TEAM_A}} or {{TEAM_B}} in this interaction."] 
+          "even": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} and {{TEAM_B}} are even on turnover pressure."
+              ],
+              "s2": [
+                "The reading combines forced turnovers, steals, opponent assists and each team’s turnover rate."
+              ]
+            }
           }
         }
-      }
-    },
-
-    "shot_discipline": {
-      "label": "Shot Diet Control",
-      "pov": "constraint",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, clean shot access can be harder to maintain, as {{TEAM_A}}’s containment can push {{TEAM_B}} into quicker, less-set attempts.",
-              "When {{TEAM_B}}’s shot diet meets {{TEAM_A}}’s ability to shrink windows, the best looks can arrive later in the clock and under more contest."
-            ],
-            "s2": [
-              "That can raise the value of patience for {{TEAM_B}}, since rushed attempts are more likely to play into {{TEAM_A}}’s preferred defensive outcomes.",
-              "Over time, {{TEAM_A}} can influence {{TEAM_B}} toward lower-quality bailouts, changing how each possession is built from the first trigger."
-            ]
+      },
+      "glass_tension": {
+        "label": "Rebounding Pressure",
+        "cases": {
+          "a_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} has the edge over {{TEAM_B}} on second chances."
+              ],
+              "s2": [
+                "It compares each team’s offensive rebounding with the other team’s ability to secure defensive rebounds."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_A}} can make clean shot selection harder, nudging {{TEAM_B}} toward attempts later in the possession.",
-              "When {{TEAM_A}} shrinks space, {{TEAM_B}}’s preferred looks may require extra movement or faster decisions."
-            ],
-            "s2": [
-              "That pressure can reward patience for {{TEAM_B}}, while rushed attempts tend to align with {{TEAM_A}}’s defensive goals.",
-              "Across the game, {{TEAM_A}} may subtly dictate which shots {{TEAM_B}} feels comfortable taking."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-               "In this matchup, clean shot access can be harder to maintain, as {{TEAM_B}}’s containment can push {{TEAM_A}} into quicker, less-set attempts.",
-      "When {{TEAM_A}}’s shot diet meets {{TEAM_B}}’s ability to shrink windows, the best looks can arrive later in the clock and under more contest."
-            ],
-            "s2": [
-              "That can raise the value of patience for {{TEAM_A}}, since rushed attempts are more likely to play into {{TEAM_B}}’s preferred defensive outcomes.",
-      "Over time, {{TEAM_B}} can influence {{TEAM_A}} toward lower-quality bailouts, changing how each possession is built from the first trigger."
-            ]
+          "b_adv": {
+            "primary": {
+              "s1": [
+                "{{TEAM_B}} has the edge over {{TEAM_A}} on second chances."
+              ],
+              "s2": [
+                "It compares each team’s offensive rebounding with the other team’s ability to secure defensive rebounds."
+              ]
+            }
           },
-          "alt": {
-            "s1": [
-              "In this pairing, {{TEAM_B}} can make clean shot selection harder, nudging {{TEAM_A}} toward attempts later in the possession.",
-      "When {{TEAM_B}} shrinks space, {{TEAM_A}}’s preferred looks may require extra movement or faster decisions."
-            ],
-            "s2": [
-              "That pressure can reward patience for {{TEAM_A}}, while rushed attempts tend to align with {{TEAM_B}}’s defensive goals.",
-      "Across the game, {{TEAM_B}} may subtly dictate which shots {{TEAM_A}} feels comfortable taking."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": ["In this matchup, {{TEAM_A}} and {{TEAM_B}} appear similarly capable of protecting their shot diet, making shot-quality outcomes more dependent on possession-level execution in this specific pairing.",
-      "When {{TEAM_A}}’s defensive structure meets {{TEAM_B}}’s shot creation (and vice versa), neither side projects a consistent ability to distort the other’s preferred looks here."], 
-            "s2": ["That balance can keep shot quality from drifting structurally toward either {{TEAM_A}} or {{TEAM_B}}, increasing the importance of timing and decision quality in this matchup.",
-      "If shot selection degrades for one side here, it may reflect pace spikes and adjustments rather than a stable mismatch between {{TEAM_A}} and {{TEAM_B}} in this interaction."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may each access a workable shot mix, keeping the shot ecosystem relatively stable in this head-to-head context.",
-      "Against each other’s profiles, {{TEAM_A}} and {{TEAM_B}} can trade stretches of clean creation without a sustained distortion pattern emerging in this matchup."], 
-            "s2": ["That dynamic can place more weight on shot-making and late-clock choices for both {{TEAM_A}} and {{TEAM_B}} in this matchup.",
-      "If one team dictates shot selection here, it may come from targeted adjustments rather than an inherent discipline edge for {{TEAM_A}} or {{TEAM_B}}."] 
-          }
-        }
-      }
-    },
-
-    "variance_sensitivity": {
-      "label": "Volatility Leverage",
-      "pov": "control",
-      "cases": {
-        "a_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, the game’s swing potential can hinge on how {{TEAM_A}} and {{TEAM_B}} absorb shooting runs without abandoning their preferred pace.",
-              "When {{TEAM_A}}’s stability meets {{TEAM_B}}’s volatility profile, a couple of makes or misses can reshape spacing and decision speed on both ends."
-            ],
-            "s2": [
-              "If the first run lands, {{TEAM_B}} may lean harder into higher-variance shots, while {{TEAM_A}} can try to steady possessions and limit quick exchanges.",
-              "That dynamic can make short stretches disproportionately loud, since {{TEAM_A}} and {{TEAM_B}} are both responding to momentum rather than structure alone."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this matchup, short shooting runs can disproportionately shape flow as {{TEAM_A}} and {{TEAM_B}} trade momentum.",
-              "When volatility enters, both teams may feel pressure to respond quickly rather than settle into structure."
-            ],
-            "s2": [
-              "That sensitivity can elevate the impact of brief streaks, especially if {{TEAM_B}} leans into quicker answers.",
-              "As swings emerge, {{TEAM_A}} may try to slow exchanges while {{TEAM_B}} rides rhythm-dependent stretches."
-            ]
-          }
-        },
-        "b_adv": {
-          "primary": {
-            "s1": [
-              "In this matchup, the game’s swing potential can hinge on how {{TEAM_A}} and {{TEAM_B}} absorb shooting runs without abandoning their preferred pace.",
-      "When {{TEAM_B}}’s stability meets {{TEAM_A}}’s volatility profile, a couple of makes or misses can reshape spacing and decision speed on both ends."
-            ],
-            "s2": [
-              "If the first run lands, {{TEAM_A}} may lean harder into higher-variance shots, while {{TEAM_B}} can try to steady possessions and limit quick exchanges.",
-      "That dynamic can make short stretches disproportionately loud, since {{TEAM_A}} and {{TEAM_B}} are both responding to momentum rather than structure alone."
-            ]
-          },
-          "alt": {
-            "s1": [
-              "In this matchup, short shooting runs can disproportionately shape flow as {{TEAM_A}} and {{TEAM_B}} trade momentum.",
-              "When volatility enters, both teams may feel pressure to respond quickly rather than settle into structure."
-            ],
-            "s2": [
-              "That sensitivity can elevate the impact of brief streaks, especially if {{TEAM_A}} leans into quicker answers.",
-      "As swings emerge, {{TEAM_B}} may try to slow exchanges while {{TEAM_A}} rides rhythm-dependent stretches."
-            ]
-          }
-        },
-        "even": {
-          "primary": { 
-            "s1": [
-              "In this matchup, {{TEAM_A}} and {{TEAM_B}} project similar volatility interaction, making runs and momentum shifts more rhythm-driven than structurally amplified in this specific pairing.",
-      "When {{TEAM_A}}’s stability and {{TEAM_B}}’s volatility profile collide in this head-to-head context, neither side appears uniquely positioned to suppress or amplify swings on its own."], 
-            "s2": ["That balance can keep the game from being predisposed to chaos or stability, with {{TEAM_A}} and {{TEAM_B}} both needing to manage runs in real time here.",
-      "If volatility spikes in this matchup, it may reflect shot variance and sequence timing rather than a consistent mismatch between {{TEAM_A}} and {{TEAM_B}} in this interaction."] 
-          },
-          "alt": { 
-            "s1": ["In this pairing, {{TEAM_A}} and {{TEAM_B}} may experience swing stretches without either side reliably controlling the volatility dial in this matchup.",
-      "Against each other’s profiles, {{TEAM_A}} and {{TEAM_B}} can keep variance sensitivity from tilting predictably toward chaos or control in this specific head-to-head setup."], 
-            "s2": ["That dynamic can elevate the importance of timeout management and possession pacing for both {{TEAM_A}} and {{TEAM_B}} here.",
-      "If one team rides a run in this matchup, it may come from momentary rhythm rather than an inherent variance edge for {{TEAM_A}} or {{TEAM_B}}."] 
+          "even": {
+            "primary": {
+              "s1": [
+                "{{TEAM_A}} and {{TEAM_B}} are even on second chances."
+              ],
+              "s2": [
+                "It compares each team’s offensive rebounding with the other team’s ability to secure defensive rebounds."
+              ]
+            }
           }
         }
       }
     }
-  }
   },
   "debug": {
     "title": "Developer Debug Panel",
     "help": "Shows parsed inputs and rule evaluations for QA. Only visible when Debug View is enabled."
   },
   "footer": {
-    "note": "All logic is deterministic and based solely on the selected official tournament field.",
+    "note": "The model applies fixed weights to Baseline MI, tournament seed and résumé for the selected field.",
     "contact_label": "Questions or feedback:   ",
     "contact_email": "themadnessindex@gmail.com"
   }

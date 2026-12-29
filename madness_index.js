@@ -661,9 +661,9 @@ function miApplyWinnerTokens(winnerSide, brandA, brandB) {
 // Default Profile Mark descriptions (fallback if JSON not present)
 const DEFAULT_MARK_DESCRIPTIONS = {
   "Offensive Rigidity":         "Predictable, inflexible offense.",
-  "Unstable Perimeter": "Volatile 3-point identity.",
-  "Cold Arc Team":              "Translation risk from deep.",
-  "Undisciplined Defense":      "Foul-prone, mistake-heavy defense.",
+  "Unstable Perimeter": "Three-point volume exceeds accuracy.",
+  "Cold Arc Team":              "Low three-point accuracy compared with the field.",
+  "Undisciplined Defense":      "High combined pressure and foul reading.",
   "Soft Interior":              "Weak rim protection / deterrence.",
   "Perimeter Leakage":          "Allows clean perimeter looks.",
   "Tempo Strain":               "Pace identity strains possessions.",
@@ -1511,7 +1511,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.39 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.40 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -2135,120 +2135,12 @@ function updateCoreBacksForResult(result) {
 }
 
 function buildBreadthBackTextForTeam(team, copy) {
-  if (!team || !copy || !copy.breadth_explain) return '';
-
-  const bx = copy.breadth_explain;
-
-  const template =
-    bx.template_v2 ||
-    bx.template ||
-    "{{team}}’s breadth score reflects how evenly its strength is distributed across the eight possession battlefields. Lower dispersion produces stronger balance support, while a more uneven profile lowers breadth.";
-
-  const fallbackTemplate =
-    bx.fallback_template_v2 ||
-    bx.fallback_template ||
-    "{{team}} shows a mixed structural balance profile across the eight possession battlefields.";
-
-  const z = team.internalEffZ || null;
-  const breadth =
-    (typeof team.breadth === 'number' && Number.isFinite(team.breadth))
-      ? team.breadth
-      : 0;
-
-  const breadthSD =
-    (typeof team.breadthSD === 'number' && Number.isFinite(team.breadthSD))
-      ? team.breadthSD
-      : null;
-
-  if (!z) {
-    return fallbackTemplate
-      .replace('{{team}}', team.name || 'This team')
-      .replace('{{breadth}}', fmt(breadth, 3))
-      .replace('{{breadth_sd}}', fmt(breadthSD ?? 0, 3));
-  }
-
-  const driverRows = [
-    { key: 'orb',      label: 'offensive rebounding',            value: z.orb },
-    { key: 'efg',      label: 'shot-making efficiency',          value: z.efg },
-    { key: 'to_inv',   label: 'turnover avoidance',              value: z.to_inv },
-    { key: 'ftr',      label: 'free-throw pressure',             value: z.ftr },
-    { key: 'def_efg',  label: 'opponent shot suppression',       value: z.def_efg },
-    { key: 'drb',      label: 'defensive rebounding',            value: z.drb },
-    { key: 'opp_to',   label: 'turnover creation',               value: z.opp_to },
-    { key: 'opp_ftr',  label: 'foul-discipline defense',         value: z.opp_ftr }
-  ];
-
-  const finiteRows = driverRows.filter(row =>
-    typeof row.value === 'number' && Number.isFinite(row.value)
-  );
-
-  if (!finiteRows.length) {
-    return fallbackTemplate
-      .replace('{{team}}', team.name || 'This team')
-      .replace('{{breadth}}', fmt(breadth, 3))
-      .replace('{{breadth_sd}}', fmt(breadthSD ?? 0, 3));
-  }
-
-  const positiveRows = finiteRows
-    .filter(row => row.value > 0)
-    .sort((a, b) => b.value - a.value);
-
-  const negativeRows = finiteRows
-    .filter(row => row.value <= 0)
-    .sort((a, b) => a.value - b.value);
-
-  const balanceBand =
-    breadth >= 0.22 ? 'high' :
-    breadth >= 0.12 ? 'good' :
-    breadth >= 0.02 ? 'mixed' :
-    breadth >= -0.06 ? 'narrow' :
-    'volatile';
-
-  const supportText =
-    (bx.support_phrases && bx.support_phrases[balanceBand]) ||
-    '';
-
-  const topSupport = positiveRows.slice(0, 3).map(row => row.label);
-  const topLeak = negativeRows.slice(0, 2).map(row => row.label);
-
-  const joinNatural = (items) => {
-    if (!items || !items.length) return '';
-    if (items.length === 1) return items[0];
-    if (items.length === 2) return `${items[0]} and ${items[1]}`;
-    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
-  };
-
-  const summary =
-    topSupport.length
-      ? `support from ${joinNatural(topSupport)}`
-      : 'an otherwise uneven profile';
-
-  const caution =
-    topLeak.length
-      ? `The profile is less stable where it gives back ground in ${joinNatural(topLeak)}.`
-      : '';
-
-  let text = template
-    .replace('{{team}}', team.name || 'This team')
-    .replace('{{summary}}', summary)
-    .replace('{{breadth}}', fmt(breadth, 3))
-    .replace('{{breadth_sd}}', fmt(breadthSD ?? 0, 3))
-    .replace('{{balance_band}}', balanceBand);
-
-  if (supportText) {
-    if (!/[.!?]\s*$/.test(text)) text += '.';
-    text += ' ' + supportText;
-  }
-
-  if (caution) {
-    if (!/[.!?]\s*$/.test(text)) text += '.';
-    text += ' ' + caution;
-  }
-
-  return text;
+  if (!team) return '';
+  const text = copy?.breadth_explain?.template ||
+    'Breadth measures the balance of four offensive traits and four defensive traits within Baseline MI.';
+  return miFillTemplate(text, { team: team.name });
 }
 
-// need to update
 function updateBreadthBacksForResult(result) {
   const copy = window.MI_COPY;
   if (!copy || !copy.breadth_explain || !result || !result.a || !result.b) return;
@@ -2333,17 +2225,6 @@ function miFillTeamToken(text, teamName) {
   return String(text || "").replaceAll("{{team}}", name);
 }
 
-function getMITierKeyForRating(rating) {
-  if (rating == null || isNaN(rating)) return 'Balanced';
-
-  if (rating >= 90) return 'Top';
-  if (rating >= 75) return 'High';
-  if (rating >= 60) return 'Solid';
-  if (rating >= 40) return 'Balanced';
-  if (rating >= 25) return 'Low';
-  return 'Fragile';
-}
-
 function buildIdentityBackTextForTeam(team, copy) {
   // New v3.8+ identity back builder:
   // Uses resolveIdentityContext output via team.identityPacket:
@@ -2371,75 +2252,32 @@ function buildIdentityBackTextForTeam(team, copy) {
 
 // ---------- Madness Index Back-of-Card Explanation ----------
 
-function buildMadnessBackTextForTeam(side, result, copy, roleMode) {
-  if (!copy || !copy.madness_explain || !result) return '';
-
-  const cfg = copy.madness_explain;
-
-  const team  = side === 'A' ? result.a   : result.b;
-  const diff = result.final_delta;
-  const roundCode = result.round || CURRENT_ROUND || 'R64';
-
-  if (!team) return cfg.fallback_template
-    ? cfg.fallback_template.replace('{{team}}', 'This team')
-    : '';
-
-  // 1) MI tier (from 1–99 cosmetic rating)
-  const rating   = typeof team.mi_rating === 'number' ? team.mi_rating : null;
-  const tierKey  = getMITierKeyForRating(rating);
-  const tierDesc = (cfg.mi_tiers && cfg.mi_tiers[tierKey]) || '';
-  const miTierText = tierDesc
-    ? `${tierKey} tier — ${tierDesc}`
-    : `${tierKey} tier`;
-
-  // 2) Role clause (Favorite / Cinderella / Neutral + optional Auto note)
-  const role = side === 'A' ? result.roles?.roleA : result.roles?.roleB;
-  const roleKey = role === 'favorite' ? 'Favorite' : role === 'cinderella' ? 'Cinderella' : 'Neutral';
-
-  const rolePhrases = cfg.role_phrases || {};
-  let roleClause = rolePhrases[roleKey] || '';
-
-  // If Role Mode is Auto, append the Auto clause if present
-  if (roleMode === 'auto' && rolePhrases.Auto) {
-    roleClause = roleClause
-      ? roleClause + ' ' + rolePhrases.Auto
-      : rolePhrases.Auto;
+function buildMadnessBackTextForTeam(side, result, copy) {
+  const team = side === 'A' ? result?.a : result?.b;
+  const score = side === 'A' ? result?.miA_raw : result?.miB_raw;
+  const probability = side === 'A' ? result?.scoring?.probabilityA : result?.scoring?.probabilityB;
+  const cfg = copy?.madness_explain;
+  if (!team || !Number.isFinite(score) || !Number.isFinite(probability)) {
+    return cfg?.fallback_template || 'The score combines weighted Baseline MI, seed and résumé.';
   }
-
-  // 3) Gap clause (map existing lean band → gap band)
-  const gapKey = diff === 0 ? 'None' : Math.abs(diff) >= 2 ? 'Major' :
-    Math.abs(diff) >= 1 ? 'Moderate' : 'Thin';
-  const gapClause = (cfg.gap_phrases && cfg.gap_phrases[gapKey]) || '';
-
-  // 4) Round clause
-  const roundClause =
-    (cfg.round_phrases && cfg.round_phrases[roundCode]) || '';
-
-  // 5) Fill template
-  const tpl = cfg.template || cfg.fallback_template || '';
-  const text = tpl
-    .replace('{{team}}', team.name || 'This team')
-    .replace('{{mi_tier}}', miTierText)
-    .replace('{{role_clause}}', roleClause)
-    .replace('{{gap_clause}}', gapClause)
-    .replace('{{round_clause}}', roundClause);
-
-  return text.trim();
+  return miFillTemplate(cfg?.template || '{{team}} has a win probability of {{probability}}.', {
+    team: team.name, score: miFormatMI(score), probability: miFormatProbability(probability)
+  });
 }
 
-function updateMadnessBacksForResult(result, copy, roleMode) {
+function updateMadnessBacksForResult(result, copy) {
   if (!copy || !copy.madness_explain || !result) return;
 
   const elA = document.getElementById('backMadnessTileA');
   const elB = document.getElementById('backMadnessTileB');
 
   if (elA) {
-    const textA = buildMadnessBackTextForTeam('A', result, copy, roleMode);
+    const textA = buildMadnessBackTextForTeam('A', result, copy);
     if (textA) elA.textContent = textA;
   }
 
   if (elB) {
-    const textB = buildMadnessBackTextForTeam('B', result, copy, roleMode);
+    const textB = buildMadnessBackTextForTeam('B', result, copy);
     if (textB) elB.textContent = textB;
   }
 }
@@ -4487,13 +4325,37 @@ function getResumeInteractionFactor(team) {
 }
 
 // ------------------------------------------------------------
-// V2 final MI
+// Frozen 2011–2025 logistic fit. Score A minus score B gives the
+// log odds of A winning, with the seed gap measured in five-seed units.
 // ------------------------------------------------------------
-function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
-  const base = (typeof team.mi_base === 'number')
-    ? team.mi_base
-    : computeMIBase(team, opts);
+const MI_SCORE_WEIGHTS = Object.freeze({
+  seed: 0.3505685639858073,
+  baseline: 0.20946347345061975,
+  resume: 0.3128080424890043
+});
 
+function miScoringTerms(team, opts = MI_V2_DEFAULTS) {
+  const base = team.mi_base ?? computeMIBase(team, opts);
+  const baseline = MI_SCORE_WEIGHTS.baseline * base;
+  const seed = -MI_SCORE_WEIGHTS.seed * (team.seed / 5);
+  const resume = MI_SCORE_WEIGHTS.resume * team.resumeIndex;
+  return { baseline, seed, resume, total: baseline + seed + resume };
+}
+
+function miWinProbabilities(delta) {
+  // Use the same magnitude in either order, even at rounding boundaries.
+  const lower = miSigmoid(-Math.abs(delta));
+  return {
+    probabilityA: delta < 0 ? lower : 1 - lower,
+    probabilityB: delta > 0 ? lower : 1 - lower
+  };
+}
+
+function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
+  team.mi_scoring = miScoringTerms(team, opts);
+  const mi_matchup = team.mi_scoring.total;
+
+  // Preserve all five diagnostic edges and their existing résumé scaling.
   const intRaw = (typeof interactionAdj === 'number') ? interactionAdj : 0;
 
   const rFactor = opts.useResumeInteractionTrust
@@ -4501,7 +4363,6 @@ function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
     : 1.00;
 
   const intAdj = intRaw * rFactor;
-  const mi_matchup = base + intAdj;
 
   team.mi_matchup = mi_matchup;
   team.mi_matchup_v2 = mi_matchup;
@@ -4633,7 +4494,7 @@ function equalizeProfileMarksTiles() {
 
 // ------------------------------------------------------------
 // Volatility Meter Helpers
-// Matchup-level overlay (separate from interaction scoring)
+// Matchup outcome uncertainty and separate playing-style diagnostics
 // ------------------------------------------------------------
 
 function miSigmoid(x, k = 1.0) {
@@ -4856,12 +4717,11 @@ function computeMatchupVolatility(a, b, opts = {}) {
   const scpgVol = miSigmoid(scpgRaw, k);
   const threeVol = miSigmoid(threeRaw, k);
 
-  const volatility01 =
-    0.25 * tempoVol +
-    0.25 * threeVol +
-    0.25 * eprVol +
-    0.25 * scpgVol;
-
+  // Style readings remain available on the scorecard. Only normalized
+  // Bernoulli variance determines outcome uncertainty, before rounding.
+  const { probabilityA, probabilityB } = opts.probabilities ??
+    miWinProbabilities(miScoringTerms(a).total - miScoringTerms(b).total);
+  const volatility01 = 4 * probabilityA * probabilityB;
   const volatility100 = Math.round(1 + 99 * volatility01);
 
   const ownership = computeVolatilityOwnership(a, b);
@@ -4921,10 +4781,10 @@ function computeMatchupVolatility(a, b, opts = {}) {
 // Dataset-level derivative for Field Leaders only
 //
 // IMPORTANT:
-// - Single-team version of matchup volatility.
+// - Single-team style profile, independent of the matchup forecast.
 // - Does NOT affect matchup volatility, interactions, MI, winner,
 //   confidence, or any scoring behavior.
-// - Intended consumer: pre-matchup Field Leaders "Most Volatile" tile.
+// - Intended consumer: pre-matchup Field Leaders "Style Volatility" tile.
 // ------------------------------------------------------------
 
 function miClampTeamVol(value, min, max) {
@@ -4937,7 +4797,7 @@ function computeTeamThreePointPercentageModifier(team) {
   const z3PP = miSafeZ(team, 'threepp');
   const z3PR = miSafeZ(team, 'threepr');
 
-  // Same principle as matchup volatility:
+  // Use the same style modifier as the matchup’s three-point diagnostic.
   // 3P% only matters when 3P volume is already elevated.
   const modifier = z3PP * Math.max(0, z3PR);
 
@@ -4994,7 +4854,7 @@ function getTeamVolatilityPrimaryDriver(quarters) {
 
   const rows = [
     { key: 'tempo', label: 'Tempo', value: quarters.tempo?.norm },
-    { key: 'threePoint', label: '3P Volatility', value: quarters.threePoint?.norm },
+    { key: 'threePoint', label: 'Three-point reliance', value: quarters.threePoint?.norm },
     { key: 'epr', label: 'Possession Stability', value: quarters.epr?.norm },
     { key: 'scpg', label: 'Extra Chances', value: quarters.scpg?.norm }
   ].filter(row => Number.isFinite(row.value));
@@ -5205,7 +5065,7 @@ function miEnrichFieldLeaderMetricsForAllTeams() {
   }
 
   // Team-level, matchup-independent volatility.
-  // Consumed only by the Field Leaders "Most Volatile" tile.
+  // Consumed only by the Field Leaders "Style Volatility" tile.
   const volatilitySummary = computeTeamVolatilityProfilesForFieldLeaders();
 
   // Seed Fit / seed displacement.
@@ -5241,7 +5101,7 @@ const MI_FIELD_LEADER_DEFS = [
   {
     key: 'bestBaseline',
     label: 'Best Baseline',
-    note: 'Highest pre-matchup identity score',
+    note: 'Highest Baseline MI in the field',
     direction: 'max',
     getValue: team => team?.mi_base
   },
@@ -5261,8 +5121,8 @@ const MI_FIELD_LEADER_DEFS = [
   },
   {
     key: 'mostVolatile',
-    label: 'Most Volatile',
-    note: 'Highest dataset-level chaos profile',
+    label: 'Style Volatility',
+    note: 'Team style only, independent of the opponent',
     direction: 'max',
     getValue: team => team?.teamVolatility?.score100
   },
@@ -5463,7 +5323,7 @@ function miGetFieldLeaderDetailText(key, team = null) {
   switch (key) {
     case 'mostVolatile': {
       const driver = team.teamVolatility?.drivers?.primaryDriver;
-      return driver?.label ? `Primary driver: ${driver.label}` : '';
+      return driver?.label ? `Style · ${driver.label}` : '';
     }
 
     case 'bestSeedFit':
@@ -6054,7 +5914,7 @@ function buildVolatilitySummaryText(volatility) {
   if (!volatility) {
     return miGetCopy(
       'volatility.copy.environment.empty',
-      'Run a matchup to populate the volatility environment.'
+      'Compare two teams to see how uncertain the pick is.'
     );
   }
 
@@ -6064,48 +5924,18 @@ function buildVolatilitySummaryText(volatility) {
     `volatility.copy.environment.${tierKey}`,
     miGetCopy(
       'volatility.copy.environment.empty',
-      'Run a matchup to populate the volatility environment.'
+      'Compare two teams to see how uncertain the pick is.'
     )
   );
 }
 
-function buildVolatilityChaosLineText(result) {
-  const volatility = result?.volatility || null;
-  const chaos = volatility?.chaos || null;
-
-  if (!volatility || !chaos) {
-    return miGetCopy(
-      'volatility.copy.chaos_line.empty',
-      'Run a matchup to reveal the chaos line.'
-    );
-  }
-
-  if (chaos.beneficiary === 'A') {
-    const tpl = miGetCopy(
-      'volatility.copy.chaos_line.favors_a',
-      'Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.'
-    );
-    return miFillTemplate(tpl, {
-      threshold: chaos.thresholdScore,
-      team: result?.a?.name || chaos.liveSide || 'Team A'
-    });
-  }
-
-  if (chaos.beneficiary === 'B') {
-    const tpl = miGetCopy(
-      'volatility.copy.chaos_line.favors_b',
-      'Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.'
-    );
-    return miFillTemplate(tpl, {
-      threshold: chaos.thresholdScore,
-      team: result?.b?.name || chaos.liveSide || 'Team B'
-    });
-  }
-
-  return miGetCopy(
-    'volatility.copy.chaos_line.balanced',
-    'Chaos line: balanced matchup • neither side shows a strong volatility ownership edge.'
-  );
+function buildStyleSummaryText(result) {
+  const style = result?.volatility?.chaos;
+  if (!style) return miGetCopy('volatility.copy.style.empty', 'Compare two teams to see their playing styles.');
+  const team = style.beneficiary === 'A' ? result.a : style.beneficiary === 'B' ? result.b : null;
+  if (!team) return miGetCopy('volatility.copy.style.balanced', 'The four style readings are balanced overall.');
+  return miFillTemplate(miGetCopy('volatility.copy.style.favors',
+    'The four style readings lean toward {{team}} overall.'), { team: team.name });
 }
 
 function miVolGaugeClamp(v, min = 0, max = 100) {
@@ -6240,7 +6070,7 @@ function renderVolatilityMeter(result) {
     summaryEl.textContent = buildVolatilitySummaryText(null);
 
     if (thresholdTextEl) {
-      thresholdTextEl.textContent = buildVolatilityChaosLineText(null);
+      thresholdTextEl.textContent = buildStyleSummaryText(null);
     }
 
     resetQuarter(qTempo, qTempoValue, qTempoDriver, qTempoLean);
@@ -6268,7 +6098,7 @@ function renderVolatilityMeter(result) {
   summaryEl.textContent = buildVolatilitySummaryText(volatility);
 
   if (thresholdTextEl) {
-    thresholdTextEl.textContent = buildVolatilityChaosLineText(result);
+    thresholdTextEl.textContent = buildStyleSummaryText(result);
   }
 
   if (qTempo) qTempo.style.width = `${tempoPct}%`;
@@ -6310,7 +6140,6 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
   const seedDisplacementB = computeSeedDisplacementForTeam(b);
 
   const interactions = computeInteractions(a, b);
-  const volatility = computeMatchupVolatility(a, b);
 
   const seedMeta = getSeedRoundMeta(
     a.seed,
@@ -6323,13 +6152,16 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
   const miA_raw = computeFinalMI(a, interactions.a, opts);
   const miB_raw = computeFinalMI(b, interactions.b, opts);
 
-  const intA = miA_raw - baseA;
-  const intB = miB_raw - baseB;
+  const intA = a.mi_int;
+  const intB = b.mi_int;
 
   const base_diff = baseA - baseB;
   const int_diff  = intA - intB;
   
   const final_delta = miA_raw - miB_raw;
+  const probabilities = miWinProbabilities(final_delta);
+  const scoring = { a: a.mi_scoring, b: b.mi_scoring, ...probabilities };
+  const volatility = computeMatchupVolatility(a, b, { probabilities });
 
   const activeRoleMode = roleMode || 'auto';
   const roleAssignment = resolveIdentityContext(a, b, activeRound);
@@ -6342,6 +6174,7 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
     baseA,
     baseB,
     interactions,
+    scoring,
     volatility,
     miA_raw,
     miB_raw,
@@ -6495,7 +6328,7 @@ function compareTeams(teamAName, teamBName, roleMode = 'auto', opts = MI_V2_DEFA
 
   const copy = window.MI_COPY;
   if (copy) {
-    updateMadnessBacksForResult(result, window.MI_COPY, roleMode);
+    updateMadnessBacksForResult(result, window.MI_COPY);
   }
 
   miSyncSnapButtons();
@@ -7225,13 +7058,13 @@ function getSummaryGapKey(diff) {
   const d = Math.abs(typeof diff === 'number' ? diff : 0);
   if (d === 0) return 'push';
 
-  // Δ < 1.00 (Volatility regime — granular)
+  // Classify small leads separately.
   if (d < 0.25) return 'tiny_0_25';
   if (d < 0.50) return 'tiny_0_50';
   if (d < 0.75) return 'tiny_0_75';
   if (d < 1.00) return 'tiny_1_00';
 
-  // Empirical bands (validated across 2023–2025)
+  // Display bands classify the raw gap before rounding.
   if (d < 2.00) return 'small_gap';   // 1.0–2.0
   if (d < 4.00) return 'medium_gap';  // 2.0–4.0
   return 'large_gap';                // 4.0+
@@ -7249,6 +7082,7 @@ function getSummaryGapKey(diff) {
 
 const MI_LOG_STORAGE_KEY = "mi.v4_2.matchupLog";
 const MI_LOG_MAX_ENTRIES = 10;
+const MI_LOG_MODEL = 'baseline-seed-resume';
 const MI_LOG_INTRO_KEY = "MI_LOG_INTRODUCED_V1";
 const MI_LOG_LASTNEW_KEY = "MI_LOG_LASTNEW_ID_V1";
 
@@ -7384,6 +7218,7 @@ function miPushLogFromResult(result) {
 
   const entry = {
     id: miBuildLogId(result),
+    model: MI_LOG_MODEL,
     season: miGetCurrentDatasetMeta().season,
     ts: Date.now(),
     sandbox,
@@ -7428,32 +7263,49 @@ function miArrowsHTML(tier, side) {
   return `<span class="mi-log-arrows"></span>`;
 }
 
+// Preserve saved pairings. Recalculate unmarked scores only with a matching field.
+function miLogForecast(entry) {
+  if (entry?.model === MI_LOG_MODEL) return entry;
+  const season = miGetCurrentDatasetMeta().season;
+  if (!season || Number(entry?.season) !== season) return null;
+  const a = getTeamByName(entry.teamA);
+  const b = getTeamByName(entry.teamB);
+  if (!a || !b || a === b) return null;
+  const miA = miScoringTerms(a).total;
+  const miB = miScoringTerms(b).total;
+  const diff = miA - miB;
+  if (!Number.isFinite(diff)) return null;
+  return { miA, miB, leanSide: miWinnerSide(diff) || 'push', leanTier: miLeanTierFromDiff(diff) };
+}
+
 function miBuildRow(entry) {
+  const forecast = miLogForecast(entry);
   const tag = entry?.sandbox ? "SBX" : (entry?.round || "—");
 
   const teamA = miEscapeHtml(entry?.teamA || "Team A");
   const teamB = miEscapeHtml(entry?.teamB || "Team B");
 
-  const leftSlot = (entry?.leanSide === "a")
-    ? miArrowsHTML(entry?.leanTier, "a")
+  const leftSlot = (forecast?.leanSide === "a")
+    ? miArrowsHTML(forecast?.leanTier, "a")
     : `<span class="mi-log-arrows left"></span>`;
 
-  const rightSlot = (entry?.leanSide === "b")
-    ? miArrowsHTML(entry?.leanTier, "b")
+  const rightSlot = (forecast?.leanSide === "b")
+    ? miArrowsHTML(forecast?.leanTier, "b")
     : `<span class="mi-log-arrows right"></span>`;
 
   const el = document.createElement("div");
   el.className = "mi-log-row";
   el.dataset.logId = entry?.id || "";
+  if (!forecast) el.title = 'Open this pairing in its tournament field to see the current forecast.';
 
   el.innerHTML = `
     <span class="mi-log-tag">${miEscapeHtml(tag)}</span>
     <span class="mi-log-name a" title="${teamA}">${teamA}</span>
-    <span class="mi-log-mi a">${miFormatMI(entry?.miA)}</span>
+    <span class="mi-log-mi a">${miFormatMI(forecast?.miA)}</span>
     ${leftSlot}
-    <span class="mi-log-lean">LEAN</span>
+    <span class="mi-log-lean">${!forecast ? 'SAVED' : forecast.leanSide === 'push' ? 'PUSH' : 'LEAN'}</span>
     ${rightSlot}
-    <span class="mi-log-mi b">${miFormatMI(entry?.miB)}</span>
+    <span class="mi-log-mi b">${miFormatMI(forecast?.miB)}</span>
     <span class="mi-log-name b" title="${teamB}">${teamB}</span>
   `.trim();
 
@@ -7684,42 +7536,48 @@ document.addEventListener("DOMContentLoaded", () => {
   initVersionPatchNotes();
 });
 
-function miApplyVerdictTokens(str, winner, loser) {
-  if (!str) return '';
-  return String(str)
-    .replaceAll('{{WINNER}}', winner || '')
-    .replaceAll('{{LOSER}}',  loser  || '');
+function miFormatProbability(p) {
+  if (!Number.isFinite(p)) return '—';
+  const rounded = (100 * p).toFixed(1);
+  if (rounded === '50.0' && p !== 0.5) return p > 0.5 ? 'just over 50%' : 'just under 50%';
+  return rounded + '%';
 }
 
-function miSetVerdictCopy({ winner, loser, gapKey }) {
-  const copy = window.MI_COPY || {};
-  const metrics = copy.verdict && copy.verdict.metrics ? copy.verdict.metrics : {};
-
-  const lineEl = document.getElementById('miVerdictLine');
-  if (!lineEl) return;
-
-  const pickBandLineStable = (block, bandKey, channel) => {
-    if (!block || typeof block !== 'object') return "";
-
-    const matchupKey = `${String(winner || "")}|${String(loser || "")}|${String(bandKey || "default")}`;
-    const cacheKey = `${channel}::${matchupKey}`;
-
-    const bucket =
-      (block[bandKey] != null) ? block[bandKey] :
-      (String(bandKey || '').startsWith('tiny_') && block.tiny_gap != null) ? block.tiny_gap :
-      block.default;
-    let pool = [];
-
-    if (Array.isArray(bucket)) pool = bucket.filter(Boolean);
-    else if (typeof bucket === "string" && bucket.trim()) pool = [bucket.trim()];
-
-    return miPickLine(pool, cacheKey, 0, channel);
+function miDescribeForecast(result, metrics = {}) {
+  const delta = result.final_delta;
+  const side = miWinnerSide(delta);
+  if (!side) return {
+    headline: 'Push',
+    explanation: metrics.push || 'The unrounded scores are equal. Each team has a 50% chance to win.'
   };
 
-  // ----- Primary (headline) -----
-  const primaryBlock = metrics.primary_text;
-  const primaryLineRaw = pickBandLineStable(primaryBlock, gapKey, "primary");
-  const primaryLine = miApplyVerdictTokens(primaryLineRaw, winner, loser);
+  const other = side === 'a' ? 'b' : 'a';
+  const scoring = result.scoring;
+  const left = scoring?.[side] ?? miScoringTerms(result[side]);
+  const right = scoring?.[other] ?? miScoringTerms(result[other]);
+  const gaps = [left.baseline - right.baseline, left.seed - right.seed, left.resume - right.resume];
+  const largest = Math.max(...gaps);
+  const factor = ['weighted baseline', 'tournament seed', 'résumé'][gaps.indexOf(largest)];
+  const probability = scoring ? (side === 'a' ? scoring.probabilityA : scoring.probabilityB)
+    : miWinProbabilities(Math.abs(delta)).probabilityA;
+  const fields = {
+    winner: result[side].name, loser: result[other].name,
+    gap: miFormatUiAbsPointsFromMiSpace(delta).replace('<0.1', 'less than 0.1'),
+    chance: miFormatProbability(probability),
+    advantage: gaps.filter(gap => gap === largest).length > 1
+      ? 'The largest contributions to the lead are tied.'
+      : `Its largest advantage comes from its ${factor}.`
+  };
+  return {
+    headline: miFillTemplate(metrics.primary_text || '{{winner}} leads {{loser}} by {{gap}} MI.', fields),
+    explanation: miFillTemplate(metrics.explanation || '{{winner}} has a win probability of {{chance}}. {{advantage}}', fields)
+  };
+}
+
+function miSetVerdictCopy(result, metrics) {
+  const lineEl = document.getElementById('miVerdictLine');
+  if (!lineEl) return;
+  const { headline, explanation } = miDescribeForecast(result, metrics);
 
   // Ensure structured children exist (because your CSS expects split styling)
   let headlineSpan = lineEl.querySelector('.mi-verdict-headline');
@@ -7746,19 +7604,9 @@ function miSetVerdictCopy({ winner, loser, gapKey }) {
     lineEl.classList.add('is-structured');
   }
 
-  // Write primary into the dedicated headline span
-  headlineSpan.textContent = primaryLine || '—';
-
-  // ----- Secondary (why) -----
-  const secondaryBlock = metrics.secondary_text;
-  const secondaryLineRaw = pickBandLineStable(secondaryBlock, gapKey, "secondary");
-  const secondaryLine = miApplyVerdictTokens(secondaryLineRaw, winner, loser);
-
-  // Write secondary into the dedicated why span
-  whySpan.textContent = secondaryLine || '';
-  whySpan.classList.toggle('is-empty', !secondaryLine);
-
-  // IMPORTANT: Do NOT touch verdict.metrics.back_text here.
+  headlineSpan.textContent = headline;
+  whySpan.textContent = explanation;
+  whySpan.classList.toggle('is-empty', !explanation);
 }
 
 /* =========================================================
@@ -7879,111 +7727,6 @@ function miRenderMadnessDelta(gapSepMiSpace) {
   }
 }
 
-function miBuildSecondaryDynamicVerdict({
-  interactions,
-  winName,
-  loseName,
-  baseDiff,
-  diff
-}) {
-  const metricsCopy = (window.MI_COPY && window.MI_COPY.verdict && window.MI_COPY.verdict.metrics)
-    ? window.MI_COPY.verdict.metrics
-    : null;
-
-  if (!metricsCopy || !metricsCopy.secondary_dynamic || !metricsCopy.secondary_driver_phrases) {
-    return '';
-  }
-
-  const dyn = metricsCopy.secondary_dynamic;
-  const phraseMap = metricsCopy.secondary_driver_phrases;
-
-  const breakdown = (interactions && interactions.breakdown && typeof interactions.breakdown === 'object')
-    ? interactions.breakdown
-    : null;
-
-  const ranked = breakdown
-    ? Object.entries(breakdown)
-        .map(([key, ch]) => ({
-          key,
-          value: Number(ch && ch.contribution) || 0,
-          abs: Math.abs(Number(ch && ch.contribution) || 0)
-        }))
-        .filter(d => d.abs > 0.0001)
-    : [];
-
-  const PRIORITY_ORDER = [
-    'rebounding_pressure',
-    'turnover_pressure',
-    'rim_access_pressure',
-    'foul_pressure',
-    'perimeter_variance_pressure'
-  ];
-
-  ranked.sort((a, b) => {
-    if (b.abs !== a.abs) return b.abs - a.abs;
-    return PRIORITY_ORDER.indexOf(a.key) - PRIORITY_ORDER.indexOf(b.key);
-  });
-
-  const nonZeroCount = ranked.length;
-  const ia = (interactions && typeof interactions.a === 'number') ? interactions.a : null;
-  const ib = (interactions && typeof interactions.b === 'number') ? interactions.b : null;
-
-  const netComparable = (typeof ia === 'number' && typeof ib === 'number');
-  const netDelta = netComparable ? (ia - ib) : 0;
-  const netBalanced = Math.abs(netDelta) <= 0.03;
-  const netNotEqual = Math.abs(netDelta) > 0.03;
-
-  function selectTopDrivers(items) {
-    const out = items.slice(0, 2).map(d => d.key);
-
-    if (items.length >= 3 && items[2] && items[2].abs >= 0.20) {
-      out.push(items[2].key);
-    }
-
-    return out;
-  }
-
-  let plan = {
-    caseId: 'case4',
-    drivers: ['mibs', 'breadth']
-  };
-
-  if (nonZeroCount >= 2 && netNotEqual) {
-    plan.caseId = 'case1';
-    plan.drivers = selectTopDrivers(ranked);
-  } else if (nonZeroCount >= 2 && netBalanced) {
-    plan.caseId = 'case2';
-    plan.drivers = selectTopDrivers(ranked);
-  } else if (nonZeroCount === 1) {
-    plan.caseId = 'case3';
-    plan.drivers = [ranked[0].key, 'mibs'];
-  }
-
-  const d1 = plan.drivers[0] ? (phraseMap[plan.drivers[0]] || '') : '';
-  const d2 = plan.drivers[1] ? (phraseMap[plan.drivers[1]] || '') : '';
-  const d3 = plan.drivers[2] ? (phraseMap[plan.drivers[2]] || '') : '';
-
-  const bank =
-    plan.caseId === 'case1'
-      ? ((d3 && Array.isArray(dyn.case1_major3) && dyn.case1_major3.length) ? dyn.case1_major3 : dyn.case1)
-      : plan.caseId === 'case2'
-        ? ((d3 && Array.isArray(dyn.case2_major3) && dyn.case2_major3.length) ? dyn.case2_major3 : dyn.case2)
-        : plan.caseId === 'case3'
-          ? dyn.case3
-          : dyn.case4;
-
-  const tpl = (Array.isArray(bank) && bank.length) ? bank[0] : '';
-  if (!tpl) return '';
-
-  return String(tpl)
-    .replace(/{{DRIVER_1}}/g, d1)
-    .replace(/{{DRIVER_2}}/g, d2)
-    .replace(/{{DRIVER_3}}/g, d3)
-    .replace(/{{WINNER}}/g, winName || '')
-    .replace(/{{LOSER}}/g, loseName || '')
-    .trim();
-}
-
 function renderSummary(result = {}) {
   const {
     a,
@@ -8015,12 +7758,12 @@ function renderSummary(result = {}) {
   // =========================================================
   const round = result.activeRound || result.round || CURRENT_ROUND;
 
-  const baseDiff = getNum(result.base_diff, 0);
-  const intDiff = getNum(result.int_diff, 0);
+  const termsA = result.scoring?.a ?? miScoringTerms(a);
+  const termsB = result.scoring?.b ?? miScoringTerms(b);
 
   const diff = getNum(
     result.final_delta,
-    getNum(result.diff, baseDiff + intDiff)
+    getNum(result.diff, termsA.total - termsB.total)
   );
 
   const absDiff = getNum(
@@ -8163,12 +7906,14 @@ function renderSummary(result = {}) {
 
   const finalA = Number.isFinite(finalAFromResult)
     ? finalAFromResult
-    : getNum(a.mi_matchup, baseA + intA);
+    : termsA.total;
 
   const finalB = Number.isFinite(finalBFromResult)
     ? finalBFromResult
-    : getNum(b.mi_matchup, baseB + intB);
+    : termsB.total;
 
+  const contextA = termsA.seed + termsA.resume;
+  const contextB = termsB.seed + termsB.resume;
   const totalAdjA = finalA - foundationA;
   const totalAdjB = finalB - foundationB;
 
@@ -8338,153 +8083,12 @@ function renderSummary(result = {}) {
   }
 
   // =========================================================
-  // Verdict copy helpers
+  // The final score and win probabilities explain the pick. Channel
+  // narratives stay in their own diagnostic panel.
   // =========================================================
-  const verdictCopy = summaryCopy.verdict || {};
-
-  const confidenceLabelText = verdictCopy.confidence_label || tableLabels.confidence_label || '';
-  const driverLabelText     = verdictCopy.driver_label     || tableLabels.driver_label     || '';
-  const riskLabelText       = verdictCopy.risk_label       || tableLabels.risk_label       || '';
-
-  const confidenceBand = (bandLabel || getLeanBand(diff) || '').trim();
-
-  const winnerIsA = side === 'a';
-  const winName = side ? predicted : '';
-  const loseName = side ? (winnerIsA ? b.name : a.name) : '';
-
-  const winInt  = winnerIsA ? intA : intB;
-  const loseInt = winnerIsA ? intB : intA;
-
-  const INT_SOFT = typeof verdictCopy.int_soft_threshold === 'number'
-    ? verdictCopy.int_soft_threshold
-    : 0.20;
-
-  const intBalanced   = (Math.abs(winInt) <= INT_SOFT && Math.abs(loseInt) <= INT_SOFT);
-  const intReinforces = (winInt >  INT_SOFT && loseInt < -INT_SOFT);
-  const intResists    = (winInt < -INT_SOFT && loseInt >  INT_SOFT);
-
-  const renderTpl = (tpl, tokens) => {
-    if (!tpl) return '';
-    return String(tpl).replace(/\{\{(\w+)\}\}/g, (_, k) => {
-      return (tokens && tokens[k] != null) ? String(tokens[k]) : '';
-    });
-  };
-
-  const gapSep = absDiff;
-  const edgeTier = (gapSep >= 4) ? 'heavy'
-                : (gapSep >= 2) ? 'solid'
-                : (gapSep >  0) ? 'slight'
-                : 'coin';
-
-  let driverCase = '';
-  if (diff === 0) {
-    driverCase = intBalanced ? 'neutral_balanced' : 'neutral_swingy';
-  } else if (intBalanced) {
-    driverCase = 'edge_balanced';
-  } else if (intReinforces) {
-    driverCase = 'reinforces_winner';
-  } else if (intResists) {
-    driverCase = 'resists_winner';
-  } else {
-    driverCase = (Math.abs(winInt) >= Math.abs(loseInt)) ? 'mixed_still_winner' : 'mixed_live_loser';
-  }
-
-  const riskCase = `${edgeTier}_${intResists ? 'resists' : 'default'}`;
-
-  const driverTpl = (verdictCopy.driver_templates && verdictCopy.driver_templates[driverCase]) || '';
-  const riskTpl   = (verdictCopy.risk_templates   && verdictCopy.risk_templates[riskCase])   || '';
-
-  const sep = Math.abs(diff);
-  const sepText = (sep < 0.05) ? '~0.0' : `~${sep.toFixed(1)}`;
-
-  const tokens = {
-    WINNER: winName,
-    LOSER: loseName,
-    DIFF: fmt(diff, 3),
-    EDGE_TIER: edgeTier,
-    WIN_INT: fmt(winInt, 3),
-    LOSE_INT: fmt(loseInt, 3),
-    SEP: sepText,
-    BAND: confidenceBand || (bandLabel || '')
-  };
-
-  const driverText = side ? renderTpl(driverTpl, tokens) : 'The two matchup scores are equal.';
-  const riskText = side ? renderTpl(riskTpl, tokens) : 'No winner selected.';
-
-    // =========================================================
-  // Verdict metrics flip tile (back)
-  // Supports both:
-  // 1) legacy 3-part copy: base + matchup + gap[gapKey]
-  // 2) newer single-pool copy: back_text[gapKey] / back_text.default
-  // =========================================================
-  const metricsCfg  = (copy.verdict && copy.verdict.metrics) ? copy.verdict.metrics : {};
-  const backTextCfg = (metricsCfg.back_text || {});
-
-  const pickOne = arr => miPickLine(arr, JSON.stringify([winName, loseName, gapKey]), 0, 'back');
-
-  const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-  const ensureEndPunct = (s) => {
-    const t = clean(s);
-    if (!t) return '';
-    return /[.!?]$/.test(t) ? t : (t + '.');
-  };
-
-  const backTokens = {
-    ...tokens,
-
-    // lowercase / narrative-friendly tokens
-    winner: winName,
-    loser: loseName,
-    teamA: a.name,
-    teamB: b.name,
-    diff: fmt(diff, 3),
-    absDiff: fmt(Math.abs(diff), 3),
-    baseA: fmt(baseA, 3),
-    baseB: fmt(baseB, 3),
-    finalA: fmt(finalA, 3),
-    finalB: fmt(finalB, 3),
-    intA: fmt(intA, 3),
-    intB: fmt(intB, 3),
-    rawBaseA: fmt(rawBaseA, 3),
-    rawBaseB: fmt(rawBaseB, 3),
-
-    // helpful carry-through context
-    gapKey,
-    band: confidenceBand || (bandLabel || ''),
-    leanText: leanText || '',
-    bandDesc: bandDesc || ''
-  };
-
-  // --- Legacy 3-sentence mode ---
-  const baseTpl = Array.isArray(backTextCfg.base)
-    ? backTextCfg.base.map(s => ensureEndPunct(renderTpl(s, backTokens))).filter(Boolean).join(' ')
-    : ensureEndPunct(renderTpl(backTextCfg.base, backTokens));
-
-  const matchTpl = pickOne(backTextCfg.matchup);
-
-  const gapBucket = (backTextCfg.gap && backTextCfg.gap[gapKey] != null)
-    ? backTextCfg.gap[gapKey]
-    : (backTextCfg.gap ? backTextCfg.gap.default : null);
-
-  let gapTpl = '';
-  if (Array.isArray(gapBucket)) gapTpl = pickOne(gapBucket);
-  else if (typeof gapBucket === 'string') gapTpl = gapBucket;
-
-  const s1 = baseTpl;
-  const s2 = ensureEndPunct(renderTpl(matchTpl, backTokens));
-  const s3 = ensureEndPunct(renderTpl(gapTpl, backTokens));
-
-  const legacyBackText = [s1, s2, s3].filter(Boolean).join(' ');
-
-  // --- New single-pool mode fallback ---
-  const modernTpl =
-    pickOne(backTextCfg[gapKey]) ||
-    pickOne(backTextCfg.default);
-
-  const modernBackText = ensureEndPunct(renderTpl(modernTpl, backTokens));
-
-  const metricsBackText = side ? (legacyBackText || modernBackText) :
-    'The unrounded matchup scores are equal. Neither team has the edge.';
+  const metricsCfg = copy.verdict?.metrics || {};
+  const metricsBackText = metricsCfg.back_text ||
+    'The model combines Baseline MI, seed and résumé. The score gap sets both win probabilities. The five interaction channels are diagnostics only.';
 
   const verdictBackEl =
     document.getElementById('backVerdictMetrics') ||
@@ -8500,9 +8104,6 @@ function renderSummary(result = {}) {
   // =========================================================   
   const summaryLeanEl = document.getElementById('summarySynLean');
   const verdictLineEl = document.getElementById('miVerdictLine');
-  const confEl = document.getElementById('miSummaryConfidence');
-  const driverEl = document.getElementById('miSummaryDriver');
-  const riskEl = document.getElementById('miSummaryRisk');
 
   if (summaryLeanEl) summaryLeanEl.textContent = leanText;
   
@@ -8531,53 +8132,11 @@ function renderSummary(result = {}) {
     window.setTimeout(() => scoreBox.classList.remove('mi-nums-pop'), 220);
   }
 
-  if (verdictLineEl && !side) {
-    verdictLineEl.innerHTML = '<span class="mi-verdict-headline">Push</span><span class="mi-verdict-why">The matchup scores are exactly equal.</span>';
-    verdictLineEl.classList.add('is-structured');
-  } else if (verdictLineEl) {
-    const verdictWinner = winName;
-    const verdictLoser = loseName;
-    miSetVerdictCopy({
-      winner: verdictWinner,
-      loser: verdictLoser,
-      gapKey
-    });
-
-    const dynamicWhy = miBuildSecondaryDynamicVerdict({
-      interactions,
-      winName: verdictWinner,
-      loseName: verdictLoser,
-      baseDiff,
-      diff
-    });
-
-    const whySpan = verdictLineEl.querySelector('.mi-verdict-why');
-    if (whySpan && dynamicWhy) {
-      const existingWhy = (whySpan.textContent || '').trim();
-      whySpan.textContent = [existingWhy, dynamicWhy].filter(Boolean).join(' ');
-      whySpan.classList.toggle('is-empty', !whySpan.textContent.trim());
-    }
-
+  if (verdictLineEl) {
+    miSetVerdictCopy({ ...result, final_delta: diff }, metricsCfg);
     enhanceVerdictPresentation();
   }
 
-  if (confEl) {
-    confEl.textContent = confidenceLabelText
-      ? `${confidenceLabelText}: ${confidenceBand || bandLabel || '—'}`
-      : (confidenceBand || bandLabel || '—');
-  }
-
-  if (driverEl) {
-    driverEl.textContent = driverLabelText
-      ? `${driverLabelText}: ${driverText || 'Interactions were relatively balanced.'}`
-      : (driverText || 'Interactions were relatively balanced.');
-  }
-
-  if (riskEl) {
-    riskEl.textContent = riskLabelText
-      ? `${riskLabelText}: ${riskText || 'No major instability signal materially overrides the baseline.'}`
-      : (riskText || 'No major instability signal materially overrides the baseline.');
-  }
   // =========================================================
   // Canonical Score Synthesis binder
   // =========================================================
@@ -8608,8 +8167,8 @@ function renderSummary(result = {}) {
   setText('summarySynLean', leanText || '');
 
   // score synthesis values (canonical UI point scale: signed 1-decimal)
-  setSummaryValue('a.base', miFormatUiPointsFromMiSpace(baseA));
-  setSummaryValue('b.base', miFormatUiPointsFromMiSpace(baseB));
+  setSummaryValue('a.base', miFormatUiPointsFromMiSpace(termsA.baseline));
+  setSummaryValue('b.base', miFormatUiPointsFromMiSpace(termsB.baseline));
 
   setSummaryValue('a.off_breadth', miFormatUiPointsFromMiSpace(offBreadthA));
   setSummaryValue('b.off_breadth', miFormatUiPointsFromMiSpace(offBreadthB));
@@ -8617,8 +8176,8 @@ function renderSummary(result = {}) {
   setSummaryValue('a.def_breadth', miFormatUiPointsFromMiSpace(defBreadthA));
   setSummaryValue('b.def_breadth', miFormatUiPointsFromMiSpace(defBreadthB));
 
-  setSummaryValue('a.int_eff', miFormatUiPointsFromMiSpace(intA));
-  setSummaryValue('b.int_eff', miFormatUiPointsFromMiSpace(intB));
+  setSummaryValue('a.int_eff', miFormatUiPointsFromMiSpace(contextA));
+  setSummaryValue('b.int_eff', miFormatUiPointsFromMiSpace(contextB));
 
   setSummaryValue('a.resume_cal', miFormatUiPointsFromMiSpace(resumeCalA));
   setSummaryValue('b.resume_cal', miFormatUiPointsFromMiSpace(resumeCalB));
@@ -8627,8 +8186,8 @@ function renderSummary(result = {}) {
   setSummaryValue('b.final', miFormatUiPointsFromMiSpace(finalB));
 
   // value-state classes for new inline synthesis cells + finals
-  miSetDataValueState(summarySection, 'a.base', baseA);
-  miSetDataValueState(summarySection, 'b.base', baseB);
+  miSetDataValueState(summarySection, 'a.base', termsA.baseline);
+  miSetDataValueState(summarySection, 'b.base', termsB.baseline);
 
   miSetDataValueState(summarySection, 'a.off_breadth', offBreadthA);
   miSetDataValueState(summarySection, 'b.off_breadth', offBreadthB);
@@ -8636,8 +8195,8 @@ function renderSummary(result = {}) {
   miSetDataValueState(summarySection, 'a.def_breadth', defBreadthA);
   miSetDataValueState(summarySection, 'b.def_breadth', defBreadthB);
 
-  miSetDataValueState(summarySection, 'a.int_eff', intA);
-  miSetDataValueState(summarySection, 'b.int_eff', intB);
+  miSetDataValueState(summarySection, 'a.int_eff', contextA);
+  miSetDataValueState(summarySection, 'b.int_eff', contextB);
 
   miSetDataValueState(summarySection, 'a.resume_cal', resumeCalA);
   miSetDataValueState(summarySection, 'b.resume_cal', resumeCalB);
@@ -8646,8 +8205,8 @@ function renderSummary(result = {}) {
   miSetDataValueState(summarySection, 'b.final', finalB);
 
   // inline synthesis bars
-  miSetSummaryInlineMetric('synBase', 'A', 'Baseline MI', baseA);
-  miSetSummaryInlineMetric('synBase', 'B', 'Baseline MI', baseB);
+  miSetSummaryInlineMetric('synBase', 'A', 'Weighted baseline', termsA.baseline);
+  miSetSummaryInlineMetric('synBase', 'B', 'Weighted baseline', termsB.baseline);
 
   miSetSummaryInlineMetric('synOffBreadth', 'A', 'Offensive Breadth', offBreadthA);
   miSetSummaryInlineMetric('synOffBreadth', 'B', 'Offensive Breadth', offBreadthB);
@@ -8655,8 +8214,8 @@ function renderSummary(result = {}) {
   miSetSummaryInlineMetric('synDefBreadth', 'A', 'Defensive Breadth', defBreadthA);
   miSetSummaryInlineMetric('synDefBreadth', 'B', 'Defensive Breadth', defBreadthB);
 
-  miSetSummaryInlineMetric('synIntEff', 'A', 'Effective Matchup Adjustment', intA);
-  miSetSummaryInlineMetric('synIntEff', 'B', 'Effective Matchup Adjustment', intB);
+  miSetSummaryInlineMetric('synIntEff', 'A', 'Seed + résumé', contextA);
+  miSetSummaryInlineMetric('synIntEff', 'B', 'Seed + résumé', contextB);
 
   miSetSummaryInlineMetric('synResume', 'A', 'Résumé Calibration', resumeCalA);
   miSetSummaryInlineMetric('synResume', 'B', 'Résumé Calibration', resumeCalB);
@@ -8705,28 +8264,11 @@ function renderSummary(result = {}) {
     const tier = String(vol.tier || '').toLowerCase();
     if (tier) volMiniEl.classList.add(`is-${tier}`);
 
-    const beneficiary =
-      (vol?.chaos?.beneficiary || vol?.beneficiary || '').toString().toUpperCase();
-
-    if (beneficiary === 'A') volMiniEl.classList.add('is-a');
-    else if (beneficiary === 'B') volMiniEl.classList.add('is-b');
-    else volMiniEl.classList.add('is-balanced');
+    // Outcome uncertainty is identical for both sides.
+    volMiniEl.classList.add('is-balanced');
   }
 
-  if (volBeneficiaryEl) {
-    const beneficiary =
-      (vol?.chaos?.beneficiary || vol?.beneficiary || '').toString().toUpperCase();
-
-    let beneficiaryText = 'Balanced';
-
-    if (beneficiary === 'A') {
-      beneficiaryText = `${a.name} ▲`;
-    } else if (beneficiary === 'B') {
-      beneficiaryText = `${b.name} ▲`;
-    }
-
-    volBeneficiaryEl.textContent = beneficiaryText;
-  }
+  if (volBeneficiaryEl) volBeneficiaryEl.textContent = vol.tier || '—';
 
   // =========================================================
   // Optional legacy/debug targets kept harmlessly alive
@@ -8975,10 +8517,10 @@ function miInteractionSrLabel(label, normalized, intensity, aName, bName) {
   const bDisplay = miFormatDisplayTotal(miDisplayImpactRaw(bAdj));
 
   if (normalized?.winner === "A") {
-    return `${label}. Favors ${aName}. Intensity ${intensity}. Display impact ${aDisplay} to ${aName} and ${bDisplay} to ${bName}.`;
+    return `${label}. Favors ${aName}. Intensity ${intensity}. Diagnostic readings are ${aDisplay} for ${aName} and ${bDisplay} for ${bName}.`;
   }
   if (normalized?.winner === "B") {
-    return `${label}. Favors ${bName}. Intensity ${intensity}. Display impact ${aDisplay} to ${aName} and ${bDisplay} to ${bName}.`;
+    return `${label}. Favors ${bName}. Intensity ${intensity}. Diagnostic readings are ${aDisplay} for ${aName} and ${bDisplay} for ${bName}.`;
   }
   return `${label}. Balanced. Intensity ${intensity}.`;
 }
@@ -9065,6 +8607,7 @@ function renderInteractionsTable(result) {
 
 
   if (totalsBar) {
+    totalsBar.title = 'Combined diagnostic readings. These totals do not change either team’s MI score.';
     const totalAClass = totalA >= 0 ? "pos" : "neg";
     const totalBClass = totalB >= 0 ? "pos" : "neg";
 
@@ -10394,7 +9937,7 @@ function miSetSummaryInlineMetric(stem, side, label, value) {
   }
 
   if (srEl) {
-    srEl.textContent = `${label}. Contribution ${miFormatUiPointsFromMiSpace(value)}.`;
+    srEl.textContent = `${label} ${miFormatUiPointsFromMiSpace(value)}.`;
   }
 }
 
@@ -10420,7 +9963,7 @@ function miRenderScorebugMetric(prefix, label, value) {
   if (negEl) negEl.style.width = `${widths.negWidth}%`;
 
   if (srEl) {
-    srEl.textContent = `${label}. Contribution ${miFormatDisplayTotal(value)}.`;
+    srEl.textContent = `${label} ${miFormatUiPointsFromMiSpace(value)}.`;
   }
 }
 
@@ -10619,7 +10162,7 @@ function renderCoreProfileTable(team, tableId) {
 
   const pointsTooltip =
     ui.points_tooltip ||
-    'Contribution of this battlefield to the profile scoring display.';
+    'Contribution to the efficiency foundation within Baseline MI.';
 
   const defaultHeader = `
     <thead>
@@ -10812,7 +10355,7 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
   if (resumeTile && resumeAdjEl && resumeTierEl) {
     const tier = team.resumeTier || getResumeTierFromIndexV2(resume);
     const records = [1, 2, 3, 4].map(q => `Q${q} ${team['q' + q + 'w']}–${team['q' + q + 'l']}`);
-    resumeTile.title = records.join(' · ') + ` · Schedule rank ${team.sos}`;
+    resumeTile.title = records.join(' · ') + ` · Schedule rank ${team.sos} · Résumé index ${resume.toFixed(3)} · The index counts directly and its tier calibrates Baseline MI.`;
     const tierClass = (
       tier === 'Elite' ? 'resume-tier-strong' :
       tier === 'Strong' ? 'resume-tier-strong' :
@@ -10824,7 +10367,7 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
     );
 
     resumeAdjEl.textContent = tier;
-    resumeTierEl.textContent = `Base Trust ×${Number(resumeTrust || 1).toFixed(2)}`;
+    resumeTierEl.textContent = `Baseline trust ×${Number(resumeTrust || 1).toFixed(2)}`;
 
     resumeTile.classList.remove(
       'resume-tier-strong',
@@ -10871,15 +10414,15 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
       if (mode === 'chalk_mirror') {
         role = 'Chalk Mirror';
         score = Number(isA ? ctx.valueA : ctx.valueB) || 0;
-        detail = 'Mirror matchup using favorite identity pressure';
+        detail = 'Both teams use the favorite profile';
       } else if (mode === 'chaos_mirror') {
         role = 'Chaos Mirror';
         score = Number(isA ? ctx.valueA : ctx.valueB) || 0;
-        detail = 'Mirror matchup using Cinderella identity pressure';
+        detail = 'Both teams use the Cinderella profile';
       } else if (mode === 'neutral_mirror') {
         role = 'Neutral Mirror';
         score = Number(isA ? ctx.valueA : ctx.valueB) || 0;
-        detail = 'No clean favorite / Cinderella split in this matchup';
+        detail = 'Both teams use the same identity measure';
       } else {
         const rawRole = isA ? ctx.roleA : ctx.roleB;
         const rawScore = Number(isA ? ctx.valueA : ctx.valueB) || 0;
@@ -10895,8 +10438,8 @@ function renderProfileSupportModules(side, team, result, resumeTrust) {
         detail =
           rawMetric === 'LFI' ? 'Live favorite identity signal' :
           rawMetric === 'LCI' ? 'Live Cinderella identity signal' :
-          rawMetric === 'FAS' ? 'Favorite identity baseline' :
-          rawMetric === 'CIS' ? 'Cinderella identity baseline' :
+          rawMetric === 'FAS' ? 'Favorite profile in this field' :
+          rawMetric === 'CIS' ? 'Cinderella profile in this field' :
           'No active identity signal';
       }
     }
@@ -11031,7 +10574,7 @@ function renderTeamSide(side, result) {
     if (rating > 99) rating = 99;
 
     // Optional: keep the raw MI_base accessible for debugging
-    teamTotalEl.setAttribute('title', `Baseline MI: ${fmt(miBase, 3)}`);
+    teamTotalEl.setAttribute('title', `Baseline MI ${miFormatMI(miBase)} · Field percentile ${rating}`);
 
     // Display as a two-digit badge
     teamTotalEl.textContent = rating.toString().padStart(2, '0');
@@ -11769,7 +11312,10 @@ function miBuildSnapPayload(result, options = {}) {
     minute: '2-digit'
   });
 
-  const headline = winnerSide ? `${winnerName} holds the edge` : 'Push';
+  const winChance = miFormatProbability(result.scoring
+    ? Math.max(result.scoring.probabilityA, result.scoring.probabilityB)
+    : miWinProbabilities(Math.abs(metrics.delta.raw)).probabilityA);
+  const headline = winnerSide ? `${winnerName} is the model pick` : 'Push';
   const subline = `${lean.label} • ΔMI ${metrics.delta.display}`;
 
   const sizeMap = {
@@ -11809,6 +11355,8 @@ function miBuildSnapPayload(result, options = {}) {
       edgeLabel: lean.label,
       headline,
       subline,
+      winChance,
+      volatility: result.volatility?.score100,
       winnerDisplay: winnerName || 'Push',
       isTossUp: !winnerSide
     },
@@ -11878,8 +11426,9 @@ function miBuildSnapShareText(payload) {
   return [
     `${teamA} vs ${teamB}`,
     `${round} • ${edge} (ΔMI ${delta})`,
-    `MI: ${teamA} ${miA} | ${teamB} ${miB}`,
-    `Edge: ${winner}`,
+    `Final MI · ${teamA} ${miA} | ${teamB} ${miB}`,
+    `Model pick · ${winner} · ${payload.verdict.winChance} win probability`,
+    ...(Number.isFinite(payload.verdict.volatility) ? [`Matchup volatility · ${payload.verdict.volatility}/100`] : []),
     `Generated with The Madness Index`
   ].join('\n');
 }
@@ -12177,7 +11726,8 @@ async function miRenderSnapCanvas(payload) {
 
   ctx.fillStyle = '#CBD5E1';
   ctx.font = '600 28px Rajdhani, Arial, sans-serif';
-  ctx.fillText(payload.verdict.winnerSide ? 'holds the edge' : 'No edge', panelX + 34, panelY + 200);
+  const chanceLabel = payload.verdict.winnerSide ? `${payload.verdict.winChance} win probability` : '50% chance for each team';
+  ctx.fillText(chanceLabel, panelX + 34, panelY + 200, panelW - 68);
 
   const deltaBaseY = panelY + 284;
   const deltaIconSize = 36;
@@ -13343,7 +12893,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '53';
+const MI_BUILD = '54';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");

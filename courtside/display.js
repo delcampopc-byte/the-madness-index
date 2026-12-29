@@ -12,7 +12,7 @@ const channelMeanings=[
  'MI compares how often each team shoots threes and how much it scores from them with the threes the other defense allows.',
  'MI weighs finishing on unblocked twos and overall shooting against shot blocking and shooting defense.',
  'MI compares each offense’s ability to recover misses with the other defense’s ability to end possessions.',
- 'MI weighs each defense’s ability to force mistakes against how often the other offense gives up the ball.',
+ 'This diagnostic combines forced turnovers, steals, opponent assists and turnover rates. The turnover traits inside Baseline MI still count toward the score.',
  'MI compares how often each team gets to the free throw line with how often the other defense sends opponents there.'
 ];
 function valueText(k,v){

@@ -9,10 +9,16 @@ function buildModel([teams,original,pairs]){
  function game(a,b){
    const v=byPair(a,b);
    if(!v)throw Error('Unavailable matchup');
-   const flip=a>b,sign=flip?-1:1, gap=(v[0]-v[1])*sign,delta=(v[2]-v[3])*sign;
-   const edges=v.slice(6).map(e=>e===0?0:e*sign);
+   const flip=a>b,sign=flip?-1:1;
+   const model=v.at(-1);
+   const [left,right]=flip?[model.b,model.a]:[model.a,model.b];
+   const delta=left.total-right.total, gap=left.baseline-right.baseline;
+   const seedGap=left.seed-right.seed,resumeGap=left.resume-right.resume;
+   const probabilities=flip?[model.probabilityB,model.probabilityA]:[model.probabilityA,model.probabilityB];
+   const edges=v.slice(6,-1).map(e=>e===0?0:e*sign);
    const leader=x=>x>0?a:x<0?b:null;
-   return {a,b,base:leader(gap),pick:leader(delta),scores:flip?[v[3],v[2]]:[v[2],v[3]],gap,delta,shift:delta-gap,vol:v[4],tier:v[5],edges};
+   return {a,b,base:leader(gap),pick:leader(delta),scores:[left.total,right.total],baselines:[left.baseline,right.baseline],
+     gap,delta,seedGap,resumeGap,shift:seedGap+resumeGap,probabilities,vol:v[4],tier:v[5],edges};
  }
  function branch(previous,changes,prior={}){
    const tree=[],dropped=[];
