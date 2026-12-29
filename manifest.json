@@ -9,13 +9,13 @@
   "theme_color": "#101a2b",
   "icons": [
     {
-      "src": "assets/img/logos/mi-app-icon-192.png",
+      "src": "assets/img/logos/mi-app-icon-192.png?rev=6201ac3d8a11",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/img/logos/mi-app-icon-512.png",
+      "src": "assets/img/logos/mi-app-icon-512.png?rev=fd1abfa195c5",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

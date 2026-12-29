@@ -39,17 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.42 (Build 56)",
+    "badge": "Ver. 5.43 (Build 57)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 56",
+        "build": "Build 57",
         "date": "2026-12-29",
         "bullets": [
-          "Choose a tournament year or find the years a school played.",
-          "Search by team, nickname, region or seed. Start from a first-round game or add teams from Field Leaders.",
-          "Share an unfinished matchup, undo a change or resume your last setup. Compare teams opens the prediction.",
-          "Scoring and historical fields are unchanged. Schedule ranks before 2026 remain under review."
+          "The white and orange MI icon is now available for existing installations.",
+          "If Chrome shows an app update, open the app menu, choose Review app update and select Update.",
+          "Your saved matchups, bracket picks and scoring are unchanged. Schedule ranks before 2026 remain under review."
         ]
       }
     ]
