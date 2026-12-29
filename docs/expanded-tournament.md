@@ -51,3 +51,19 @@ Scenario changes use the same bracket connections. They preserve the original pr
 ## Rehearse without a published season
 
 Run `node --test tests/expanded-tournament.test.mjs`. It builds a synthetic field in memory using renamed historical stat lines and checks all 4,096 possible sets of Opening Round winners. The fixture is outside the official data directory and never appears in the season picker.
+
+## Bracket impact in Courtside (Build 58)
+
+Before publication the year picker explains the expansion. Only published years are selectable. Expanded fields retain quick comparison and add two lists, Opening Round and Round of 64. Select a game for matchup setup or open its impact link for both possible opponents. The same links appear on matchup results and on later games when a decision reaches them.
+
+The bracket dependency report is available from setup, Bracket and More. It defaults to a 63-pick pool. Change to 75 to include the 12 Opening Round picks. This setting changes the first round shown when opening a fresh bracket, the count in the preview and the CSV export. It stays on this device for the chosen season. Exports use named teams from the working projection. Check how your pool treats unresolved slots, submission deadlines and points separately. MI does not grade a pool or send picks to an organizer.
+
+### Reading the report
+
+- MI tests each Opening Round game individually, forcing each winner in turn. Other branches use the working bracket. MI picks on the tested path are recalculated without overrides until the paths advance the same team, reach the title or encounter a Push. Each round count is the number of Opening Round games that change its projected winner. Several tests can affect the same later game. The counts are neither odds nor a measure of volatility.
+- The personal preview keeps any viable pick by default. It marks impossible picks, shows proposed replacements, and flags new disagreements with MI. Review a different winner in any affected game to see the consequences. An exact tie has no MI winner. Choose explicitly if the path cannot continue. Apply changes only to the working copy. Cancel discards the preview, Undo restores the previous state, and Save creates a separate bookmark.
+- Enter observed Opening Round winners manually in the report. Pending clears an entry. The device stores results separately by year and pair of school names. Review results on a copy evaluates all recorded outcomes together, including paths that merge. Neither saving results nor exporting the current bracket updates picks. Results are never fetched from a live feed or included as a results record in a shared link.
+
+### Regression checks
+
+Run the Node tests and startup checks above, then run `python3 scripts/check-impact.py` with the same browser prerequisites as `scripts/check-mobile.py`. This serves a temporary mock publication on localhost with a deliberately changed seed matchup. It does not write field data. The browser checks exercise both round lists, the report, exports, manual results, editing, cancellation, saving, restoration, undo and offline reopening. The model checks include all 4,096 outcomes, a Push, paths that merge, a changed champion and a still-valid pick despite a new MI recommendation.
