@@ -32,7 +32,7 @@ const signed=(n,d=3)=>Math.abs(n)<.5*10**-d&&n!==0?(n>0?'+':'−')+'<'+(10**-d).
 const score=n=>Math.abs(n)<.0005?'0.0':(100*n).toFixed(1).replace('-','−'), unit=n=>signed(100*n,1);
 const line=(a,b)=>'<div class="gridline"><span>'+a+'</span><b>'+b+'</b></div>';
 
-const terms=['perimeter shooting','finishing inside','second chances','forcing turnovers','getting to the line'];
+const terms=['seed','résumé'];
 
 Object.assign(icons,{
  back:'M15 5l-7 7 7 7',search:'M17 10A7 7 0 1 1 3 10a7 7 0 0 1 14 0m-2 5 6 6',
@@ -148,7 +148,6 @@ function team(t,i){
  const {ink}=palette(info[t],stats[n[t]].third);
  return button('team'+i,logo(t,'crest')+'<span class="nameblock"><span class="seed">Seed '+seed(t)+icon('down')+'</span><span class="school">'+n[t]+'</span><span class="nick">'+nicknames[t]+'</span></span><span class="score"><strong>'+score(g.scores[i])+'</strong><span class="label">MI score</span></span>','team '+(i?'b ':'')+(n[t].length>9?'long':''),'style="--team:'+color(t)+';--ink:'+ink+'" aria-label="Change '+n[t]+', seed '+seed(t)+', MI score '+score(g.scores[i])+'"')
 }
-const strongest=Readout.biggest;
 function explanation(){return Readout.summary(g,n)}
 function insight(i){return Readout.evidence(g,i,n,stats)}
 const order=()=>ch.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
@@ -165,50 +164,50 @@ function ledger(label,v,total=false,who=true){
  return '<div class="ledgerRow '+(total?'total':'')+'"><span>'+label+'</span>'+(who?'<span class="sideName">'+(v===0?'Even':logo(v>0?a:b)+edgeName(v))+'</span>':'')+'<b>'+unit(v)+'</b></div>';
 }
 function metric(i=3){
- const titles=['Baseline scores','Matchup shift','Final Delta','How it adds up'];
+ const titles=['Weighted baseline','Seed and résumé','Final Delta','How it adds up'];
  const tabs=segments(['Baseline','Shift','Delta','Full math'],i,'Calculation view','calc');
  const rawValues=(rows,caption='')=>disclosures([[i===3?'Raw MI values and rounding':'Raw MI values','<p>Display MI = raw MI × 100.'+caption+'</p>'+rows.map(([label,value])=>line(label,value)).join('')]]);
  const starting=()=>[a,b].map(t=>[n[t],baseline(t).toFixed(6)]);
  const keyline=()=>'<div class="keyline"><span><b>+</b> '+n[a]+'</span><span><b>−</b> '+n[b]+'</span></div>';
- const channels=()=>order().map(j=>ledger(ch[j],g.edges[j])).join('');
- const rawChannels=()=>order().map(j=>[ch[j],signed(g.edges[j],6)]);
+ const shiftRows=()=>ledger('Seed',g.seedGap)+ledger('Résumé',g.resumeGap);
+ const rawShift=()=>[['Seed',signed(g.seedGap,6)],['Résumé',signed(g.resumeGap,6)]];
  const signedNote=' Signed values use '+n[a]+'’s perspective. MI calculates totals before rounding each displayed value.';
  let body='',raw='';
  if(i===0){
   body='<div class="scoreList">'+[a,b].map(t=>'<div>'+badge(t,'Seed '+seed(t))+'<b>'+score(baseline(t))+' MI</b></div>').join('')+'</div>';
-  raw=rawValues(starting());
+  raw=rawValues(starting(),' Each baseline is multiplied by '+MI_SCORE_WEIGHTS.baseline+'.');
  }else if(i===1){
   const target=g.shift===0?'No net shift':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift);
-  body='<div class="resultBox">'+(g.shift===0?'':logo(g.shift>0?a:b))+'<div><span class="eyebrow">'+Readout.edge(g.shift)+'</span><strong>'+target+'</strong></div></div>'+keyline()+channels();
-  raw=rawValues([...rawChannels(),['Net shift',signed(g.shift,6)]],signedNote);
+  body='<div class="resultBox">'+(g.shift===0?'':logo(g.shift>0?a:b))+'<div><span class="eyebrow">'+Readout.edge(g.shift)+'</span><strong>'+target+'</strong></div></div>'+keyline()+shiftRows();
+  raw=rawValues([...rawShift(),['Net shift',signed(g.shift,6)]],signedNote);
  }else if(i===2){
   const tied=g.pick===null;
   body='<div class="deltaResult">'+(tied?'':logo(g.pick))+'<div><span class="eyebrow">'+(tied?'No pick':Readout.lean(g.delta))+'</span><strong>'+pickLabel(g)+'</strong></div><b>'+(tied?'0.0':unit(Math.abs(g.delta)))+' <small>MI</small></b></div>';
   raw=rawValues([[tied?'Tie':n[g.pick]+' lead',Math.abs(g.delta).toFixed(6)]]);
  }else{
-  body=keyline()+ledger('Baseline gap',g.gap,true)+channels()+ledger('Net shift',g.shift,true)+ledger('Final Delta',g.delta,true);
-  raw=rawValues([...starting().map(([label,v])=>[label+' baseline',v]),['Baseline gap',signed(g.gap,6)],...rawChannels(),['Net shift',signed(g.shift,6)],[n[a]+' final',g.scores[0].toFixed(6)],[n[b]+' final',g.scores[1].toFixed(6)],['Final Delta',signed(g.delta,6)]],signedNote);
+  body=keyline()+ledger('Weighted baseline',g.gap,true)+shiftRows()+ledger('Net shift',g.shift,true)+ledger('Final Delta',g.delta,true);
+  raw=rawValues([...starting().map(([label,v])=>[label+' baseline',v]),['Baseline gap',signed(g.gap,6)],...rawShift(),['Net shift',signed(g.shift,6)],[n[a]+' final',g.scores[0].toFixed(6)],[n[b]+' final',g.scores[1].toFixed(6)],['Final Delta',signed(g.delta,6)]],signedNote);
  }
  const replace=dlg.open&&dlg.dataset.kind==='calculation';
  modal(titles[i],tabs+body+raw,{kind:'calculation',symbol:'calc',kicker:gameContext(),push:!replace,focus:replace?'[data-act=calc'+i+']':'',foot:button('guide',icon('book')+'Model guide','quiet')+button('close','Done','solid')});
 }
-function baseline(t){return data[2][Math.min(a,b)+'-'+Math.max(a,b)][t===Math.min(a,b)?0:1]}
+function baseline(t){return g.baselines[t===a?0:1]}
 function vol(){
  const levels=['Stable','Low','Moderate','High','Extreme'];
- const descriptions=['The lowest level of variation.','Relatively little room for swings.','Some room for swings in play.','More room for swings in play.','The highest level of variation.'];
+ const chances=[a,b].map((t,i)=>n[t]+' '+(100*g.probabilities[i]).toFixed(1)+'%').join(' · ');
  const scale='<div class="volScale">'+levels.map((t,i)=>'<span class="'+(g.tier===t?'marked':'')+'"><b>'+t+'</b><small>'+['1–29','30–49','50–69','70–84','85–100'][i]+'</small></span>').join('')+'</div>';
- const body='<div class="volHero">'+gauge(g.vol)+'<div><strong>'+g.tier+'</strong><p>'+descriptions[levels.indexOf(g.tier)]+'</p></div></div>'+scale+
- '<p class="copy">Volatility doesn’t change the pick or estimate win probability.</p>'+
- disclosures([['Compare the inputs',inputTable(5,n[a],n[b],stats)],['How the rating works','<p>MI weights four measures equally. They describe pace, reliance on threes, effective possession ratio and extra scoring chances. MI combines the scaled measures and rounds the result to a 1–100 rating.</p>']]);
+ const body='<div class="volHero">'+gauge(g.vol)+'<div><strong>'+g.tier+'</strong><p>'+chances+'</p></div></div>'+scale+
+ '<p class="copy">Volatility measures uncertainty about the winner. It peaks at 100 for a 50/50 game and falls as either team pulls ahead.</p>'+
+ disclosures([['Playing style',inputTable(5,n[a],n[b],stats)+'<p>These four readings describe play style only.</p>'],['How the rating works','<p>MI converts the raw score difference into a win probability p using the logistic function. Volatility equals 1 + 396 × p × (1 − p), rounded to the nearest integer. Both team orders give the same value.</p>']]);
  modal('Matchup volatility',body,{symbol:'gauge',kicker:n[a]+' vs '+n[b],kind:'volatility',foot:button('guide',icon('book')+'Model guide','quiet')+button('close','Done','solid')});
 }
 function guide(){
  const bands=(list,tie)=>'<div class="rules">'+line(tie,'Exactly 0')+list.map(([val,label],i)=>line(label,(i===0?'Above 0':Math.round(list[i-1][0]*100))+(val===Infinity?' and up':' to under '+Math.round(val*100)))).join('')+'</div>';
  modal('Model guide',disclosures([
- ['How to read the pick','<p>Baseline shows each team’s starting score. Shift shows how the five matchup factors move the gap. Delta shows the final pick and its lead in MI. An exact tie is a Push.</p><p>In Full math, positive values favor the first team and negative values favor the second. The MI lead is neither a point spread nor a win probability.</p>'],
+ ['How to read the pick','<p>Baseline shows each team’s weighted starting score. Shift combines the seed and résumé terms. Delta shows the final pick and its lead in MI. An exact tie is a Push.</p><p>In Full math, positive values favor the first team and negative values favor the second. Each raw score is approximately '+MI_SCORE_WEIGHTS.baseline.toFixed(6)+' × Baseline MI + '+MI_SCORE_WEIGHTS.resume.toFixed(6)+' × résumé index − '+MI_SCORE_WEIGHTS.seed.toFixed(6)+' × seed / 5, using the full weights before rounding. Display MI multiplies this by 100. The raw difference gives the log odds of a win.</p>'],
  ['Final pick labels','<p>The size of the final MI gap determines the lean.</p>'+bands(Readout.leanBands,'Push')],
- ['Interaction strength','<p>These labels compare the adjusted effects on both teams. The same thresholds apply to every channel and the combined shift. The center is even. Each side spans 175 MI and expands equally if a larger effect occurs.</p>'+bands(Readout.edgeBands,'Even')+'<p>Labels use full precision. An edge can round to a boundary without reaching it. Exact zero alone is even.</p>'],
- ['Reading the title path','<p>The linked rounds show projected opponents. Each Delta is signed from the followed team’s perspective. A diamond means the opponent had the higher starting MI, but the matchup adjustments put the team you follow ahead. Repeated reliance on one factor cannot explain an actual loss.</p>'],
+ ['Interaction strength','<p>All five channels are diagnostics. Their edges show where one team can pressure the other. They never change the score, pick or volatility. The center is even. Each side spans 175 MI and expands equally if a larger effect occurs.</p>'+bands(Readout.edgeBands,'Even')+'<p>Labels use full precision. An edge can round to a boundary without reaching it. Exact zero alone is even.</p>'],
+ ['Reading the title path','<p>The linked rounds show projected opponents. Each Delta is signed from the followed team’s perspective. A diamond means the opponent had the higher starting MI, but seed and résumé put the team you follow ahead.</p>'],
  ['Scenarios and saved picks','<p>Try the other team to preview changes to later games. The original bracket remains intact. Undo reverses the last change. Save keeps the matchup and its picks in this browser. A shared link includes your scenario and tournament year.</p>'],
  ['Field and limitations','<p>'+release+' uses the current model and official field data. Historical input cutoff dates are unverified. Bracket games are projections. Actual results are excluded.</p>']
  ]),{symbol:'book',kicker:release,kind:'guide',foot:button('close','Done','solid')});
@@ -221,29 +220,29 @@ function channels(){
  const items=sorted.map((i,rank)=>{
  const e=g.edges[i],who=e>0?n[a]:e<0?n[b]:null;
  const bar=(side,f)=>'<span data-bar="'+i+side+'" class="bar '+side+'" style="width:'+Math.max(0,50*e*f/scale)+'%"></span>';
- const description='<div class="evidence"><p>'+insight(i)+'</p>'+inputTable(i,n[a],n[b],stats)+disclosures([['What MI compares','<p>'+channelMeanings[i]+'</p>']])+'<p class="raw"><b>'+signed(e,3)+' raw MI</b> from '+n[a]+'’s perspective. Multiply by 100 for display MI.</p></div>';
+ const description='<div class="evidence"><p>'+insight(i)+'</p>'+inputTable(i,n[a],n[b],stats)+disclosures([['What MI compares','<p>'+channelMeanings[i]+'</p>']])+'<p class="raw"><b>'+signed(e,3)+' raw MI</b> from '+n[a]+'’s perspective. This diagnostic edge does not affect the pick.</p></div>';
  return button('explain'+i,'<span class="metricName">'+ch[i]+'<small>'+Readout.edge(e)+'</small></span><span class="track" aria-hidden="true">'+bar('left',1)+bar('right',-1)+'</span><span class="edge"><b>'+unit(Math.abs(e))+' MI</b><span>'+(who||'Even')+'</span></span>'+icon('next'),'channel'+(rank<2?' major':''),'aria-expanded="'+opened.has(i)+'" aria-controls="why'+i+'"')+
  '<div class="detail" id="why'+i+'" '+(opened.has(i)?'':'hidden')+'>'+description+'</div>'
  }).join('');
  const [before,after]=Readout.scoringStory(g,n);
- const inputs=button('metric0','<span class="label">Starting MI</span><span class="starts">'+[a,b].map(t=>'<span><span>'+n[t]+'</span><b>'+score(baseline(t))+'</b></span>').join('')+'</span>','metric baselineTile','aria-label="Starting MI before adjustments, '+[a,b].map(t=>n[t]+' '+score(baseline(t))+' MI').join(', ')+'. Show baseline scores."')+
-  button('metric1','<span class="label">Matchup shift</span><b>'+unit(Math.abs(g.shift))+' <small>MI</small></b><span class="toward">'+(g.shift===0?'No change':'Toward '+edgeName(g.shift))+'</span>','metric shiftTile','aria-label="Combined shift from five matchup adjustments, '+(g.shift===0?'no change':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift))+'. Show details."');
- const outcome=button('metric2',(g.pick===null?'':logo(g.pick))+'<span class="verdict"><span class="label">'+(g.pick===null?'No pick':'Model pick')+'</span><strong>'+pickLabel(g)+'</strong></span><span class="finalLead"><span class="label">Final Delta</span><b>'+unit(Math.abs(g.delta))+'<small> MI</small></b></span>'+icon('next'),'metric finalPick','aria-label="Model pick after adjustments, '+(g.pick===null?'Push, tied':n[g.pick]+' by '+Readout.amount(g.delta)+' MI')+'. Show Final Delta."');
+ const inputs=button('metric0','<span class="label">Starting MI</span><span class="starts">'+[a,b].map(t=>'<span><span>'+n[t]+'</span><b>'+score(baseline(t))+'</b></span>').join('')+'</span>','metric baselineTile','aria-label="Weighted baseline MI, '+[a,b].map(t=>n[t]+' '+score(baseline(t))+' MI').join(', ')+'. Show baseline scores."')+
+  button('metric1','<span class="label">Seed + résumé</span><b>'+unit(Math.abs(g.shift))+' <small>MI</small></b><span class="toward">'+(g.shift===0?'No change':'Toward '+edgeName(g.shift))+'</span>','metric shiftTile','aria-label="Combined shift from seed and résumé, '+(g.shift===0?'no change':Readout.amount(g.shift)+' MI toward '+edgeName(g.shift))+'. Show details."');
+ const outcome=button('metric2',(g.pick===null?'':logo(g.pick))+'<span class="verdict"><span class="label">'+(g.pick===null?'No pick':'Model pick')+'</span><strong>'+pickLabel(g)+'</strong></span><span class="finalLead"><span class="label">Final Delta</span><b>'+unit(Math.abs(g.delta))+'<small> MI</small></b></span>'+icon('next'),'metric finalPick','aria-label="Three-variable model pick, '+(g.pick===null?'Push, tied':n[g.pick]+' by '+Readout.amount(g.delta)+' MI')+'. Show Final Delta."');
  const story='<p class="scoreStory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v7a4 4 0 0 0 4 4h12m-5-5 5 5-5 5"/></svg><span><strong>'+before+'</strong> '+after+'</span></p>';
  return '<section class="panel channels"><div class="cap"><h2>Interaction channels</h2>'+button('math',icon('calc')+'How it adds up','mathTrigger')+'</div><div class="names"><span>Channel</span><div class="row"><b>'+n[a]+'</b><b>'+n[b]+'</b></div><span>Edge</span></div>'+items+
- '<div class="metrics" role="group" aria-label="How the five matchup adjustments affect the pick">'+inputs+outcome+'</div>'+story+'</section>';
+ '<div class="metrics" role="group" aria-label="How baseline MI, seed and résumé determine the pick">'+inputs+outcome+'</div>'+story+'</section>';
 }
 
 function pathView(){
  route=path(tree,follow);
  const favorable=n.filter((_,i)=>i!==follow&&game(follow,i).pick===follow).length;
  const flipped=route.filter(x=>x.win&&x.g.base===x.other&&x.g.pick===follow);
- const lead=flipped.map(x=>strongest(x.g,follow));
+ const lead=flipped.map(({g})=>g.seedGap===g.resumeGap?-1:g.seedGap>g.resumeGap?0:1);
  const counts=terms.map((_,i)=>lead.filter(z=>z===i).length), max=Math.max(...counts);
  const note=max>1?'In '+(max===flipped.length?'all '+max:max+' of '+flipped.length)+' marked games, <strong>'+terms[counts.indexOf(max)]+'</strong> gives '+n[follow]+' its biggest boost.':
  (route.at(-1).win?'<strong>Projected champion.</strong> '+n[follow]+' wins all six games.':'<strong>Projected exit.</strong> '+n[follow]+' falls to '+n[route.at(-1).other]+' in the '+rounds[round(route.at(-1).i)]+'.');
  const alt=slot<0?null:tree[slot][2]===a?b:a;
- return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'MI favors '+n[follow]+' after starting behind in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' started ahead but MI favors '+n[follow]+' after adjustments':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===63?'MI favors '+n[follow]+' against all 63 opponents. ':'')+note+'</p>'+
+ return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'MI favors '+n[follow]+' after starting behind in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' started ahead but MI favors '+n[follow]+' after seed and résumé':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===63?'MI favors '+n[follow]+' against all 63 opponents. ':'')+note+'</p>'+
  (slot<0?'<p class="note">These teams do not meet on this path.</p>'+button('bracket',icon('bracket')+'View projected games','cta'):button('try',icon('route')+'Try '+n[alt]+' instead','cta'))+'</section>';
 }
 const savedIndex=()=>saved.findIndex(s=>serial(s)===serial(snapshot()));

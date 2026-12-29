@@ -39,9 +39,17 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.38 (Build 52)",
+    "badge": "Ver. 5.40 (Build 54)",
     "max_items": 10,
     "items": [
+      {
+        "build": "Build 54",
+        "date": "2026-12-28",
+        "bullets": [
+          "Picks now combine Baseline MI, seed and résumé. All five interaction channels remain available as diagnostics.",
+          "Matchup volatility measures uncertainty about the winner and reaches 100 for a 50/50 game."
+        ]
+      },
       {
         "build": "Build 52",
         "date": "2026-12-28",
@@ -109,17 +117,17 @@
     "copy": {
       "environment": {
         "empty": "Run a matchup to populate the volatility environment.",
-        "stable": "Game control should closely reflect the teams' baseline strength.",
-        "low": "The flow of play should remain steady with only minor swings.",
-        "moderate": "Momentum and matchup pressure may begin to shift control in stretches.",
-        "high": "Extended runs and pressure points could tilt the balance of the game.",
-        "extreme": "Momentum swings and shot variance could repeatedly reshape the balance."
+        "stable": "The model gives one team an overwhelming chance to win.",
+        "low": "The model strongly favors one team.",
+        "moderate": "The model favors one team, with some uncertainty about the winner.",
+        "high": "The model sees a meaningful chance for either team to win.",
+        "extreme": "The win probabilities are closest to even in this range."
       },
       "chaos_line": {
         "empty": "Run a matchup to reveal the chaos line.",
-        "balanced": "Chaos line: balanced matchup • neither side shows a strong volatility ownership edge.",
-        "favors_a": "Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.",
-        "favors_b": "Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility."
+        "balanced": "Style only · The four readings below are balanced overall and do not set the meter.",
+        "favors_a": "Style only · {{team}} has the stronger chaos profile. The four readings below do not set the meter.",
+        "favors_b": "Style only · {{team}} has the stronger chaos profile. The four readings below do not set the meter."
       }
     }
   },
@@ -266,12 +274,12 @@
       },
       "secondary_dynamic": {
         "case1": [
-          "The clearest separation appears in {{DRIVER_1}} and {{DRIVER_2}}.",
+          "The largest style differences involve {{DRIVER_1}} and {{DRIVER_2}}.",
           "This matchup shows its biggest differences in {{DRIVER_1}} and {{DRIVER_2}}."
         ],
         "case1_major3": [
-          "The clearest separation appears in {{DRIVER_1}} and {{DRIVER_2}}, with {{DRIVER_3}} also playing a meaningful role.",
-          "This matchup shows its biggest differences in {{DRIVER_1}} and {{DRIVER_2}}, while {{DRIVER_3}} further shapes the margin."
+          "The largest style differences involve {{DRIVER_1}}, {{DRIVER_2}} and {{DRIVER_3}}.",
+          "This matchup shows its biggest differences in {{DRIVER_1}} and {{DRIVER_2}}, with a further contrast in {{DRIVER_3}}."
         ],
         "case2": [
           "Some separation appears in {{DRIVER_1}} and {{DRIVER_2}}, though the overall profile remains fairly balanced.",
@@ -282,8 +290,8 @@
           "There are differences in {{DRIVER_1}} and {{DRIVER_2}}, with {{DRIVER_3}} contributing, but the full profile still balances out."
         ],
         "case3": [
-          "The most noticeable difference comes in {{DRIVER_1}}, with overall profile strength accounting for the remaining gap.",
-          "The clearest distinction lies in {{DRIVER_1}}, while overall profile strength does the rest."
+          "The most noticeable style difference involves {{DRIVER_1}}.",
+          "The teams differ most in {{DRIVER_1}}."
         ],
         "case4": [
           "No single area clearly separates the teams, pointing to a balanced matchup.",
@@ -300,9 +308,9 @@
           "The résumé then calibrates how much trust to place in that profile, anchoring extreme signals toward the tournament field when results are less proven."
         ],
         "matchup": [
-          "The matchup-adjusted rating shows how those baseline profiles change when the two teams are evaluated against each other directly.",
+          "The final rating combines the weighted baseline, tournament seed and continuous résumé index.",
           "Five stylistic pressure channels — turnovers, rebounding, fouls, rim access, and perimeter variance — measure where one team can stress the other.",
-          "These pressures reshape the baseline comparison, revealing which team’s style gains leverage in this specific game environment."
+          "These pressures describe how the teams match up without changing their scores or win probabilities."
         ],
         "gap": {
           "tiny_0_25": [
@@ -481,10 +489,10 @@
       "Each row corresponds to a single pressure channel.",
       "The edge pill shows which team holds the leverage in that channel, or if it’s essentially even.",
       "The bar points toward the team with the advantage, regardless of seed or selection order.",
-      "Edges come from matchup-based adjustments, not just the raw team ratings — a strong unit can still be neutralized by a great counter.",
-      "The totals show the adjustment each team receives after résumé trust is applied."
+      "Each edge compares one team’s strengths with the other team’s vulnerabilities.",
+      "The totals summarize diagnostic pressure after résumé trust is applied."
     ],
-    "howto_note": "Add each team’s adjustment to its Baseline MI to get its Matchup MI.",
+    "howto_note": "These five diagnostics do not change the score, pick or volatility.",
     "flip_tile": {
       "front_hint": "Flip for channel guide",
       "back_intro": "These five channels describe where one team can create directional matchup pressure. The front face shows who benefits; the back face explains how to interpret those edges.",
@@ -588,17 +596,17 @@
   },
 
   "score_build": {
-    "baseline": "Baseline MI",
-    "baseline_hint": "Team score before any adjustments",
+    "baseline": "Weighted baseline",
+    "baseline_hint": "Baseline MI after weighting",
 
     "breadth_bonus": "Breadth Bonus",
     "breadth_bonus_hint": "Bonus for total hits across Core Traits",
 
-    "effective_adj": "Interactions Adjustment",
-    "effective_adj_hint": "Driven by how each team's strengths and weaknesses interact.",
+    "effective_adj": "Seed + résumé",
+    "effective_adj_hint": "Combined score contribution",
 
     "total_adj": "Net Matchup Adjustment",
-    "total_adj_hint": "Combined effect of Interaction Channels and breadth bonus.",
+    "total_adj_hint": "Change from the foundation score to Final MI.",
 
     "final": "Final MI",
     "final_hint": ""
@@ -627,7 +635,7 @@
       "term": "The Madness Index",
       "abbr": "",
       "category": "Overview",
-      "definition": "MI compares two teams using calibrated baselines and five matchup adjustments. The higher unrounded score wins. A zero difference is a Push. The displayed gap is in index units, not a predicted basketball margin."
+      "definition": "The model combines Baseline MI, seed and résumé. The higher unrounded score wins. A zero difference is a Push. The displayed gap is in index units."
     },
     {
       "term": "Matchup Log",
@@ -645,19 +653,19 @@
       "term": "Baseline MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "A team’s baseline matchup starting point before opponent-specific interaction effects are added. In the current engine, it begins with foundation, which is the team’s adjusted MI Efficiency Margin, then applies Résumé Base Trust to calibrate that raw baseline toward the field mean. So it is not just 'how good the team is', but 'how strong the team’s normalized internal profile is after structural adjustment and résumé calibration'."
+      "definition": "The team’s adjusted MI Efficiency Margin is calibrated toward the field mean using Résumé Base Trust. The prediction model multiplies this Baseline MI by approximately 0.20946."
     },
     {
       "term": "Matchup MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "A team’s final matchup score after adding opponent-specific interaction adjustments to Baseline MI. The interaction adjustment is also scaled by résumé-based interaction trust, so Matchup MI is the model’s final score for this exact pairing, not a general team power rating."
+      "definition": "The raw score combines approximately 0.20946 × Baseline MI + 0.31281 × résumé index − 0.35057 × seed / 5. The model uses full precision and displays scores multiplied by 100."
     },
     {
       "term": "Madness Delta",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "Signed Delta equals the baseline difference plus the difference in applied matchup adjustments. Its sign selects the winner. The display shows the absolute gap in MI units. An exact tie is a Push."
+      "definition": "Signed Delta equals the difference between the teams’ final scores. Its sign selects the winner. An exact tie is a Push. Applying the logistic function to the raw difference gives the first team’s win probability."
     },
     {
       "term": "Offensive Rebounding",
@@ -723,31 +731,31 @@
       "term": "Volatility Meter",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A separate matchup-environment score from 1–100 created by equally weighting four normalized volatility drivers: tempo, 3-point environment, EPR environment, and extra scoring chances. It does not directly decide the winner; it describes how unstable or swing-prone the matchup environment is."
+      "definition": "A 1–100 measure of uncertainty about the winner. Given either team’s win probability p, the meter rounds 1 + 396 × p × (1 − p). A 50/50 matchup scores 100. The four style readings are separate diagnostics."
     },
     {
       "term": "Tempo",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A volatility driver built from both the average field-relative tempo level in the matchup and the tempo gap between the two teams. So it measures not just pace, but how much pace itself may destabilize the game environment."
+      "definition": "A style reading that combines the teams’ average tempo relative to the field with their difference in pace."
     },
     {
       "term": "3PT Dependence",
       "abbr": "",
       "category": "Volatility",
-      "definition": "A volatility driver built from average 3-point rate, average share of points from 3, the gap in 3-point rate between teams, and a small 3P% modifier that only matters when the matchup is already high-volume from deep. So it is really a 3-point environment / reliance signal, not just simple dependence."
+      "definition": "A style reading that combines three-point attempt rate, scoring share from threes and the difference in attempt rates, with an accuracy modifier for high-volume matchups."
     },
     {
       "term": "Effective Possession Ratio",
       "abbr": "EPR",
       "category": "Volatility",
-      "definition": "A volatility driver built from the matchup’s average field-relative EPR and the gap between the teams’ EPR values. The engine inverts the average component, so weaker possession efficiency environments increase volatility."
+      "definition": "A style reading that combines the teams’ average field-relative EPR with the gap between them. Lower average possession efficiency raises the reading."
     },
     {
       "term": "Extra Scoring Chances/Game",
       "abbr": "SCPG",
       "category": "Volatility",
-      "definition": "A volatility driver built from average and gap values in extra scoring chances per game. Higher second-chance / extra-possession environments raise volatility."
+      "definition": "A style reading that combines the teams’ average extra scoring chances per game with the gap between them."
     },
     {
       "term": "Cinderella Credibility",
@@ -789,7 +797,7 @@
       "term": "Résumé Context",
       "abbr": "",
       "category": "Résumé Context",
-      "definition": "MI compares each team with its tournament field. The résumé blends Q1 and Q2 win rates adjusted for sample size (30%), weighted quality wins (20%), avoiding Q3 and Q4 losses (25%), schedule rank and opponent mix (15%), and overall win percentage (10%). The resulting tier sets trust factors for the baseline, matchup adjustments and confidence."
+      "definition": "MI compares each team with its tournament field. The résumé blends Q1 and Q2 win rates adjusted for sample size (30%), weighted quality wins (20%), avoiding Q3 and Q4 losses (25%), schedule rank and opponent mix (15%), and overall win percentage (10%). The continuous index enters the score directly. Its tier sets trust factors for the baseline, interaction diagnostics and confidence."
     },
     {
       "term": "Résumé Tier",
@@ -849,7 +857,7 @@
       "term": "Channels Overview",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "These are directional, opponent-specific channels. They do not just ask, “Is Team A good at X?” They ask, “How much does Team A’s strength in X pressure Team B’s vulnerability in X, and how much does the reverse apply?” They are also gated by baseline difference, so interactions matter less in lopsided matchups."
+      "definition": "The five channels compare each team’s strengths with the other team’s vulnerabilities. A larger baseline gap dampens their reported edges. These diagnostics have no scoring weight."
     },
     {
       "term": "Perimeter Variance",
@@ -1393,7 +1401,7 @@
       "Fragile": "a fragile tier that often needs chaos to break through"
     },
     "role_phrases": {
-      "Favorite": "The model treats this side as the functional favorite once all matchup adjustments are applied.",
+      "Favorite": "The model treats this side as the favorite after combining baseline, seed and résumé.",
       "Cinderella": "The model reads this as a live Cinderella profile — capable of punching up when the matchup cooperates.",
       "Neutral": "The model doesn’t see a clear favorite; both sides live in roughly the same tier.",
       "Auto": "Role mode is auto-assigned by seed, but the scoring still reflects pure matchup behavior rather than committee seeding."

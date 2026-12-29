@@ -1511,7 +1511,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.38 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.40 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -4487,13 +4487,37 @@ function getResumeInteractionFactor(team) {
 }
 
 // ------------------------------------------------------------
-// V2 final MI
+// Frozen 2011–2025 logistic fit. Score A minus score B gives the
+// log odds of A winning, with the seed gap measured in five-seed units.
 // ------------------------------------------------------------
-function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
-  const base = (typeof team.mi_base === 'number')
-    ? team.mi_base
-    : computeMIBase(team, opts);
+const MI_SCORE_WEIGHTS = Object.freeze({
+  seed: 0.3505685639858073,
+  baseline: 0.20946347345061975,
+  resume: 0.3128080424890043
+});
 
+function miScoringTerms(team, opts = MI_V2_DEFAULTS) {
+  const base = team.mi_base ?? computeMIBase(team, opts);
+  const baseline = MI_SCORE_WEIGHTS.baseline * base;
+  const seed = -MI_SCORE_WEIGHTS.seed * (team.seed / 5);
+  const resume = MI_SCORE_WEIGHTS.resume * team.resumeIndex;
+  return { baseline, seed, resume, total: baseline + seed + resume };
+}
+
+function miWinProbabilities(delta) {
+  // Use the same magnitude in either order, even at rounding boundaries.
+  const lower = miSigmoid(-Math.abs(delta));
+  return {
+    probabilityA: delta < 0 ? lower : 1 - lower,
+    probabilityB: delta > 0 ? lower : 1 - lower
+  };
+}
+
+function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
+  team.mi_scoring = miScoringTerms(team, opts);
+  const mi_matchup = team.mi_scoring.total;
+
+  // Preserve all five diagnostic edges and their existing résumé scaling.
   const intRaw = (typeof interactionAdj === 'number') ? interactionAdj : 0;
 
   const rFactor = opts.useResumeInteractionTrust
@@ -4501,7 +4525,6 @@ function computeFinalMI(team, interactionAdj, opts = MI_V2_DEFAULTS) {
     : 1.00;
 
   const intAdj = intRaw * rFactor;
-  const mi_matchup = base + intAdj;
 
   team.mi_matchup = mi_matchup;
   team.mi_matchup_v2 = mi_matchup;
@@ -4856,12 +4879,11 @@ function computeMatchupVolatility(a, b, opts = {}) {
   const scpgVol = miSigmoid(scpgRaw, k);
   const threeVol = miSigmoid(threeRaw, k);
 
-  const volatility01 =
-    0.25 * tempoVol +
-    0.25 * threeVol +
-    0.25 * eprVol +
-    0.25 * scpgVol;
-
+  // Style readings remain available on the scorecard. Only normalized
+  // Bernoulli variance determines outcome uncertainty, before rounding.
+  const { probabilityA, probabilityB } = opts.probabilities ??
+    miWinProbabilities(miScoringTerms(a).total - miScoringTerms(b).total);
+  const volatility01 = 4 * probabilityA * probabilityB;
   const volatility100 = Math.round(1 + 99 * volatility01);
 
   const ownership = computeVolatilityOwnership(a, b);
@@ -4921,7 +4943,7 @@ function computeMatchupVolatility(a, b, opts = {}) {
 // Dataset-level derivative for Field Leaders only
 //
 // IMPORTANT:
-// - Single-team version of matchup volatility.
+// - Single-team style profile, independent of the matchup forecast.
 // - Does NOT affect matchup volatility, interactions, MI, winner,
 //   confidence, or any scoring behavior.
 // - Intended consumer: pre-matchup Field Leaders "Most Volatile" tile.
@@ -6083,10 +6105,9 @@ function buildVolatilityChaosLineText(result) {
   if (chaos.beneficiary === 'A') {
     const tpl = miGetCopy(
       'volatility.copy.chaos_line.favors_a',
-      'Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.'
+      'Style only · {{team}} has the stronger chaos profile. The four readings below do not set the meter.'
     );
     return miFillTemplate(tpl, {
-      threshold: chaos.thresholdScore,
       team: result?.a?.name || chaos.liveSide || 'Team A'
     });
   }
@@ -6094,17 +6115,16 @@ function buildVolatilityChaosLineText(result) {
   if (chaos.beneficiary === 'B') {
     const tpl = miGetCopy(
       'volatility.copy.chaos_line.favors_b',
-      'Chaos line: {{threshold}} • above this, {{team}} benefits more from volatility.'
+      'Style only · {{team}} has the stronger chaos profile. The four readings below do not set the meter.'
     );
     return miFillTemplate(tpl, {
-      threshold: chaos.thresholdScore,
       team: result?.b?.name || chaos.liveSide || 'Team B'
     });
   }
 
   return miGetCopy(
     'volatility.copy.chaos_line.balanced',
-    'Chaos line: balanced matchup • neither side shows a strong volatility ownership edge.'
+    'Style only · The four readings below are balanced overall and do not set the meter.'
   );
 }
 
@@ -6310,7 +6330,6 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
   const seedDisplacementB = computeSeedDisplacementForTeam(b);
 
   const interactions = computeInteractions(a, b);
-  const volatility = computeMatchupVolatility(a, b);
 
   const seedMeta = getSeedRoundMeta(
     a.seed,
@@ -6323,13 +6342,16 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
   const miA_raw = computeFinalMI(a, interactions.a, opts);
   const miB_raw = computeFinalMI(b, interactions.b, opts);
 
-  const intA = miA_raw - baseA;
-  const intB = miB_raw - baseB;
+  const intA = a.mi_int;
+  const intB = b.mi_int;
 
   const base_diff = baseA - baseB;
   const int_diff  = intA - intB;
   
   const final_delta = miA_raw - miB_raw;
+  const probabilities = miWinProbabilities(final_delta);
+  const scoring = { a: a.mi_scoring, b: b.mi_scoring, ...probabilities };
+  const volatility = computeMatchupVolatility(a, b, { probabilities });
 
   const activeRoleMode = roleMode || 'auto';
   const roleAssignment = resolveIdentityContext(a, b, activeRound);
@@ -6342,6 +6364,7 @@ function miEvaluatePair(a, b, activeRound, opts = MI_V2_DEFAULTS, roleMode = 'au
     baseA,
     baseB,
     interactions,
+    scoring,
     volatility,
     miA_raw,
     miB_raw,
@@ -7691,7 +7714,7 @@ function miApplyVerdictTokens(str, winner, loser) {
     .replaceAll('{{LOSER}}',  loser  || '');
 }
 
-function miSetVerdictCopy({ winner, loser, gapKey }) {
+function miSetVerdictCopy({ winner, loser, gapKey, winProbability }) {
   const copy = window.MI_COPY || {};
   const metrics = copy.verdict && copy.verdict.metrics ? copy.verdict.metrics : {};
 
@@ -7752,7 +7775,9 @@ function miSetVerdictCopy({ winner, loser, gapKey }) {
   // ----- Secondary (why) -----
   const secondaryBlock = metrics.secondary_text;
   const secondaryLineRaw = pickBandLineStable(secondaryBlock, gapKey, "secondary");
-  const secondaryLine = miApplyVerdictTokens(secondaryLineRaw, winner, loser);
+  const secondaryLine = Number.isFinite(winProbability)
+    ? `Baseline MI, seed and résumé give ${winner} a ${(100 * winProbability).toFixed(1)}% chance to win.`
+    : miApplyVerdictTokens(secondaryLineRaw, winner, loser);
 
   // Write secondary into the dedicated why span
   whySpan.textContent = secondaryLine || '';
@@ -7882,9 +7907,7 @@ function miRenderMadnessDelta(gapSepMiSpace) {
 function miBuildSecondaryDynamicVerdict({
   interactions,
   winName,
-  loseName,
-  baseDiff,
-  diff
+  loseName
 }) {
   const metricsCopy = (window.MI_COPY && window.MI_COPY.verdict && window.MI_COPY.verdict.metrics)
     ? window.MI_COPY.verdict.metrics
@@ -8015,12 +8038,12 @@ function renderSummary(result = {}) {
   // =========================================================
   const round = result.activeRound || result.round || CURRENT_ROUND;
 
-  const baseDiff = getNum(result.base_diff, 0);
-  const intDiff = getNum(result.int_diff, 0);
+  const termsA = result.scoring?.a ?? miScoringTerms(a);
+  const termsB = result.scoring?.b ?? miScoringTerms(b);
 
   const diff = getNum(
     result.final_delta,
-    getNum(result.diff, baseDiff + intDiff)
+    getNum(result.diff, termsA.total - termsB.total)
   );
 
   const absDiff = getNum(
@@ -8163,12 +8186,14 @@ function renderSummary(result = {}) {
 
   const finalA = Number.isFinite(finalAFromResult)
     ? finalAFromResult
-    : getNum(a.mi_matchup, baseA + intA);
+    : termsA.total;
 
   const finalB = Number.isFinite(finalBFromResult)
     ? finalBFromResult
-    : getNum(b.mi_matchup, baseB + intB);
+    : termsB.total;
 
+  const contextA = termsA.seed + termsA.resume;
+  const contextB = termsB.seed + termsB.resume;
   const totalAdjA = finalA - foundationA;
   const totalAdjB = finalB - foundationB;
 
@@ -8540,15 +8565,14 @@ function renderSummary(result = {}) {
     miSetVerdictCopy({
       winner: verdictWinner,
       loser: verdictLoser,
+      winProbability: winnerIsA ? result.scoring?.probabilityA : result.scoring?.probabilityB,
       gapKey
     });
 
     const dynamicWhy = miBuildSecondaryDynamicVerdict({
       interactions,
       winName: verdictWinner,
-      loseName: verdictLoser,
-      baseDiff,
-      diff
+      loseName: verdictLoser
     });
 
     const whySpan = verdictLineEl.querySelector('.mi-verdict-why');
@@ -8608,8 +8632,8 @@ function renderSummary(result = {}) {
   setText('summarySynLean', leanText || '');
 
   // score synthesis values (canonical UI point scale: signed 1-decimal)
-  setSummaryValue('a.base', miFormatUiPointsFromMiSpace(baseA));
-  setSummaryValue('b.base', miFormatUiPointsFromMiSpace(baseB));
+  setSummaryValue('a.base', miFormatUiPointsFromMiSpace(termsA.baseline));
+  setSummaryValue('b.base', miFormatUiPointsFromMiSpace(termsB.baseline));
 
   setSummaryValue('a.off_breadth', miFormatUiPointsFromMiSpace(offBreadthA));
   setSummaryValue('b.off_breadth', miFormatUiPointsFromMiSpace(offBreadthB));
@@ -8617,8 +8641,8 @@ function renderSummary(result = {}) {
   setSummaryValue('a.def_breadth', miFormatUiPointsFromMiSpace(defBreadthA));
   setSummaryValue('b.def_breadth', miFormatUiPointsFromMiSpace(defBreadthB));
 
-  setSummaryValue('a.int_eff', miFormatUiPointsFromMiSpace(intA));
-  setSummaryValue('b.int_eff', miFormatUiPointsFromMiSpace(intB));
+  setSummaryValue('a.int_eff', miFormatUiPointsFromMiSpace(contextA));
+  setSummaryValue('b.int_eff', miFormatUiPointsFromMiSpace(contextB));
 
   setSummaryValue('a.resume_cal', miFormatUiPointsFromMiSpace(resumeCalA));
   setSummaryValue('b.resume_cal', miFormatUiPointsFromMiSpace(resumeCalB));
@@ -8627,8 +8651,8 @@ function renderSummary(result = {}) {
   setSummaryValue('b.final', miFormatUiPointsFromMiSpace(finalB));
 
   // value-state classes for new inline synthesis cells + finals
-  miSetDataValueState(summarySection, 'a.base', baseA);
-  miSetDataValueState(summarySection, 'b.base', baseB);
+  miSetDataValueState(summarySection, 'a.base', termsA.baseline);
+  miSetDataValueState(summarySection, 'b.base', termsB.baseline);
 
   miSetDataValueState(summarySection, 'a.off_breadth', offBreadthA);
   miSetDataValueState(summarySection, 'b.off_breadth', offBreadthB);
@@ -8636,8 +8660,8 @@ function renderSummary(result = {}) {
   miSetDataValueState(summarySection, 'a.def_breadth', defBreadthA);
   miSetDataValueState(summarySection, 'b.def_breadth', defBreadthB);
 
-  miSetDataValueState(summarySection, 'a.int_eff', intA);
-  miSetDataValueState(summarySection, 'b.int_eff', intB);
+  miSetDataValueState(summarySection, 'a.int_eff', contextA);
+  miSetDataValueState(summarySection, 'b.int_eff', contextB);
 
   miSetDataValueState(summarySection, 'a.resume_cal', resumeCalA);
   miSetDataValueState(summarySection, 'b.resume_cal', resumeCalB);
@@ -8646,8 +8670,8 @@ function renderSummary(result = {}) {
   miSetDataValueState(summarySection, 'b.final', finalB);
 
   // inline synthesis bars
-  miSetSummaryInlineMetric('synBase', 'A', 'Baseline MI', baseA);
-  miSetSummaryInlineMetric('synBase', 'B', 'Baseline MI', baseB);
+  miSetSummaryInlineMetric('synBase', 'A', 'Weighted baseline', termsA.baseline);
+  miSetSummaryInlineMetric('synBase', 'B', 'Weighted baseline', termsB.baseline);
 
   miSetSummaryInlineMetric('synOffBreadth', 'A', 'Offensive Breadth', offBreadthA);
   miSetSummaryInlineMetric('synOffBreadth', 'B', 'Offensive Breadth', offBreadthB);
@@ -8655,8 +8679,8 @@ function renderSummary(result = {}) {
   miSetSummaryInlineMetric('synDefBreadth', 'A', 'Defensive Breadth', defBreadthA);
   miSetSummaryInlineMetric('synDefBreadth', 'B', 'Defensive Breadth', defBreadthB);
 
-  miSetSummaryInlineMetric('synIntEff', 'A', 'Effective Matchup Adjustment', intA);
-  miSetSummaryInlineMetric('synIntEff', 'B', 'Effective Matchup Adjustment', intB);
+  miSetSummaryInlineMetric('synIntEff', 'A', 'Seed + résumé', contextA);
+  miSetSummaryInlineMetric('synIntEff', 'B', 'Seed + résumé', contextB);
 
   miSetSummaryInlineMetric('synResume', 'A', 'Résumé Calibration', resumeCalA);
   miSetSummaryInlineMetric('synResume', 'B', 'Résumé Calibration', resumeCalB);
@@ -8720,9 +8744,9 @@ function renderSummary(result = {}) {
     let beneficiaryText = 'Balanced';
 
     if (beneficiary === 'A') {
-      beneficiaryText = `${a.name} ▲`;
+      beneficiaryText = `Style · ${a.name} ▲`;
     } else if (beneficiary === 'B') {
-      beneficiaryText = `${b.name} ▲`;
+      beneficiaryText = `Style · ${b.name} ▲`;
     }
 
     volBeneficiaryEl.textContent = beneficiaryText;
@@ -13343,7 +13367,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '52';
+const MI_BUILD = '54';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");

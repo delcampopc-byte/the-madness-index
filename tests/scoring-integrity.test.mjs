@@ -11,19 +11,57 @@ import { seedHistory } from '../scripts/seed-history.mjs';
 const benchmarks = JSON.parse(read('data/metadata/seed_displacement_benchmarks.json'));
 const copy = JSON.parse(read('copy.json'));
 
-function score(app, a, b) {
-  const channels = app.computeInteractions(a, b);
-  const left = app.computeFinalMI(a, channels.a);
-  const right = app.computeFinalMI(b, channels.b);
-  const delta = left - right;
-  const gap = a.mi_base - b.mi_base;
-  const shift = channels.a * a.resumeIntTrust - channels.b * b.resumeIntTrust;
-  assert(Math.abs(delta - (gap + shift)) < 1e-9);
-  return { left, right, delta, winner: delta > 0 ? a.name : delta < 0 ? b.name : null };
+// Independent signed-gap reference for the frozen 2011–2025 model.
+function expectedDelta(a, b) {
+  return 0.3505685639858073 * (b.seed - a.seed) / 5
+    + 0.20946347345061975 * (a.mi_base - b.mi_base)
+    + 0.3128080424890043 * (a.resumeIndex - b.resumeIndex);
 }
 
+test('only seed, baseline and continuous résumé can change the forecast', () => {
+  const { app, teams: [a, b] } = field(2026);
+  const reference = app.miEvaluatePair(a, b, 'R64');
+  const forecast = x => [x.miA_raw, x.miB_raw, x.final_delta, x.predicted,
+    x.scoring.probabilityA, x.scoring.probabilityB, x.volatility.score01, x.volatility.score100];
+  assert.equal(Object.keys(reference.interactions.channels).length, 5);
+  // Hold the three inputs fixed, then perturb each diagnostic separately.
+  const original = app.computeInteractions;
+  for (const key of Object.keys(reference.interactions.channels)) {
+    app.computeInteractions = (left, right) => {
+      const edges = original(left, right);
+      edges.channels[key].aAdj += 100;
+      edges.a += 100;
+      return edges;
+    };
+    const changed = app.miEvaluatePair({ ...a }, { ...b }, 'R64');
+    assert.notEqual(changed.int_diff, reference.int_diff);
+    assert.deepEqual(forecast(changed), forecast(reference), key);
+  }
+  app.computeInteractions = original;
+  const style = app.miEvaluatePair({ ...a, tempo: 120, epr: 0, scpg: 50, threepr: 1 }, b, 'R64');
+  assert.notEqual(style.volatility.quarters.tempo.norm, reference.volatility.quarters.tempo.norm);
+  assert.deepEqual(forecast(style), forecast(reference));
+  assert.equal(app.computeFinalMI(a, -100), app.computeFinalMI(a, 100));
+});
+
+test('outcome uncertainty peaks at a tie and falls symmetrically to the floor', () => {
+  const { app, teams: [a, b] } = field(2026);
+  for (const [odds, expected] of [[1, 100], [3, 75], [9, 37], [1e6, 1]]) {
+    const other = { ...a, name: b.name, mi_base: a.mi_base - Math.log(odds) / 0.20946347345061975 };
+    for (const [l, r] of [[a, other], [other, a]]) {
+      const match = app.miEvaluatePair(l, r, 'R64');
+      assert.equal(match.volatility.score100, expected);
+      assert.equal(app.computeMatchupVolatility(l, r).score100, expected);
+      if (odds === 1) {
+        assert.equal(match.predicted, 'Push');
+        assert.equal(match.scoring.probabilityA, 0.5);
+      }
+    }
+  }
+});
+
 test('channel multipliers follow the advantaged team, including a neutral edge', () => {
-  const { app, teams } = field(2026);
+  const { app } = field(2026);
   for (const direction of [-1, 0, 1]) {
     const h = app.resolveInteractionChannel({
       key: 'turnover_pressure', a_on_b: direction, b_on_a: 0, gate: 1
@@ -32,8 +70,6 @@ test('channel multipliers follow the advantaged team, including a neutral edge',
     assert(h.aAdj === h.contribution * (direction < 0 ? 0.85 : 1));
     assert(h.bAdj === -h.contribution * (direction > 0 ? 0.85 : 1));
   }
-  const a = teams[0];
-  assert.equal(score(app, a, { ...a, name: 'Identical profile' }).winner, null);
 });
 
 test('allowing one SD more free throws increases the opposing raw foul edge by 0.40', () => {
@@ -71,7 +107,17 @@ for (const file of readdirSync(new URL('data/csvs/', root))) {
         assert.equal(ab.miB_raw, ba.miA_raw, label);
         assert(ab.final_delta === -ba.final_delta, label);
         assert(ab.base_diff === -ba.base_diff && ab.int_diff === -ba.int_diff, label);
-        assert(Math.abs(ab.final_delta - (ab.base_diff + ab.int_diff)) < 1e-9, label);
+        const delta = expectedDelta(a, b);
+        const p = 1 / (1 + Math.exp(-delta));
+        assert(Math.abs(ab.final_delta - delta) < 1e-12, label);
+        assert(Math.abs(ab.scoring.probabilityA - p) < 1e-12, label);
+        assert.equal(ab.scoring.probabilityA, ba.scoring.probabilityB, label);
+        assert.equal(ab.scoring.probabilityB, ba.scoring.probabilityA, label);
+        assert.equal(ab.scoring.probabilityA + ab.scoring.probabilityB, 1, label);
+        assert(Math.abs(ab.volatility.score01 - 4 * p * (1 - p)) < 1e-12, label);
+        assert.equal(ab.volatility.score100, Math.round(1 + 396 * p * (1 - p)), label);
+        const diagnostic = ab.interactions.a * a.resumeIntTrust - ab.interactions.b * b.resumeIntTrust;
+        assert(Math.abs(ab.int_diff - diagnostic) < 1e-12, label);
         assert.equal(ab.predicted, ba.predicted, label);
         assert.equal(ab.predicted, ab.final_delta > 0 ? a.name : ab.final_delta < 0 ? b.name : 'Push', label);
         assert.equal(ab.volatility.score01, ba.volatility.score01, label);

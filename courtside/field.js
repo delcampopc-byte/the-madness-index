@@ -53,6 +53,9 @@ const Courtside = (() => {
         const values = [r.baseA,r.baseB,r.miA_raw,r.miB_raw,r.volatility.score100,r.volatility.tier,...edges];
         if (!values.every((v,i)=>i===5 ? !!v : Number.isFinite(v)) ||
             Math.abs(edges.reduce((a,b)=>a+b,0)-r.int_diff)>1e-9) throw Error('Invalid MI breakdown');
+        // Preserve the raw baseline and channel slots. Append the unrounded
+        // score terms and probabilities for the two display orders.
+        values.push(r.scoring);
         Object.defineProperty(pairs,key,{value:values});
         return values;
       }});

@@ -48,7 +48,10 @@ for (const year of years) {
         return c.aAdj*v.a.mi_int_rFact-c.bAdj*v.b.mi_int_rFact;
       });
       return [v.baseA,v.baseB,v.miA_raw,v.miB_raw,v.final_delta,v.volatility.score100,
-        v.volatility.tier,v.predicted,...edges,JSON.stringify([v.roles,v.seed_displacement,
+        v.volatility.tier,v.predicted,...edges,
+        v.scoring.a.baseline,v.scoring.b.baseline,v.scoring.a.seed-v.scoring.b.seed,
+        v.scoring.a.resume-v.scoring.b.resume,v.scoring.probabilityA,v.scoring.probabilityB,
+        JSON.stringify([v.roles,v.seed_displacement,
         v.a.profileMarks,v.b.profileMarks])];
     }
   `);
@@ -57,11 +60,14 @@ for (const year of years) {
     (x,y)=>{
       const g=m.game(x,y), pair=data[2][Math.min(x,y)+'-'+Math.max(x,y)];
       const v=Courtside.evaluate(m.names[x],m.names[y],m.meeting(x,y));
+      if (g.edges.length!==5 || Math.abs(g.gap+g.shift-g.delta)>1e-12 ||
+          Math.abs(g.probabilities[0]+g.probabilities[1]-1)>1e-12) throw Error('Invalid forecast breakdown');
       const copy=[Readout.summary(g,m.names),...Readout.scoringStory(g,m.names),
         ...g.edges.map((_,i)=>Readout.evidence(g,i,m.names,stats))];
       if (/undefined|NaN|Infinity|Equal (higher|lower)/.test(copy.join(' '))) throw Error(copy);
       return [pair[+(x>y)],pair[+(x<y)],...g.scores,g.delta,g.vol,g.tier,
-        m.names[g.pick]||'Push',...g.edges,JSON.stringify([v.roles,v.seed_displacement,
+        m.names[g.pick]||'Push',...g.edges,...g.baselines,g.seedGap,g.resumeGap,...g.probabilities,
+        JSON.stringify([v.roles,v.seed_displacement,
         v.a.profileMarks,v.b.profileMarks])];
     }
   `);
@@ -87,7 +93,9 @@ for (const year of years) {
   console.log(year+' passed');
 }
 const model = require('../courtside/model.js');
-const tie = model([{A:[],B:[]},[],{'0-1':[1,0,.5,.5,50,'Moderate',-1,0,0,0,0]}]);
+const terms = {baseline:.5,seed:-.1,resume:.1,total:.5};
+const tie = model([{A:[],B:[]},[],{'0-1':[1,1,.5,.5,100,'Extreme',-1,0,0,0,0,
+  {a:terms,b:terms,probabilityA:.5,probabilityB:.5}]}]);
 assert.equal(tie.game(0,1).pick,null);
 assert.throws(()=>tie.game(0,2),/Unavailable/);
 console.log(pairs+' ordered comparisons and '+years.length*63+' bracket edits verified.');
