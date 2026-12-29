@@ -17,14 +17,11 @@ function createUpsetWatch({names,info},stats){
     });
   }
 
-  return function inspect(g){
-    const a=info[g.a]?.[0],b=info[g.b]?.[0];
-    if(!Number.isInteger(a)||!Number.isInteger(b)||a===b||g.pick==null||
-       !g.edges || g.edges.length<4 || !g.edges.slice(0,4).every(Number.isFinite))return null;
-    // Seed order defines the upset, even when MI already picks the worse seed.
-    const [dog,favorite]=a>b?[g.a,g.b]:[g.b,g.a];
-    const d=ranks[dog],f=ranks[favorite];
-    const [perimeter,rim,boards,pressure]=g.edges.map(e=>e*(dog===g.a?100:-100));
+  // Only ranks are team properties. All paths and their signed support belong
+  // to the current pair, never to a winner or to a slot in the bracket.
+  function pathsFor(g,team,opponent){
+    const d=ranks[team],f=ranks[opponent];
+    const [perimeter,rim,boards,pressure]=g.edges.map(e=>e*(team===g.a?100:-100));
     const paths=[];
     const add=(id,family,channel,units)=>{
       if(Number.isFinite(units))paths.push({id,family,channel,units});
@@ -43,9 +40,26 @@ function createUpsetWatch({names,info},stats){
     }
     if(d.extra?.high<=quarter && f.extra?.low<=half)
       add('E','chances',pressure>=boards?3:2,Math.max(pressure,boards));
-    if(!paths.length)return null;
-    paths.sort((x,y)=>y.units-x.units);
-    return {dog,favorite,paths,elevated:paths[0].units>=UPSET_THRESHOLD};
+    return paths.sort((x,y)=>y.units-x.units);
+  }
+  return function inspect(g){
+    const a=info[g.a]?.[0],b=info[g.b]?.[0];
+    if(!Number.isInteger(a)||!Number.isInteger(b)||g.a===g.b||
+       !g.edges || g.edges.length!==5 || !g.edges.every(Number.isFinite))return null;
+    if(a===b){
+      // A common seed has no underdog. Evaluate both directions independently,
+      // including when neither meets a path rule. Order is purely alphabetical.
+      const sides=[g.a,g.b].sort((x,y)=>names[x].localeCompare(names[y])).map(team=>{
+        const paths=pathsFor(g,team,team===g.a?g.b:g.a);
+        return {team,paths,elevated:paths[0]?.units>=UPSET_THRESHOLD};
+      });
+      return {sameSeed:true,sides,elevated:sides.some(side=>side.elevated)};
+    }
+    if(g.pick==null)return null;
+    // Seed order defines the upset, even when MI already picks the worse seed.
+    const [dog,favorite]=a>b?[g.a,g.b]:[g.b,g.a];
+    const paths=pathsFor(g,dog,favorite);
+    return paths.length?{dog,favorite,paths,elevated:paths[0].units>=UPSET_THRESHOLD}:null;
   };
 }
 
@@ -54,18 +68,17 @@ function createUpsetWatch({names,info},stats){
 function createUpsetView({model,stats,button,icon,modal,disclosures}){
   const inspect=createUpsetWatch(model,stats);
   const {names,info,channelNames}=model;
-  const title=w=>w.elevated?'Elevated upset potential':'Path to an upset';
+  const title=w=>w.sameSeed?'Keys to the matchup':w.elevated?'Elevated upset potential':'Path to an upset';
   function cue(w){
-    return button('upset',icon('route')+'<span>'+title(w)+'</span>'+icon('next'),'upsetCue',
-      'aria-haspopup="dialog" aria-label="'+title(w)+' for '+names[w.dog]+'"');
+    const label=title(w)+(w.sameSeed?' for '+w.sides.map(s=>names[s.team]).join(' and '):' for '+names[w.dog]);
+    return button('upset',icon(w.sameSeed?'chart':'route')+'<span>'+title(w)+'</span>'+icon('next'),'upsetCue',
+      'aria-haspopup="dialog" aria-label="'+label+'"');
   }
 
-  function open(g){
-    const w=inspect(g);
-    if(!w)return;
-    const dog=names[w.dog],favorite=names[w.favorite];
+  function describe(team,opponent,paths){
+    const dog=names[team],favorite=names[opponent];
     const d=key=>valueText(key,stats[dog][key]),f=key=>valueText(key,stats[favorite][key]);
-    const has=id=>w.paths.some(p=>p.id===id);
+    const has=id=>paths.some(p=>p.id===id);
     function story({family}){
       switch(family){
         case 'pressure':
@@ -87,6 +100,47 @@ function createUpsetView({model,stats,button,icon,modal,disclosures}){
         ?'just under '+UPSET_THRESHOLD:Readout.amount(p.units/100);
       return channel+' favors '+(p.units>0?dog:favorite)+' by '+amount+' diagnostic units.';
     }
+    return {story,reading,has};
+  }
+
+  function equalSeeds(g,w,stage){
+    // Two teams can fit the same profile (e.g. two strong shot defenses).
+    // Explain a shared channel once and surface the other team's counter.
+    const [left,right]=w.sides.map(side=>side.paths[0]);
+    const shared=left && right && left.channel===right.channel;
+    const sections=w.sides.map(({team,paths,elevated})=>{
+      const other=team===g.a?g.b:g.a;
+      let label,body;
+      if(paths.length && (!shared || paths[0].units>0)){
+        const {story,reading}=describe(team,other,paths);
+        const lead=paths[0];
+        label=elevated?'Key path':'Possible path';
+        body='<p>'+story(lead)[1]+'</p><p>'+reading(lead)+'</p>';
+      }else{
+        // A style edge alone never qualifies a path, even above 20 units.
+        const i=Readout.biggest(g,team);
+        label=i<0?'No style lead':'Style edge';
+        body='<p>'+(i<0?'No channel favors '+names[team]+' in this pairing.':
+          Readout.evidence(g,i,names,stats))+'</p>';
+      }
+      return '<section class="upsetStory equalSide"><h3>'+names[team]+'</h3><span>'+label+'</span>'+body+'</section>';
+    }).join('');
+    const note='Both teams have the same seed. '+(g.pick===null?'MI makes no pick.':
+      'MI picks '+names[g.pick]+'. The style comparison leaves the forecast unchanged.');
+    const help=(shared?'<p>Both teams have a path through '+channelNames[left.channel].toLowerCase()+'. MI shows that matchup once and looks for a different strength on the other side.</p>':'')+
+      '<p>MI checks six paths for each team against this opponent. A possible path matches the teams’ profiles. A key path also needs at least '+UPSET_THRESHOLD+' diagnostic units in that team’s direction before rounding.</p>'+
+      '<p>A style edge is the strongest favorable channel when no distinct path stands out. A new opponent gets a fresh comparison.</p>';
+    modal(title(w),sections+'<p class="caption">'+icon('info')+'<span>'+note+'</span></p>'+
+      disclosures([['How to read this comparison',help]]),{kind:'upset',kicker:stage+' · No. '+info[g.a][0]+' seeds',
+      symbol:'chart',foot:button('close','Done','solid')});
+  }
+
+  function open(g,stage){
+    const w=inspect(g);
+    if(!w)return;
+    if(w.sameSeed)return equalSeeds(g,w,stage);
+    const dog=names[w.dog],favorite=names[w.favorite];
+    const {story,reading,has}=describe(w.dog,w.favorite,w.paths);
     const distinct=w.paths.filter((p,i,list)=>list.findIndex(x=>x.family===p.family)===i);
     const [lead,...others]=distinct;
     const [heading,body]=story(lead);
@@ -111,7 +165,7 @@ function createUpsetView({model,stats,button,icon,modal,disclosures}){
     const pick=g.pick===w.dog?'MI already picks '+dog+' over the better seed.':'MI still picks '+favorite+'.';
     modal(title(w),'<div class="upsetStory"><h3>'+heading+'</h3><p>'+body+'</p><p>'+reading(lead)+'</p></div>'+
       '<p class="caption">'+icon('info')+'<span><strong>'+pick+'</strong> The win probability stays the same.</span></p>'+
-      disclosures(folds),{kind:'upset',kicker:'No. '+info[w.dog][0]+' '+dog,symbol:'route',foot:button('close','Done','solid')});
+      disclosures(folds),{kind:'upset',kicker:stage+' · No. '+info[w.dog][0]+' '+dog,symbol:'route',foot:button('close','Done','solid')});
   }
   return {inspect,cue,open};
 }

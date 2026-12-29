@@ -17,7 +17,7 @@ function fixture(dog={},favorite={},size=64){
     const values=Array.from({length:size},(_,i)=>size-i);
     const value=rank=>rank>0?size+1-rank:-rank;
     const d=value(dog[key]??(key==='oppEfg'?1:size));
-    const f=value(favorite[key]??(key==='threePct'||key==='threePoints'||key==='extra'?1:size));
+    const f=value(favorite[key]??(key==='extra'?size/2:key==='threePct'||key==='threePoints'?1:size));
     const rest=values.filter(x=>x!==d&&x!==f);
     names.forEach((name,i)=>stats[name][key]=i===0?d:i===1?f:rest[i-2]);
   }
@@ -55,7 +55,27 @@ const tied=fixture({oppTo:17},{to:32});
 tied.stats['Team 0'].oppTo=49; // Tie for 16th place.
 check(tied,[0,0,0,.2,0],'P',true);
 tied.info[1][0]=16;
-check(tied,[0,0,0,.2,0],'');
+function peers(field,edges){
+  field.info[1][0]=field.info[0][0];
+  const inspect=createWatch(field,field.stats);
+  const pair=inspect({a:0,b:1,pick:0,edges});
+  assert(pair.sameSeed && !('dog' in pair) && !('favorite' in pair));
+  for(const pick of [0,1,null]){
+    assert.deepEqual(inspect({a:1,b:0,pick,edges:edges.map(x=>-x)}),pair);
+  }
+  return pair;
+}
+assert.equal(peers(tied,[0,0,0,.2,0]).sides[0].elevated,true);
+const none=peers(fixture(),[1,-1,1,-1,1]);
+assert(none.sides.every(s=>!s.paths.length && !s.elevated));
+const dual=fixture({oppTo:19,oppThree:38},{to:38,three:19,threePct:38},76);
+const both=peers(dual,[-.2,0,0,.2,0]);
+assert(both.sides.every(s=>s.elevated));
+assert.equal(both.sides[0].paths[0].id,'P');
+assert.equal(both.sides[1].paths[0].id,'V');
+const one=peers(dual,[-.19999,0,0,.2,0]);
+assert(one.sides[0].elevated && !one.sides[1].elevated);
+assert(!peers(dual,[.9,1,1,-.9,1]).elevated);
 delete pressure.stats['Team 42'].oppTo;
 check(pressure,[0,0,0,.2,0],'');
-console.log('Six upset paths, signed thresholds, team order and field cutoffs passed.');
+console.log('Six paths, equal seeds, signed thresholds, team order and field cutoffs passed.');

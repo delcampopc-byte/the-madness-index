@@ -395,3 +395,9 @@ dialog[data-kind="upset"] .caption strong{color:var(--text)}
 @media(max-width:960px),(pointer:coarse){
   .forecastReason .upsetCue,.diagfoot .upsetCue{min-height:44px;margin-bottom:-10px}
 }
+.equalSide{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px 12px}
+.equalSide+.equalSide{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.equalSide h3{margin:0;overflow-wrap:anywhere}
+.equalSide>span{font-size:.8125rem;font-weight:700;color:var(--soft)}
+.equalSide p{grid-column:1/-1;font-size:.9375rem}
+.equalSide p+p{margin-top:0;font-size:.875rem}
