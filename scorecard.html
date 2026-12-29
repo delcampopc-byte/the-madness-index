@@ -1,13 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-courtside>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scorecard | The Madness Index</title>
+<title>Full scorecard | The Madness Index</title>
+<link rel="icon" type="image/svg+xml" href="assets/img/logos/favicon.svg">
 <script>
-  // Preserve bookmarks from Build 51. Setup and detailed analysis share one document.
-  location.replace('index.html' + location.search + location.hash);
+  // Bookmarks may include a saved scenario. Forward it intact to Courtside.
+  const query = new URLSearchParams(location.search);
+  const pair = query.has('a') || query.has('b') || location.hash.startsWith('#mi=');
+  if (pair) query.set('view', 'scorecard');
+  else query.delete('view');
+  query.delete('run');
+  location.replace((pair ? 'matchup.html' : 'index.html') + (query.size ? '?' + query : '') + location.hash);
 </script>
 </head>
-<body><a href="index.html">Open The Madness Index</a></body>
+<body><a href="index.html">Choose a matchup</a></body>
 </html>

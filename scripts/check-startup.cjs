@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = p => fs.readFileSync(p, 'utf8');
 const home = read('index.html'), match = read('matchup.html');
-const detail=read('detail.html');
+const bookmarks=[read('detail.html'),read('scorecard.html')];
 const engine = read('madness_index.js');
 const build = engine.match(/const MI_BUILD = '(\d+)'/)[1];
 const manifest = JSON.parse(read('manifest.json'));
@@ -28,19 +28,29 @@ for (const size of [192,512]) {
 const touch = manifest.icons.find(i => i.sizes === '192x192').src;
 for(const id of ['welcome','enter','main','modal'])assert.ok(home.includes('id="'+id+'"'), id);
 assert.ok(home.includes('data-home') && home.includes('courtside/home.js?v='+build));
-for(const id of ['preMatchupHub','datasetSelect','teamA','teamB',
-  'roundSelectBtn','sandboxModeToggle','compareBtn','fieldLeadersShell','glossaryDrawer']) {
-  assert.ok(detail.includes('id="'+id+'"'), id);
+for(const page of bookmarks){
+  assert.ok(!/styles2\.css|mobile\.css|preMatchupHub|madness_index\.js|miEvidenceToggle/.test(page));
+  const code=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for(const [search,hash,expected] of [
+    ['','', 'index.html'],
+    ['?year=2025&view=scorecard','', 'index.html?year=2025'],
+    ['?year=2026&run=1','#mi=test','matchup.html?year=2026&view=scorecard#mi=test'],
+    ['?year=2026&a=Gonzaga&b=Duke&round=Champ','', 'matchup.html?year=2026&a=Gonzaga&b=Duke&round=Champ&view=scorecard']
+  ]){
+    let to=null;
+    vm.runInNewContext(code,{URLSearchParams,location:{search,hash,replace:value=>to=value}});
+    assert.equal(to,expected);
+  }
 }
+for(const asset of ['scorecard.css','scorecard.js'])assert.ok(match.includes('courtside/'+asset+'?v='+build));
 assert.ok(home.includes('data-courtside'));
-assert.ok(!detail.includes('data-courtside'));
 assert.ok(match.includes('data-courtside'));
 for (const page of [home,match]) {
   assert.ok(page.includes('courtside/tips.css?v='+build));
   const script = page.indexOf('courtside/tips.js?v='+build);
   assert.ok(script >= 0 && script < page.indexOf('courtside/app.js?v='+build));
 }
-for (const page of [home,match,detail]) {
+for (const page of [home,match]) {
   assert.ok(page.includes('rel="manifest" href="manifest.json"'));
   assert.ok(page.includes('rel="icon" type="image/svg+xml" href="assets/img/logos/favicon.svg"'));
   assert.ok(page.includes('rel="apple-touch-icon" sizes="192x192" href="'+touch+'"'));
@@ -53,7 +63,7 @@ for (const page of [home,match,detail]) {
 const redirect = home.match(/<script>([\s\S]*?)<\/script>/)[1];
 for(const [search,hash,expected] of [
   ['','',null],['?year=2026','',null],['?resume=1','',null],
-  ['?view=scorecard&year=2025','#mi=test','detail.html?view=scorecard&year=2025#mi=test'],
+  ['?view=scorecard&year=2025','#mi=test','matchup.html?view=scorecard&year=2025#mi=test'],
   ['?year=2025','#mi=test','matchup.html?year=2025#mi=test']
 ]) {
   let to=null;
@@ -92,6 +102,7 @@ async function checkOffline(){
     await done;
   }
   assert.deepEqual(removed,['mi-cache-51']);
+  for(const file of ['styles2.css','mobile.css','courtside/setup.css'])assert.ok(!shell.has(scope+file+'?v='+build));
   for (const path of ['manifest.json','manifest.json?v=55','manifest.json?v=56',
     'assets/img/logos/favicon.svg', ...manifest.icons.map(i=>i.src)]) {
     let response;
@@ -103,7 +114,7 @@ async function checkOffline(){
     events.fetch({request:{url:scope+page+'?year=2025',method:'GET',mode:'navigate'},respondWith:p=>output=p});
     assert.equal(await output,scope+(page||'index.html'));
   }
-  for(const page of [home,match,detail]){
+  for(const page of [home,match]){
     for(const [,path] of page.matchAll(/(?:src|href)="([\w./-]+\?v=\d+)"/g))
       assert.ok(shell.has(scope+path),'Not cached '+path);
   }

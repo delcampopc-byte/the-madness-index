@@ -33,6 +33,7 @@ def setup(page):
     expect(page.locator(".yearTile")).to_have_count(page.evaluate("Courtside.years.length"))
     check_width(page)
     action(page, "field2026")
+    expect(page.locator('.foot [data-act="guide"]')).to_have_count(0)
     expect(page.locator(".leaderLine")).to_have_count(6)
     action(page, "explainLeader0")
     expect(page.locator("#definition0")).to_be_visible()
@@ -177,34 +178,121 @@ def quick_guide(page, origin):
 
 
 def scorecard(page):
-    action(page, "scorecard")
-    jump = page.locator("#scoreJump")
-    expect(jump).to_be_visible()
-    state = page.url.partition("#")[2]
-    assert state.startswith("mi=")
-    assert page.locator("#scorecardNav").bounding_box()["height"] < 65
-    for target in ("cindCard", "favCard", "interactionsSection", "summarySectionMobile", "postMatchupTop"):
-        jump.select_option(target)
-        if target == "summarySectionMobile" and page.viewport_size["width"] > 720:
-            target = "summarySection"
-        expect(page.locator("#" + target)).to_be_in_viewport()
+    """The native scorecard keeps the current pair, browser history and log."""
+    loc = page.locator
+    before = page.url
+    log = page.evaluate("miLoadLog()")
+    expect(loc(".foot button")).to_have_count(0)
+    expect(loc('header [data-act="guide"]')).to_be_visible()
+    for i, term in [(1, "Seed"), (2, "Résumé")]:
+        loc(f'.part[data-act="metric{i}"]').press("Enter")
+        expect(loc("#title")).to_have_text(term + " contribution")
+        expect(loc(f'[data-act="calc{i}"]')).to_have_attribute("aria-pressed", "true")
+        expect(loc("dialog .stats tbody tr")).to_have_count(0 if i == 1 else 4)
         check_width(page)
-    assert page.locator(".mi-core-table th, .mi-core-table td").evaluate_all(
-        "cells => cells.every(cell => cell.scrollWidth <= cell.clientWidth + 2)")
-    assert page.url.partition("#")[2] == state
-    assert page.locator("#interactionsTable").evaluate(
-        "table => table.getBoundingClientRect().right <= innerWidth")
-    page.locator("#editMatchupBtn").tap()
-    team = page.locator("#teamAQuickSelectWrap .mi-team-dd-btn")
-    expect(team).to_contain_text("Virginia")
-    check_width(page)
-    team.press("Enter")
-    expect(page.locator("#fieldPicker")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(loc(f'[data-act="metric{i}"]')).to_be_focused()
+    loc(".forecastGauge").press("Enter")
+    expect(loc("#title")).to_have_text("Matchup volatility")
     page.keyboard.press("Escape")
-    page.locator("#matchupQuickCancel").tap()
-    page.locator("#backToMatchup").tap()
-    expect(page.locator(".channel")).to_have_count(5)
+    loc(".scorecardTool").press("Enter")
+    expect(loc(".scView h1")).to_have_text("Full scorecard")
+    assert "matchup.html?" in page.url and "view=scorecard" in page.url
+    assert page.url.partition("#")[2] == before.partition("#")[2]
+    expect(loc(".scTable").first.locator("tbody tr")).to_have_count(8)
+    loc(".scFold summary").press("Enter")
+    expect(loc(".scFold table").first).to_be_visible()
+    check_width(page)
+    tabs = loc(".scSections button")
+    tabs.nth(1).click()
+    for term in ("Tournament Identity", "Seed Fit", "Profile Marks"):
+        expect(loc(".scProfile h3").filter(has_text=term)).to_have_count(2)
+    check_width(page)
+    loc(".scMark").first.press("Enter")
+    expect(loc(".scEntries p")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(loc(".scMark").first).to_be_focused()
+    loc('[data-act="glossary"]').press("Enter")
+    search = loc(".scDictionary input")
+    expect(search).to_be_focused()
+    search.fill("resume")
+    expect(loc(".scEntries")).to_contain_text("Résumé")
+    search.fill("no such stat")
+    expect(loc(".scDictionary")).to_contain_text("No terms found")
+    search.fill("")
+    page.keyboard.press("Escape")
+    tabs.nth(2).click()
+    expect(loc("#scBody")).to_contain_text("Quadrant 4")
+    check_width(page)
+    tabs.nth(3).click()
+    expect(loc(".diagrow")).to_have_count(5)
+    loc(".diagrow").first.press("Enter")
+    expect(loc(".evidence:visible").first).to_be_visible()
+    check_width(page)
+    loc('.scActions [data-act="returnMatch"]').click()
+    expect(loc(".scorecardTool")).to_be_focused()
+    assert page.url == before
+    # A channel opened on the scorecard stays expanded on return.
+    expect(loc(".diagrow").first).to_have_attribute("aria-expanded", "true")
+    loc(".diagrow").first.press("Enter")
+    assert page.evaluate("miLoadLog()") == log
+
+
+def scorecard_links(page, origin):
+    loc = page.locator
+    # Native and past URLs must all resolve to the same current forecast.
+    for path in ("detail.html", "scorecard.html", "index.html"):
+        page.goto(origin + path + "?year=2026&a=Gonzaga&b=Duke&round=Champ&view=scorecard&expand=1")
+        expect(loc(".scDecision")).to_contain_text("MI picks Duke · 59.7%")
+        expect(loc(".scNumber b")).to_have_text(["52.9", "92.3"])
+        expect(loc(".scTitle")).to_contain_text("Championship")
+        assert "/matchup.html?" in page.url
+        expect(loc("#preMatchupHub, #miEvidenceToggle")).to_have_count(0)
+        check_width(page)
+    state = page.url.partition("#")[2]
+    page.goto(origin + "detail.html?year=2026&view=scorecard#" + state)
+    expect(loc(".scNumber b")).to_have_text(["52.9", "92.3"])
     assert page.url.partition("#")[2] == state
+    loc('header [data-act="share"]').click()
+    with page.expect_download() as download:
+        loc(".scDownload").click()
+    assert download.value.suggested_filename == "MI-2026-gonzaga-vs-duke.png"
+    assert download.value.path().read_bytes().startswith(b"\x89PNG")
+    page.keyboard.press("Escape")
+    loc(".scActions [data-act=returnMatch]").click()
+    expect(loc(".forecast")).to_contain_text("59.7%")
+    loc("header [data-act=more]").click()
+    loc("dialog [data-act=scorecard]").click()
+    expect(loc(".scHero")).to_be_visible()
+    page.go_back()
+    expect(loc(".forecast")).to_be_visible()
+    page.go_forward()
+    expect(loc(".scHero")).to_be_visible()
+    assert page.evaluate("miLoadLog().length") == 0
+    page.goto(origin + "scorecard.html?year=2011&a=West%20Virginia&b=Clemson&round=R64")
+    loc(".scSections button").nth(1).click()
+    expect(loc("#scBody")).to_contain_text("No earlier same-seed comparison")
+    page.goto(origin + "detail.html?year=2026&a=Missing&b=Duke&round=Champ")
+    expect(loc(".recover")).to_contain_text("could not be opened")
+
+
+def check_header(page):
+    """Primary navigation can wrap at increased text sizes without losing actions."""
+    try:
+        for size in (100, 150, 200):
+            page.evaluate("size => document.documentElement.style.fontSize = size + '%'", size)
+            assert page.locator("header .top").evaluate("""header => {
+                const visible = [...header.querySelectorAll("button")].filter(el => el.offsetWidth);
+                const rects = visible.map(el => el.getBoundingClientRect());
+                return visible.every((el,i) => {
+                    const a = rects[i];
+                    return el.scrollWidth <= el.clientWidth + 1 && a.height >= 44 &&
+                        a.left >= -1 && a.right <= innerWidth + 1 && rects.slice(i+1).every(b =>
+                            a.right <= b.left+1 || b.right <= a.left+1 || a.bottom <= b.top+1 || b.bottom <= a.top+1);
+                });
+            }"""), (page.viewport_size, size)
+    finally:
+        page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
 
 def matchup_bar(page):
@@ -252,6 +340,7 @@ def forecast(page, origin):
     page.goto(base + "a=Virginia&b=Iowa%20State")
     expect(odds).to_have_text("52.1%")
     matchup_bar(page)
+    check_header(page)
     expect(theme).to_have_attribute("aria-label", "Switch to light mode")
     expect(loc(".forecastWinner")).to_contain_text("Iowa State")
     expect(loc(".forecastGauge")).to_contain_text("Uncertainty about the winner")
@@ -294,6 +383,7 @@ def forecast(page, origin):
     check_width(page)
     page.goto(origin + "matchup.html?year=2011&a=West%20Virginia&b=Clemson&round=R64")
     expect(loc(".forecastWinner")).to_contain_text("West Virginia")
+    assert loc(".diag .blockhead").bounding_box()["height"] < 77
     matchup_bar(page)
     if loc(".extraTools").is_visible():
         loc(".extraTools").press("Enter")
@@ -320,7 +410,7 @@ def results(page):
             expect(page.locator("#title")).to_have_text("Matchup log")
         expect(page.locator("dialog")).to_be_visible()
         if tool == "math":
-            for tab in range(4):
+            for tab in range(5):
                 action(page, f"calc{tab}")
                 check_width(page)
         check_width(page)
@@ -345,6 +435,12 @@ def results(page):
     action(page, "apply")
     expect(page.locator(".status")).to_contain_text("You picked")
     matchup_bar(page)
+    state = page.url.partition("#")[2]
+    action(page, "scorecard")
+    expect(page.locator(".scScenario")).to_contain_text("You picked")
+    page.locator(".scActions [data-act=returnMatch]").tap()
+    expect(page.locator(".status")).to_contain_text("You picked")
+    assert page.url.partition("#")[2] == state
     action(page, "reset")
     expect(page.locator(".status")).to_have_count(0)
     expect(page.locator('.matchupBar [data-act="undo"]')).to_be_visible()
@@ -441,9 +537,11 @@ def desktop(page, origin):
     click("log")
     click("history0")
     expect(page.locator(".channel")).to_have_count(5)
+    scorecard(page)
     click("scorecard")
-    expect(page.locator("#miEvidenceToggle")).to_have_attribute("aria-expanded", "true")
-    assert page.evaluate("SANDBOX_MODE && CURRENT_ROUND === 'S16'")
+    expect(page.locator(".scTitle")).to_contain_text("Sandbox · Sweet 16")
+    page.reload()
+    expect(page.locator(".scTitle")).to_contain_text("Sandbox · Sweet 16")
     check_width(page)
 
 
@@ -461,6 +559,8 @@ def run(browser, origin, width, height):
         quick_guide(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         forecast(page, origin)
+        if width in (390, 1440):
+            scorecard_links(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)
         if touch:

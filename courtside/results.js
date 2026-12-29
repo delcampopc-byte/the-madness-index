@@ -27,25 +27,25 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
   function forecast(g){
     const pick=g.pick===null?'Push':names[g.pick];
     return '<div class="summary forecast">'+
-      button('metric2',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+'<b>'+pick+'</b></span>',
+      button('metric3',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+'<b>'+pick+'</b></span>',
         'forecastWinner','aria-label="MI pick '+pick+'. Inspect the final gap"')+
       '<div class="forecastPct">'+label('Win probability')+'<b>'+probability(g)+'</b></div>'+
       '<div class="forecastReason">'+reason(g)+'</div>'+
-      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b><span>Uncertainty about the winner</span></span>',
+      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b><span>Uncertainty about the winner</span></span>'+icon('next'),
         'forecastGauge','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+
       '</div>';
   }
 
   function breakdown(g){
     const heading=g.pick===null?'Why MI calls a push':'How MI picked '+names[g.pick];
-    const rows=[['Weighted baseline gap',g.gap,0],['Seed',g.seedGap,1],['Résumé',g.resumeGap,1],['Final Delta',g.delta,2]];
+    const rows=[['Weighted baseline gap',g.gap,0],['Seed',g.seedGap,1],['Résumé',g.resumeGap,2],['Final Delta',g.delta,3]];
     const parts=rows.map(([term,value,tab],i)=>{
       const t=value>0?g.a:value<0?g.b:null;
       const side=t===null?'Even':names[t];
       const negative=t!==null && t!==(g.pick??g.a);
       const symbol=i===3?'=':negative?'−':i===0?'':'+';
       const op=symbol&&i?'<span class="operator" aria-hidden="true">'+symbol+'</span>':'';
-      return button('metric'+tab,op+label(term)+'<b>'+(negative&&!i?'<span class="initialMinus">−</span>':'')+magnitude(value)+' <em>MI</em></b>'+
+      return button('metric'+tab,op+label(term+icon('next'))+'<b>'+(negative&&!i?'<span class="initialMinus">−</span>':'')+magnitude(value)+' <em>MI</em></b>'+
         '<span class="towho">'+(t===null?'':logo(t))+side+'</span>','part'+(i===3?' totalPart':''),
         'aria-label="'+term+', '+(t===null?'even':Readout.amount(value)+' MI for '+side)+'. Show details"');
     }).join('');
@@ -115,7 +115,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats}){
         '<div class="detail" id="why'+i+'" '+(opened.has(i)?'':'hidden')+'>'+proof+'</div>';
     }).join('');
     return '<section class="panel diag"><div class="blockhead"><h2>Interaction channels</h2><span class="nonScore">'+
-      icon('info')+'Style edges add no points</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
+      icon('info')+'Style only · No points</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
       '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+'</p></section>';
   }
 

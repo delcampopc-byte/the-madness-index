@@ -241,7 +241,7 @@ function createSetup(ctx){
    '<div class="arena">'+slot(0)+slot(1)+'<span class="versus" aria-hidden="true">VS</span></div>'+controls()+'</section>'+
    (impact&&both()&&!sandbox?impact.notice(...picks,meeting(...picks)):'')+
    (impact?impact.shortcuts():'')+table()+
-   '<div class="foot">'+button('notes',release+' · Patch notes')+button('guide','Model guide '+icon('info'))+'</div>';
+   '<div class="foot">'+button('notes',release+' · Patch notes')+'</div>';
    ctx.tips.setup({count:count(),ready:ready(),round:both()?title(actual()):'',expanded:!!impact,invalid:!!alertText});
    const stage=$('#sandboxStage');
    if(stage)stage.onchange=()=>{
