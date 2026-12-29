@@ -103,7 +103,8 @@ function setTheme(){
  themeButton.setAttribute('aria-label','Switch to '+themeButton.dataset.tip.toLowerCase());
 }
 setTheme();setupHints();
-const {names:n,info,original,rounds,starts,round,channelNames:ch,game,branch,path,meeting,slotFor}=buildModel(data);
+const model=buildModel(data);
+const {names:n,info,original,rounds,starts,round,channelNames:ch,game,branch,path,meeting,slotFor}=model;
 const main=$('main'), seed=t=>info[t][0],region=t=>info[t][1],color=t=>info[t][2];
 const title=t=>seed(t)+' '+n[t], mini=['R64','R32','Sweet 16','Elite Eight','Final Four','Title'];
 const expanded=Courtside.format.expanded;
@@ -147,6 +148,25 @@ function valid(s){
 function restore(s){special=s.special||'';a=s.a;b=s.b;follow=s.follow;r=s.round??meeting(a,b);changes=s.changes;tree=branch(original,changes).tree}
 function write(){try{localStorage.setItem(key,serial(saved));storeOK=true}catch{storeOK=false}}
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(valid)}catch{saved=[];storeOK=false}
+const impact=expanded ? createImpactUI({
+ model,year,button,icon,logo,modal,dlg,popSheet,
+ getState:()=>({tree,changes}),
+ compare:(x,y)=>building?setup.setPair(x,y):openPair(x,y,x),
+ apply:applyImpact
+}) : null;
+function applyImpact(plan,i){
+ const [x,y,pick]=plan.copy[i];
+ if(building){
+   // Drafts never have scenario edits. Carry only the new copy to the results
+   // page and give it a one-step undo back to the forecast.
+   const s={year,build:fixtureBuild,a:x,b:y,follow:pick,changes:plan.edits};
+   return location.assign('matchup.html?year='+year+'&fromForecast=1#mi='+encodeURIComponent(serial(s)));
+ }
+ if(hasPair())undo.push(snapshot());
+ tree=plan.copy; changes=plan.edits;
+ openPair(x,y,pick,'undo');
+ toast('Scenario updated. Save to keep this copy.');
+}
 const hasPair=()=>validTeam(a)&&validTeam(b)&&a!==b;
 const home=()=>location.assign('index.html?year='+year);
 const link=()=>new URL('matchup.html?year='+year,location.href).href+'#mi='+encodeURIComponent(serial(snapshot()));
@@ -156,6 +176,9 @@ if(!building&&location.hash.startsWith('#mi=')){
    const state=JSON.parse(decodeURIComponent(location.hash.slice(4)));
    if(!valid(state))throw Error();
    restore(state);
+   if(expanded&&params.get('fromForecast')==='1'&&meeting(a,b)===0){
+     undo.push({...state,changes:{},follow:original[slotFor(original,a,b)][2]});
+   }
  }catch{invalidLink=true}
 }else if(!building&&(params.has('a')||params.has('b'))){
  const x=n.indexOf(params.get('a')),y=n.indexOf(params.get('b')),z=Courtside.rounds.indexOf(params.get('round'));
@@ -295,6 +318,7 @@ function render(focus,announce=true){
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
  '<div class="summary">'+button('metric2',(g.pick===null?'':logo(g.pick))+'<span><span class="label">Model pick '+icon('info')+'</span><strong>'+pickLabel(g)+'</strong><small>'+Readout.lean(g.delta)+'</small></span>','pick','aria-label="Model pick '+pickLabel(g)+', '+Readout.lean(g.delta)+'. Inspect the final gap"')+'<p>'+explanation()+'</p>'+
  button('vol',gauge(g.vol)+'<span><span class="label">Volatility '+icon('info')+'</span><strong>'+g.tier+'</strong></span>','vol','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+'</div></section>'+
+ (impact&&!special&&r===meeting(a,b)?impact.notice(a,b,r):'')+
  '<nav class="resultTools" aria-label="Matchup tools">'+button('editSetup',icon('people')+'Edit matchup')+button('scorecard',icon('chart')+'Full scorecard')+button('log',icon('undo')+'Matchup log')+button('home',icon('bracket')+'New matchup')+'</nav>'+
  '<div class="grid">'+channels()+pathView()+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span>'+button('guide','Model guide '+icon('info'))+'</div>';
  function animate(el,prop,before){if(!before||before===el.style[prop])return;const after=el.style[prop];el.style[prop]=before;void el.offsetWidth;el.style[prop]=after}
@@ -334,19 +358,21 @@ function picker(i){
   (rows[p+(e.key==='ArrowUp'?-1:1)]||(e.key==='ArrowUp'?$('#search'):e.target)).focus();
  };
 }
-function gamesCard(x,y,p,i,z){
+function gamesCard(x,y,p,i,z,rows){
  const match=game(x,y),override=changes[i]!==undefined;
  return button('game'+i,'<span class="gameCardHeader"><span>'+(z<rounds.length-2?region(x):rounds[z])+'</span><span>'+Readout.lean(match.delta)+' · '+Readout.amount(match.delta)+' MI</span></span>'+
- [x,y].map(t=>'<span class="gameTeam"><span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span>'+n[t]+'</span>'+(t===p?'<b>'+icon('check')+(override?'Your pick':'MI pick')+'</b>':'')+'</span>').join(''),'gameCard'+(i===slot?' current':''),i===slot?'aria-current="true"':'');
+ [x,y].map(t=>'<span class="gameTeam"><span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span>'+n[t]+'</span>'+(t===p?'<b>'+icon('check')+(override?'Your pick':'MI pick')+'</b>':'')+'</span>').join('')+(impact?impact.card(i,rows):''),'gameCard'+(i===slot?' current':''),i===slot?'aria-current="true"':'');
 }
 
 
 function bracket(){
- let z=r;
+ let z=impact&&!hasPair()?impact.firstRound():r;
+ const rows=impact?.data();
+ const report=impact?button('dependencies',icon('route')+'Bracket dependency report'+icon('next'),'impactLink','aria-haspopup="dialog"'):'';
  const labels=['R64','R32','S16','E8','F4','Title'];
  if(expanded)labels.unshift('OR');
  const tabs=labels.map((label,i)=>button('round'+i,label,'round','aria-label="'+rounds[i]+'" aria-pressed="'+(i===z)+'"')).join('');
- modal(year+' bracket','<div class="champion">'+badge(tree.at(-1)[2],'Projected champion')+icon('trophy')+'</div><div id="rounds"  role="group" aria-label="Choose a round" style="--pos:'+z+'">'+tabs+'</div><div id="gamesTitle" aria-live="polite"></div><div id="games"></div>',{kind:'bracket',kicker:mode(),symbol:'bracket'});
+ modal(year+' bracket','<div class="champion">'+badge(tree.at(-1)[2],'Projected champion')+icon('trophy')+'</div>'+report+'<div id="rounds"  role="group" aria-label="Choose a round" style="--pos:'+z+'">'+tabs+'</div><div id="gamesTitle" aria-live="polite"></div><div id="games"></div>',{kind:'bracket',kicker:mode(),symbol:'bracket'});
  const strip=$('#rounds'),buttons=[...strip.querySelectorAll('button')],last=buttons.length-1;
  if(expanded)strip.style.setProperty('--round-count',buttons.length);
  function games(next){
@@ -354,7 +380,7 @@ function bracket(){
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',i===z);b.tabIndex=i===z?0:-1});
  const count=(starts[z+1]??tree.length)-starts[z];
  $('#gamesTitle').textContent=rounds[z]+' · '+count+(count===1?' game':' games');
- $('#games').innerHTML=tree.map(([x,y,p],i)=>round(i)!==z?'':gamesCard(x,y,p,i,z)).join('');$('#games').scrollTop=0;
+ $('#games').innerHTML=tree.map(([x,y,p],i)=>round(i)!==z?'':gamesCard(x,y,p,i,z,rows)).join('');$('#games').scrollTop=0;
  }
  games(z);
  buttons.forEach((b,i)=>b.onclick=()=>games(i));
@@ -380,6 +406,7 @@ function bracket(){
 function attempt(){
  const current=tree[slot][2],next=current===a?b:a, edits={...changes,[slot]:next};
  if(g.pick===next) delete edits[slot];
+ if(impact&&round(slot)===0)return impact.preview({[slot]:next});
  const {tree:copy,dropped}=branch(tree,edits,changes);
  dropped.forEach(i=>delete edits[i]);plan={copy,edits};
  const diffs=copy.flatMap(([x,y,p],i)=>copy[i]===tree[i]?[]:[
@@ -437,6 +464,7 @@ function openSaved(s){
 function more(){
  const item=(id,heading,desc,symbol)=>button(id,icon(symbol)+'<span><b>'+heading+'</b><small>'+desc+'</small></span>'+icon('next'),'menuLine');
  modal('More',(hasPair()?item('scorecard','Full scorecard','Tournament Identity, Seed Fit, Profile Marks and glossary','chart'):item('home','Set up a matchup','Choose teams, round or Sandbox','people'))+
+  (impact?item('dependencies','Bracket dependency report','Opening Round results and affected picks','route'):'')+
   item('leaders','Field Leaders','Top teams in the '+year+' field','trophy')+
   item('log','Matchup log','Recent comparisons on this device','undo')+
   item('season','Tournament year',year+' · Change the field','bracket')+
@@ -497,6 +525,7 @@ function season(){
 }
 const actions={
  more,scorecard,leaders,log,season,editSetup,
+ dependencies:()=>impact?.report(),round64:()=>impact?.browse(1),
  theme:()=>{night=!night;setTheme();try{localStorage.setItem('mi-courtside',night?'dark':'light')}catch{}render(null,false)},
  close:()=>dismissDialog(dlg),home,match:()=>{if(!hasPair())return home();$('.team').focus();window.scrollTo(0,0)},share,guide,math:()=>metric(3),bracket,save,
  team0:()=>picker(0),team1:()=>picker(1),
@@ -513,6 +542,7 @@ document.addEventListener('click',e=>{
  const id=btn.dataset.act;if(Object.hasOwn(actions,id)){actions[id]();return}
  const m=id.match(/^([a-z]+)(\d+)$/);if(!m)return;const i=Number(m[2]);
  switch(m[1]){
+ case 'impact':impact?.details(i);break;
  case 'history':revisit(miLoadLog()[i]);break;
  case 'recent':{const x=Math.floor(i/(n.length*rounds.length)),y=Math.floor(i/rounds.length)%n.length;openPair(x,y,x,'team0',i%rounds.length);break}
  case 'year':if(i===year)dlg.close();else if(Courtside.years.includes(i))location.assign('index.html?year='+i);break;
@@ -547,7 +577,7 @@ for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','sav
 document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
 if(building){
  setup=createSetup({year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
-     button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release,night:()=>night});
+     impact,button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release,night:()=>night});
 }
 render(null,false);
 if(!hasPair()&&!invalidLink){

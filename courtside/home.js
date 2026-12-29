@@ -50,9 +50,12 @@ function createEntry(ctx){
  showNav();$('#enter').innerHTML+=icon('next');
  const seasons=Courtside.years,latest=seasons[0],esc=miEscapeHtml;
  function render(){
-   const selector=y=>button('field'+y,'<strong>'+y+'</strong>'+(y===latest?'<small>Latest</small>':'')+icon('next'),'yearTile'+(y===latest?' newest':''),'aria-label="Select '+y+' tournament'+(y===latest?', latest field':'')+'"');
+   const selector=y=>miTournamentFormat(y).expanded?
+     button('field'+y,'<strong>'+y+'</strong><span>76 teams · Expanded field<small>12 Opening Round games</small></span>'+icon('next'),'yearTile expandedYear'+(y===latest?' newest':''),'aria-label="Select '+y+' tournament, 76 teams, 12 Opening Round games"'):
+     button('field'+y,'<strong>'+y+'</strong>'+(y===latest?'<small>Latest</small>':'')+icon('next'),'yearTile'+(y===latest?' newest':''),'aria-label="Select '+y+' tournament'+(y===latest?', latest field':'')+'"');
    const last=prev&&intent==='match'?button('resume',icon('undo')+'<span>Resume '+prev.year+' · <b>'+esc([prev.a,prev.b].filter(Boolean).join(' vs '))+'</b></span>','resume'):'';
    main.innerHTML='<section class="seasonPicker"><h1 tabindex="-1">Choose a tournament year</h1><p>'+(intent==='bracket'?'Select a year to explore its projected bracket.':'Select a year to compare two teams from that tournament.')+'</p>'+
+    (miTournamentFormat(latest).expanded?'':'<div class="impactComing"><b>New in 2027</b> 76 teams · 12 Opening Round games. Available after the field is announced.</div>')+
     '<div class="seasonList">'+seasons.map(selector).join('')+'</div><div class="seasonExtras">'+(intent==='match'?button('findYears',icon('search')+'Find years by team','findYears','aria-haspopup="dialog"'):'')+last+'</div>'+
     '<div class="foot"><span>No tournament was held in 2020.</span>'+button('notes','Build '+MI_BUILD+' · Patch notes')+'</div></section>';
  }
@@ -127,7 +130,7 @@ function createEntry(ctx){
 }
 function createSetup(ctx){
  const {year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,meeting,params,validTeam,
-   button,icon,icons,modal,dlg,$,toast,segments,actions,release}=ctx;
+   impact,button,icon,icons,modal,dlg,$,toast,segments,actions,release}=ctx;
  UiHome.setSeen();Object.assign(icons,UiHome.specials);
  const esc=miEscapeHtml, codes=Courtside.rounds,historyStack=[],unfolded=new Set();
  const sandboxRounds=codes.filter(c=>c!=='Opening');
@@ -197,7 +200,8 @@ function createSetup(ctx){
    if(!isT(t)){
      const prompt=isT(other)?'Choose opponent':i?'Choose second team':'Choose first team';
      const next=isT(other)?opponent(other):null;
-     const opener=next!==null?'<div class="suggested">'+button('opponent',logo(next)+'Add '+esc(n[next]))+'<span>'+title(codes[meeting(other,next)])+' opponent</span></div>':'';
+     const linked=impact&&next!==null&&meeting(other,next)===1&&impact.notice(other);
+   const opener=linked?'<div class="suggested">'+linked+'</div>':next!==null?'<div class="suggested">'+button('opponent',logo(next)+'Add '+esc(n[next]))+'<span>'+title(codes[meeting(other,next)])+' opponent</span></div>':'';
      return '<div class="vacancy">'+button('pick'+i,icon('search')+'<span>'+prompt+'</span>'+icon('down'),'startSearch','aria-haspopup="dialog"')+opener+'</div>';
    }
    const text='<span class="seed">Seed '+seed(t)+icon('down')+'</span><span class="school">'+esc(name)+'</span><span class="nick">'+esc(region(t))+' Region</span>';
@@ -236,8 +240,10 @@ function createSetup(ctx){
    const right=button('log',icon('history')+'Matchup log')+(historyStack.length?button('undoHome',icon('undo')+'Undo'):'')+(count()?button('clear',icon('close')+'Clear'):'');
    main.innerHTML='<div class="setupContext">'+left+'<span class="fieldSize">'+n.length+' teams</span><div class="smallActions">'+right+'</div></div>'+
    (warnings.length||alertText?'<p class="problem" role="alert">'+esc(alertText||warnings.join(' · '))+'</p>':'')+
-   '<section class="board panel build count'+count()+'">'+(!count()?'<div class="draftHead"><h1>Choose two teams</h1>'+button('opening',icon('bracket')+(Courtside.format.expanded?'Opening Round matchups':'First-round matchups'))+'</div>':'<h1 class="sr">'+(both()?'Set up your matchup':'Choose an opponent')+'</h1>')+
-   '<div class="arena">'+slot(0)+slot(1)+'<span class="versus" aria-hidden="true">VS</span></div>'+controls()+'</section>'+table()+
+   '<section class="board panel build count'+count()+'">'+(!count()?'<div class="draftHead"><h1>Choose two teams</h1>'+(impact?'':button('opening',icon('bracket')+'First-round matchups'))+'</div>':'<h1 class="sr">'+(both()?'Set up your matchup':'Choose an opponent')+'</h1>')+
+   '<div class="arena">'+slot(0)+slot(1)+'<span class="versus" aria-hidden="true">VS</span></div>'+controls()+'</section>'+
+   (impact&&both()&&!sandbox?impact.notice(...picks,meeting(...picks)):'')+
+   (impact?impact.shortcuts():'')+table()+
    '<div class="foot">'+button('notes',release+' · Patch notes')+button('guide','Model guide '+icon('info'))+'</div>';
    const stage=$('#sandboxStage');
    if(stage)stage.onchange=()=>{
@@ -307,11 +313,16 @@ function createSetup(ctx){
    else{q.set('round',current);if(current==='First4')q.set('special','playin')}
    location.assign('matchup.html?'+q);
  }
+ function setPair(x,y){
+   remember();picks=[x,y];current=actual();sandbox=false;
+   change('compare','Both teams and the round selected.');
+ }
  function firstRound(){
+  if(impact)return impact.browse(0);
   const games=original.filter((_,i)=>round(i)===0);
   const rows=games.map(([a,b])=>button('openPair'+a,'<span class="optMeta">'+region(a)+'</span><span>'+logo(a)+seed(a)+' '+esc(n[a])+'</span><span>'+logo(b)+seed(b)+' '+esc(n[b])+'</span>','firstGame'));
-  modal(Courtside.format.expanded?'Opening Round matchups':'First-round matchups','<p class="copy">Choose a game to fill both team slots and the round. Review it before comparing.</p>'+rows.join(''),{kicker:year+' · '+title(codes[0]),kind:'bracket',symbol:'bracket'});
-  for(const [a,b] of games)$('[data-act=openPair'+a+']').onclick=()=>{remember();picks=[a,b];current=codes[0];sandbox=false;change('compare','Both teams and the round selected.')};
+  modal('First-round matchups','<p class="copy">Choose a game to fill both team slots and the round. Review it before comparing.</p>'+rows.join(''),{kicker:year+' · '+title(codes[0]),kind:'bracket',symbol:'bracket'});
+  for(const [a,b] of games)$('[data-act=openPair'+a+']').onclick=()=>setPair(a,b);
  }
  function showLeaders(){dlg.close();collapsed=false;draw();$('#leaders').scrollIntoView({block:'start'});$('[data-act=explainLeader0]')?.focus({preventScroll:true})}
  function shareSetup(){
@@ -322,7 +333,7 @@ function createSetup(ctx){
  }
  function more(){
   const item=(id,k,s)=>button(id,icon(k)+'<span>'+s+'</span>'+icon('next'),'menuLine');
-  modal('More',item('switchYear','calendar','Change tournament')+item('showLeaders','trophy','Field Leaders')+item('log','undo','Matchup log')+item('guide','book','Model guide')+item('notes','list','Patch notes')+item('install','download','Install app')+item('replay','ball','Replay intro'),{symbol:'list'});
+  modal('More',item('switchYear','calendar','Change tournament')+item('showLeaders','trophy','Field Leaders')+(impact?item('dependencies','route','Bracket dependency report'):'')+item('log','undo','Matchup log')+item('guide','book','Model guide')+item('notes','list','Patch notes')+item('install','download','Install app')+item('replay','ball','Replay intro'),{symbol:'list'});
  }
  Object.assign(actions,{
    home:()=>location.assign('index.html'),match:()=>{window.scrollTo(0,0);$('[data-act=pick0]').focus({preventScroll:true})},
@@ -349,5 +360,5 @@ function createSetup(ctx){
  });
  // Opening a shared draft must not overwrite the saved setup until the first edit.
  if(!alertText && !count())persist(false);
- return {draw};
+ return {draw,setPair};
 }

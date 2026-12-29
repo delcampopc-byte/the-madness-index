@@ -76,6 +76,6 @@ function buildModel([teams,original,pairs,layout]){
    });
  }
  const slotFor=(tree,a,b)=>tree.findIndex(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
- return {names,info,original,rounds,starts,round,channelNames,game,branch,path,meeting,slotFor,openingRound};
+ return {names,info,original,sources,rounds,starts,round,channelNames,game,branch,path,meeting,slotFor,openingRound};
 }
 if(typeof module!=='undefined')module.exports=buildModel;
