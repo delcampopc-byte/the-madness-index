@@ -33,3 +33,19 @@ node scripts/check-courtside.cjs /tmp/mi-before.js
 ```
 
 Replace BASE_COMMIT with the exact base revision. Running without the argument compares both current entry points. Check desktop, 768 px, phone, a short viewport, long names, a missing mark, keyboard focus, motion preferences and the offline shell. Exercise team selection, the four calculation views, the full scorecard, the log and a scenario with a downstream conflict. When updating shell assets, synchronize both HTML entry points, MI_BUILD, the service worker and patch notes.
+
+### Mobile checks
+
+At 960 CSS pixels and below, the setup and scorecard editors share one picker. The year, available teams and legal rounds come from the existing controls. At phone widths, the scorecard stacks the team profiles. Jumping to a section must leave the scenario link intact. Keep the selected school and the opponent identifiable even if no team artwork loads.
+
+Run the local touch checks with Python and Playwright. Chromium can also be supplied through `CHROMIUM_PATH`. Neither Python nor Playwright is needed to use the app.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 scripts/check-mobile.py
+```
+
+The test serves the working tree on localhost, blocks remote artwork and uses fresh browser storage at each size. It exercises setup, both team slots, the five diagnostics, scorecard navigation, all six rounds, saving, undo and a pick that invalidates a later choice. Service workers are disabled for these checks. Run `node scripts/check-startup.cjs` separately for the offline shell and upgrades.
+
+On a real phone, check the entry screen in portrait and landscape, search with the keyboard visible, dismiss a picker, and scroll to the last game in a round. Verify that the sticky navigation clears the camera cutout and that the bottom action stays above the home indicator. Check the system share sheet and an installed offline launch separately from browser emulation.

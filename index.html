@@ -19,17 +19,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Core styles -->
-  <link rel="stylesheet" href="styles2.css?v=54" />
-  <link rel="stylesheet" href="mobile.css?v=54" />
+  <link rel="stylesheet" href="styles2.css?v=55" />
+  <link rel="stylesheet" href="mobile.css?v=55" />
   <link rel="icon" type="image/png" href="assets/img/logos/mi-app-icon-192.png" />
 
   <!-- PWA manifest -->
-  <link rel="manifest" href="manifest.json?v=54" />
-  <link rel="stylesheet" href="courtside/setup.css?v=54" />
+  <link rel="manifest" href="manifest.json?v=55" />
+  <link rel="stylesheet" href="courtside/setup.css?v=55" />
+  <link rel="stylesheet" href="courtside/compact.css?v=55" />
 </head>
 <body>
 <nav class="mi-return" id="scorecardNav" hidden aria-label="Scorecard navigation">
-  <a id="backToMatchup" href="index.html">← Back to matchup</a>
+  <a id="backToMatchup" href="index.html">←&nbsp;<span>Back to&nbsp;</span>matchup</a>
+  <select id="scoreJump" hidden aria-label="Jump to scorecard section">
+    <option value="">Jump to</option>
+    <option value="postMatchupTop">Verdict and edit</option>
+    <option value="cindCard">First team</option>
+    <option value="favCard">Second team</option>
+    <option value="interactionsSection">Channels and volatility</option>
+    <option value="summarySectionMobile">Score synthesis</option>
+  </select>
   <a href="index.html">New matchup</a>
 </nav>
 <script>
@@ -57,7 +66,7 @@
   <div class="mi-entry-inner">
     <img src="assets/img/logos/madness-index-home-logo.png" alt="The Madness Index" class="mi-entry-logo"/>
 
-    <button class="mi-entry-button">CLICK TO ENTER</button>
+    <button class="mi-entry-button">Enter</button>
 
     <button
       id="miInstallBtn"
@@ -113,10 +122,10 @@
       aria-expanded="false"
     >
       <span class="vb-line1">
-        <span id="versionBadgeText">Ver. 5.40 (Build 54)</span>
+        <span id="versionBadgeText">Ver. 5.41 (Build 55)</span>
         <span class="vb-new" aria-hidden="true">NEW</span>
       </span>
-      <span class="vb-hint">Click for Patch Notes</span>
+      <span class="vb-hint">Patch notes</span>
     </button>
 
     <div
@@ -144,6 +153,7 @@
 </div>
 
     <!-- PRE-MATCHUP PROGRESS BAR (moved under hero) -->
+    <div class="compact-title" hidden><h1>New matchup</h1></div>
     <section id="preHubStatusWrap" class="pre-header-status">
       <div class="pre-hub-status" id="preHubStatus" role="status" aria-live="polite">
         <span class="pre-status-label" data-copy="prematch.progress.status_label"></span>
@@ -198,11 +208,12 @@
       <!-- COL 2: CSV / Dataset -->
       <div class="card controls-card is-primary-entry" id="datasetCard">
         <div class="round-step-label" data-copy="controls.step1_label">STEP 1: Load Tournament Data</div>
+          <div class="compact-label" hidden><span>1</span>Tournament year</div>
 
         <div class="controls-grid">
           <div class="dataset-select-wrap">
             <select id="datasetSelect">
-              <option value="" disabled selected data-copy="controls.dataset_placeholder">Select a dataset…</option>
+              <option value="" disabled selected data-copy="controls.dataset_placeholder">Choose a year</option>
 
               <option value="data/csvs/mi_2026_official.csv" data-filename="MadnessIndex_2026_Official.csv">
                 2026 Official Tournament Field
@@ -277,6 +288,7 @@
           <!-- ROW 1 -->
           <div class="matchup-step mc-row" id="mcRow1">
             <div class="round-step-label step-label" data-copy="controls.step2_label">STEP 2: Select Teams</div>
+            <div class="compact-label" hidden><span>2</span>Teams</div>
 
             <div class="control-row">
               <div class="select-wrap home-team-select" id="teamASelectWrap">
@@ -296,6 +308,7 @@
           <!-- ROW 2 -->
           <div class="matchup-step mc-row" id="mcRow2">
             <div class="round-step-label" data-copy="controls.step3_label">STEP 3: Select Round</div>
+            <div class="compact-label" hidden><span>3</span>Round</div>
 
             <div class="round-control-row">
               <div class="round-selector-wrap" id="roundSelectorWrap">
@@ -321,6 +334,7 @@
           <!-- ROW 3 -->
           <div class="matchup-step mc-row" id="mcRow3">
             <div class="round-step-label" data-copy="controls.step4_label">STEP 4: Run the Matchup</div>
+            <p class="compact-hint" hidden>Sandbox allows other rounds. If you skip the round, MI uses the Round of 64.</p>
             <div class="matchup-actions-row">
               <button id="compareBtn" class="btn primary compare-btn-disabled" disabled>
                 <span data-copy="controls.compare_btn">Compare Matchup</span>
@@ -1594,24 +1608,9 @@
           <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.base">—</span>
         </div>
         <div class="mi-sum-mob-row">
-          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.off_breadth">—</span>
-          <span class="mi-sum-mob-label">Offensive Breadth</span>
-          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.off_breadth">—</span>
-        </div>
-        <div class="mi-sum-mob-row">
-          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.def_breadth">—</span>
-          <span class="mi-sum-mob-label">Defensive Breadth</span>
-          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.def_breadth">—</span>
-        </div>
-        <div class="mi-sum-mob-row">
           <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.int_eff">—</span>
           <span class="mi-sum-mob-label">Seed + résumé</span>
           <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.int_eff">—</span>
-        </div>
-        <div class="mi-sum-mob-row">
-          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.resume_cal">—</span>
-          <span class="mi-sum-mob-label">Résumé Calibration</span>
-          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.resume_cal">—</span>
         </div>
       </div>
       <div class="mi-sum-mob-finals">
@@ -1634,6 +1633,25 @@
           <div class="mi-sum-mob-final-val" data-value="b.final">—</div>
         </div>
       </div>
+      <details class="base-parts">
+        <summary>Inside the baseline</summary>
+        <p>These values are already reflected in Baseline MI.</p>
+        <div class="mi-sum-mob-row">
+          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.off_breadth">—</span>
+          <span class="mi-sum-mob-label">Offensive Breadth</span>
+          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.off_breadth">—</span>
+        </div>
+        <div class="mi-sum-mob-row">
+          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.def_breadth">—</span>
+          <span class="mi-sum-mob-label">Defensive Breadth</span>
+          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.def_breadth">—</span>
+        </div>
+        <div class="mi-sum-mob-row">
+          <span class="mi-sum-mob-val mi-sum-mob-val-a" data-value="a.resume_cal">—</span>
+          <span class="mi-sum-mob-label">Résumé Calibration</span>
+          <span class="mi-sum-mob-val mi-sum-mob-val-b" data-value="b.resume_cal">—</span>
+        </div>
+      </details>
     </section>
   </div><!-- end #analysisShell -->
 </div><!-- end #postMatchup -->
@@ -1649,7 +1667,16 @@
     </div>
 </footer>
 
-<script src="madness_index.js?v=54"></script>
+<dialog id="fieldPicker" aria-labelledby="fieldPickerTitle">
+  <div class="picker-top">
+    <h2 id="fieldPickerTitle"></h2>
+    <button type="button" aria-label="Close picker">×</button>
+  </div>
+  <input type="search" placeholder="Find a school or region" aria-label="Find a school or region" autocomplete="off" enterkeyhint="search">
+  <div class="picker-results"></div>
+</dialog>
+<script src="madness_index.js?v=55"></script>
+<script src="courtside/compact.js?v=55"></script>
 
 <script>
 (function () {
