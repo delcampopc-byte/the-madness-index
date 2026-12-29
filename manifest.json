@@ -1,7 +1,7 @@
 {
   "name": "The Madness Index",
   "short_name": "MI",
-  "description": "A matchup diagnostics app for NCAA tournament analysis built around structural pressure, volatility, and upset pathways.",
+  "description": "Compare NCAA tournament teams using Baseline MI, seed and résumé. See win probabilities, matchup volatility and five playing-style diagnostics.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

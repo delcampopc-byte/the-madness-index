@@ -370,7 +370,7 @@
           <span class="mi-field-leaders-kicker">Selected Dataset</span>
           <strong class="mi-field-leaders-title">Field Leaders</strong>
           <span class="mi-field-leaders-subtitle">
-            Dataset-wide identity standouts
+            Team profiles across the field
           </span>
         </span>
 
@@ -485,7 +485,7 @@
                 />
               </div>
 
-              <div class="mi-scorebug-line" id="miVerdictLine" data-copy="verdict.metrics.primary_text">—</div>
+              <div class="mi-scorebug-line" id="miVerdictLine">—</div>
 
               <div
                 class="mi-verdict-inline-actions"
@@ -770,7 +770,7 @@
                           <span id="resumeAdjA" class="context-score">Average</span>
                         </div>
                         <div class="context-subrow">
-                          <span id="resumeTierA" class="context-tier">Base Trust ×1.00</span>
+                          <span id="resumeTierA" class="context-tier">Baseline trust ×1.00</span>
                         </div>
                       </div>
                     </div>
@@ -778,7 +778,7 @@
 
                   <div class="subtotal-row profile-subtotal-row">
                     <div class="subtotal-main">
-                      <span data-copy="card.profile_subtotal">Profile Subtotal</span>
+                      <span data-copy="card.profile_subtotal">Baseline MI</span>
                       <span id="cindSubtotalA" class="subtotal-value">0.00</span>
                     </div>
 
@@ -941,7 +941,7 @@
                           <span id="resumeAdjB" class="context-score">Average</span>
                         </div>
                         <div class="context-subrow">
-                          <span id="resumeTierB" class="context-tier">Base Trust ×1.00</span>
+                          <span id="resumeTierB" class="context-tier">Baseline trust ×1.00</span>
                         </div>
                       </div>
                     </div>
@@ -949,7 +949,7 @@
 
                   <div class="subtotal-row profile-subtotal-row">
                     <div class="subtotal-main">
-                      <span data-copy="card.profile_subtotal">Profile Subtotal</span>
+                      <span data-copy="card.profile_subtotal">Baseline MI</span>
                       <span id="favSubtotalB" class="subtotal-value">0.00</span>
                     </div>
 
@@ -1061,8 +1061,8 @@
                 <table id="interactionsTable" class="interaction-table mi-interaction-table">
                   <thead>
                     <tr>
-                      <th class="mi-int-col-label">Interaction</th>
-                      <th class="mi-int-col-bar">Leverage</th>
+                      <th class="mi-int-col-label">Diagnostic</th>
+                      <th class="mi-int-col-bar">Style edge</th>
                       <th class="mi-int-col-intensity">Intensity</th>
                     </tr>
                   </thead>
@@ -1099,7 +1099,7 @@
               <div
                 class="mi-metrics-hint mi-flip-hint interactions-flip-hint"
                 data-copy="interactions.flip_tile.front_hint">
-                Flip for channel guide
+                Flip for style diagnostics
               </div>
             </div>
 
@@ -1114,7 +1114,7 @@
               <p
                 class="back-helper interactions-back-helper"
                 data-copy="interactions.flip_tile.back_helper">
-                Tap again to return to the interaction metrics.
+                Tap again to return to the five diagnostics.
               </p>
             </div>
           </div>
@@ -1123,7 +1123,7 @@
         <!-- RIGHT: DIAGNOSTICS TILE -->
         <div class="interactions-right interactions-diagnostics-tile">
 
-          <section class="volatility-panel" id="volatilityPanel" aria-label="Matchup volatility meter">
+          <section class="volatility-panel" id="volatilityPanel" aria-label="Matchup volatility measures uncertainty about the winner">
             <div class="volatility-head">
               <div id="volatilityTierPill" class="volatility-tier-pill is-stable">Stable</div>
             </div>
@@ -1201,18 +1201,18 @@
                 id="volatilitySummaryText"
                 class="volatility-summary-text"
                 data-copy="volatility.copy.environment.empty">
-                Run a matchup to populate the volatility environment.
+                Compare two teams to see how uncertain the pick is.
               </div>
 
               <div
                 id="volatilityThresholdText"
                 class="volatility-threshold-text"
-                data-copy="volatility.copy.chaos_line.empty">
-                Run a matchup to reveal the chaos line.
+                data-copy="volatility.copy.style.empty">
+                Compare two teams to see their playing styles.
               </div>
             </div>
 
-            <div class="volatility-quarters" id="volatilityQuarters">
+            <div class="volatility-quarters" id="volatilityQuarters" title="Playing style diagnostics only. These readings do not change matchup volatility." role="group" aria-label="Playing style diagnostics, separate from matchup volatility">
               <div class="vol-q-card">
                 <div class="vol-q-top">
                   <span class="vol-q-label">Tempo</span>
@@ -1315,7 +1315,7 @@
                     </div>
 
                     <div class="syn-volatility-meta">
-                      <span id="summaryVolatilityBeneficiary" class="syn-volatility-beneficiary">Balanced</span>
+                      <span id="summaryVolatilityBeneficiary" class="syn-volatility-beneficiary">—</span>
                     </div>
                   </div>
 
@@ -1366,7 +1366,7 @@
 
               <td class="syn-final syn-final-a" rowspan="5">
                 <div class="syn-final-inner">
-                  <div class="syn-final-label" data-copy="summary.score_build.final">Final Matchup MI</div>
+                  <div class="syn-final-label" data-copy="summary.score_build.final">Final MI</div>
                   <div class="syn-final-hint" data-copy="summary.score_build.final_hint">Weighted baseline + seed + résumé</div>
                   <div class="syn-final-value" data-value="a.final">—</div>
                 </div>
@@ -1374,7 +1374,7 @@
 
               <td class="syn-final syn-final-b" rowspan="5">
                 <div class="syn-final-inner">
-                  <div class="syn-final-label" data-copy="summary.score_build.final">Final Matchup MI</div>
+                  <div class="syn-final-label" data-copy="summary.score_build.final">Final MI</div>
                   <div class="syn-final-hint" data-copy="summary.score_build.final_hint">Weighted baseline + seed + résumé</div>
                   <div class="syn-final-value" data-value="b.final">—</div>
                 </div>
@@ -1404,7 +1404,7 @@
               <td class="syn-label syn-label-a">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Offensive Breadth</div>
-                  <div class="syn-label-hint">Offensive structural balance</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
 
@@ -1433,7 +1433,7 @@
               <td class="syn-label syn-label-b">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Offensive Breadth</div>
-                  <div class="syn-label-hint">Offensive structural balance</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
             </tr>
@@ -1443,7 +1443,7 @@
               <td class="syn-label syn-label-a">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Defensive Breadth</div>
-                  <div class="syn-label-hint">Defensive structural balance</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
 
@@ -1472,7 +1472,7 @@
               <td class="syn-label syn-label-b">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Defensive Breadth</div>
-                  <div class="syn-label-hint">Defensive structural balance</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
             </tr>
@@ -1521,7 +1521,7 @@
               <td class="syn-label syn-label-a">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Résumé Calibration</div>
-                  <div class="syn-label-hint">Baseline pull toward field mean</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
 
@@ -1550,7 +1550,7 @@
               <td class="syn-label syn-label-b">
                 <div class="syn-label-stack">
                   <div class="syn-label-main">Résumé Calibration</div>
-                  <div class="syn-label-hint">Baseline pull toward field mean</div>
+                  <div class="syn-label-hint">Included in Baseline MI</div>
                 </div>
               </td>
             </tr>

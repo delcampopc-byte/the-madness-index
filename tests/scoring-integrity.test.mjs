@@ -277,3 +277,57 @@ test('the same named teams receive the same channel narratives in either slot', 
     assert.deepEqual(forward, narrative(b, teams[0]));
   }
 });
+
+test('the release notes and model guide describe only the active forecast', () => {
+  const { app } = field(2026);
+  const build = vm.runInContext('MI_BUILD', app);
+  assert.deepEqual(copy.patch_notes.items.map(entry => entry.build), ['Build ' + build]);
+  assert(copy.patch_notes.badge.endsWith('(Build ' + build + ')'));
+  const keys = vm.runInContext('Object.values(INT_CONSOLE_KEYMAP)', app);
+  assert.equal(keys.length, 5);
+  assert.deepEqual(Object.keys(copy.interactions_console.channels).sort(), [...keys].sort());
+  const guide = read('courtside/app.js');
+  assert.match(guide, /five channels are diagnostics/i);
+  for (const text of [guide, JSON.stringify(copy.glossary)]) {
+    assert.match(text, /1 \+ 396 × p × \(1 − p\)/);
+  }
+  assert.doesNotMatch(JSON.stringify(copy), /interaction_led|interaction leverage is added|rather than committee seeding|chaos line|four measures equally/i);
+});
+
+test('verdict, card backs and sharing follow the model even when diagnostics disagree', () => {
+  const { app, teams } = field(2026, benchmarks);
+  app.window.MI_COPY = copy;
+  const [a, b] = teams;
+  const ab = app.miEvaluatePair(a, b, 'R64');
+  const ba = app.miEvaluatePair(b, a, 'R64');
+  const describe = match => app.miDescribeForecast(match, copy.verdict.metrics);
+  const verdict = describe(ab);
+  const p = app.miFormatProbability(Math.max(ab.scoring.probabilityA, ab.scoring.probabilityB));
+  assert.deepEqual(describe(ba), verdict);
+  assert.deepEqual(describe({ ...ab, interactions: null, intA: -100, intB: 100 }), verdict);
+  assert(verdict.headline.includes(ab.predicted));
+  assert(verdict.explanation.includes(p));
+  const card = app.buildMadnessBackTextForTeam('A', ab, copy);
+  assert(card.includes(app.miFormatMI(ab.miA_raw)));
+  assert(card.includes(app.miFormatProbability(ab.scoring.probabilityA)));
+  const share = app.miBuildSnapPayload(ab).export.shareText;
+  assert(share.includes(p) && share.includes(ab.volatility.score100 + '/100'));
+  const tied = app.miEvaluatePair(a, { ...a, name: b.name }, 'R64');
+  assert.equal(describe(tied).headline, 'Push');
+  assert.match(describe(tied).explanation, /50%/);
+  assert.match(app.miBuildSnapPayload(tied).export.shareText, /100\/100/);
+  assert.match(app.miFormatProbability(0.500001), /over 50%/);
+  assert.match(app.miFormatProbability(0.499999), /under 50%/);
+});
+
+test('saved pairings display fresh scores only with a matching field', () => {
+  const { app, teams: [a, b] } = field(2026);
+  const match = app.miEvaluatePair(a, b, 'R64');
+  const saved = Object.freeze({ teamA:a.name, teamB:b.name, season:2026, miA:999, miB:-999 });
+  const current = app.miLogForecast(saved);
+  assert.equal(current.miA, match.miA_raw);
+  assert.equal(current.miB, match.miB_raw);
+  assert.equal(current.leanSide, app.miWinnerSide(match.final_delta));
+  assert.equal(app.miLogForecast({ ...saved, season:2025 }), null);
+  assert.equal(app.miLogForecast({ ...saved, teamB:'Missing' }), null);
+});

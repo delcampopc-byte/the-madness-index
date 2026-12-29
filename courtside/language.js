@@ -16,12 +16,12 @@ const Readout=(()=>{
  function channel(g,i,n){
    const v=g.edges[i],t=n[v>0?g.a:g.b],subject=subjects[i];
    if(v===0)return 'Both teams are even on '+subject+'.';
-   if(Math.abs(v)<.10)return 'The teams are nearly even on '+subject+'. '+t+' has an edge of '+amount(v)+' MI.';
-   return t+' has a '+edge(v).toLowerCase()+' in '+subject+' (+'+amount(v)+' MI).';
+   if(Math.abs(v)<.10)return 'The teams are nearly even on '+subject+'. '+t+' has a diagnostic edge of '+amount(v)+'.';
+   return t+' has a '+edge(v).toLowerCase()+' in '+subject+' ('+amount(v)+' diagnostic units).';
  }
  // Explain the three weighted terms using unrounded values.
  function scoringStory(g,n){
-   const before=g.base===null?'The weighted baselines are even.':n[g.base]+' starts '+amount(g.gap)+' MI ahead.';
+   const before=g.base===null?'The weighted baselines are even.':n[g.base]+' leads by '+amount(g.gap)+' MI on the weighted baseline.';
    if(g.pick===null)return [before,'The final scores are tied. MI makes no pick.'];
    if(g.shift===0)return [before,'Seed and résumé leave that gap unchanged.'];
    const target=g.shift>0?g.a:g.b;
@@ -30,12 +30,16 @@ const Readout=(()=>{
    return [before,'Seed and résumé '+effect+'.'];
  }
  function summary(g,n){
-   if(g.pick===null)return 'The two final scores are exactly equal. MI leaves this matchup unresolved.';
+   if(g.pick===null)return 'Both teams have a 50% chance to win. MI makes no pick.';
    const w=g.pick,sign=w===g.a?1:-1;
    const gaps=[g.gap,g.seedGap,g.resumeGap].map(v=>v*sign);
-   const main=['weighted baseline','seed','résumé'][gaps.indexOf(Math.max(...gaps))];
-   const probability=(100*Math.max(...g.probabilities)).toFixed(1);
-   return n[w]+' leads by '+amount(g.delta)+' MI with a '+probability+'% win probability. Its largest advantage comes from its '+main+'.';
+   const largest=Math.max(...gaps);
+   const main=['weighted baseline','tournament seed','résumé'][gaps.indexOf(largest)];
+   const rounded=(100*Math.max(...g.probabilities)).toFixed(1);
+   const probability=rounded==='50.0'?'just over 50%':rounded+'%';
+   const reason=gaps.indexOf(largest)===gaps.lastIndexOf(largest)
+     ?'Its largest advantage comes from its '+main+'.':'The largest contributions to the lead are tied.';
+   return n[w]+' leads by '+amount(g.delta)+' MI with a win probability of '+probability+'. '+reason;
  }
  function inputDifference(key,x,y){
    if(!Number.isFinite(x)||!Number.isFinite(y))return 'Unavailable';
@@ -52,7 +56,7 @@ const Readout=(()=>{
    const descriptions={three:'share of shots taken from three',threePoints:'share of points from threes',oppThree:'share of opponent shots from deep',oppPct:'opponent three-point accuracy',two:'accuracy on unblocked twos',blocks:'block rate',twoPoints:'share of points on twos',efg:'effective field goal percentage',oppEfg:'opponent effective field goal percentage',orb:'offensive rebound rate',drb:'defensive rebound rate',to:'turnover rate',oppTo:'rate of turnovers forced',steal:'steals per possession',ft:'free throw attempts',oppFt:'opponent free throw attempts',ftPoints:'share of points from the line'};
    const x=stats[n[w]],y=stats[n[other]],key=keys.find(k=>(x[k]-y[k])*(down.includes(k)?-1:1)>0);
    const intro=channel(g,i,n);
-   if(!key)return intro+' This edge comes from the combined matchup. The individual rates alone do not show the same advantage.';
+   if(!key)return intro+' This reading reflects both teams’ offensive and defensive rates together.';
    const gap=inputDifference(key,x[key],y[key]);
    if(key==='ft'||key==='oppFt')return intro+' '+(key==='oppFt'?n[w]+' allowed ':n[w]+' attempted ')+gap.split(' ')[0]+(key==='oppFt'?' fewer':' more')+' free throws per 100 shots than '+n[other]+'.';
    const direction=down.includes(key)?'lower':'higher';
