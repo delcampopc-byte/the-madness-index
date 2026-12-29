@@ -22,11 +22,27 @@ const shell = [
     .map(name => asset('assets/img/logos/' + name))
 ];
 
+// The published school index doubles as the list of available future seasons.
+// Never request or cache an unannounced season during installation.
+function expandedFields(archive) {
+  return Object.keys(archive).filter(y => /^\d{4}$/.test(y) && Number(y) >= 2027)
+    .map(y => versioned('data/csvs/mi_' + y + '_official.csv'));
+}
+function isOfficialField(url) {
+  const year = /\/mi_(\d{4})_official\.csv\?/.exec(url)?.[1];
+  return fields.has(url) || (Number(year) >= 2027 && url === versioned('data/csvs/mi_' + year + '_official.csv'));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(MI_CACHE_NAME);
     // Activate only after every required response has arrived.
     await cache.addAll([...shell, ...fields].map(url => new Request(url, { cache: 'reload' })));
+    const index = await caches.match(versioned('courtside/fields.json'), { cacheName: MI_CACHE_NAME });
+    const expanded = expandedFields(await index.json());
+    if (expanded.length) {
+      await cache.addAll(expanded.map(url => new Request(url, { cache: 'reload' })));
+    }
     await self.skipWaiting();
   })());
 });
@@ -51,7 +67,7 @@ async function serve(req) {
       return (await cache.match(asset(route))) || Response.error();
     }
   }
-  if (fields.has(req.url)) {
+  if (isOfficialField(req.url)) {
     // The page refreshes the offline copy only after validating the response.
     try {
       return await fetch(req, { cache: 'no-store' });
