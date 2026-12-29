@@ -208,9 +208,18 @@ function createSetup(ctx){
  }
  function controls(){
    if(!both())return '';
-   const option=(action,name,sub,on)=>button(action,'<span class="radioMark">'+(on?icon('check'):'')+'</span><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span>','roundPick','aria-pressed="'+on+'"');
-   const items=allowed().map(c=>option('choose'+c,title(c),c===actual()?year+' bracket':c==='First4'?'Play-in test':'Hypothetical',!sandbox&&c===current)).join('');
-   return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+button('roundHelp',icon('info'),'','aria-label="About rounds and Sandbox"')+'</div><div class="roundOptions" role="group" aria-label="Choose a round">'+items+'<div class="freePair">'+option('sandbox','Sandbox','',sandbox).replace('aria-pressed','aria-describedby="sandboxHint" aria-pressed')+'<span id="sandboxHint">Skips bracket restrictions.</span></div>'+
+   const label=(full,short)=>short?'<span class="roundFull">'+full+'</span><span class="roundShort">'+short+'</span>':full;
+   const option=(action,name,sub,on,shortSub)=>button(action,
+     '<span class="radioMark">'+(on?icon('check'):'')+'</span><span>'+label(name,action==='chooseChamp'?'Title':'')+
+     '<small>'+label(sub,shortSub)+'</small></span>','roundPick',
+     'aria-pressed="'+on+'" aria-label="'+name+' '+sub+'"'+(action==='sandbox'?' aria-describedby="sandboxHint"':''));
+   const items=allowed().map(c=>{
+     const [sub,short]=c===actual()?[year+' bracket','Bracket']:c==='First4'?['Play-in test','Play-in']:['Hypothetical','What if'];
+     return option('choose'+c,title(c),sub,!sandbox&&c===current,short);
+   }).join('');
+   return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+button('roundHelp',icon('info'),'','aria-label="About rounds and Sandbox"')+'</div>'+
+     '<div class="roundControls"><div class="roundOptions" role="group" aria-label="Choose a round">'+items+option('sandbox','Sandbox','No bracket',sandbox)+'</div>'+
+     '<span class="sr" id="sandboxHint">Skips bracket restrictions.</span>'+
      (sandbox?'<label class="sandboxStage">Optional round<select id="sandboxStage">'+sandboxRounds.map(c=>'<option value="'+c+'" '+(current===c?'selected':'')+'>'+title(c)+'</option>').join('')+'</select></label>':'')+'</div>'+
      button('compare',ready()?'Compare teams'+icon('next'):icon('lock')+'<span>Compare teams<small>Select a round first</small></span>','compare',ready()?'':'disabled')+'</div>';
  }
