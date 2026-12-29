@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.48 (Build 62)",
+    "badge": "Ver. 5.49 (Build 63)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 62",
+        "build": "Build 63",
         "date": "2026-12-29",
         "bullets": [
-          "Open Full scorecard to compare team stats, Tournament Identity, Seed Fit, Profile Marks and quadrant records without leaving Courtside.",
-          "Inspect seed and résumé separately, open the volatility explanation from the gauge and use the header for the model guide.",
+          "Find matchup actions in outlined buttons above the scoreboard. Quick comparisons now have a single label.",
+          "The pick explanation uses the same type as the title path. Select the volatility meter to see what its rating means.",
           "Your saved matchups, bracket picks and scoring are unchanged. Schedule ranks before 2026 remain under review."
         ]
       }

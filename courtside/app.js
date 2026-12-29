@@ -258,7 +258,7 @@ function guide(){
 
 const savedIndex=()=>saved.findIndex(s=>serial(s)===serial(snapshot()));
 const isScenario=()=>Object.keys(changes).length>0;
-const mode=()=>special?specialName(special):isScenario()?'My scenario':hasPair()&&slot<0?'Head-to-head':'MI forecast';
+const mode=()=>special?specialName(special):isScenario()?'My scenario':hasPair()&&slot<0?'Quick comparison':'MI forecast';
 function render(focus,announce=true){
  if(building){setup.draw(focus);return}
  $('.share').disabled=!hasPair();
@@ -293,14 +293,16 @@ function render(focus,announce=true){
    if(focus)main.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
    return;
  }
+ // The breadcrumb already identifies quick comparisons.
+ const visibleMode=slot<0&&!special&&!scenario?'':mode();
  main.innerHTML=notice+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
- results.context({year,side,stage:special?specialName(special):rounds[r],special,mode:mode(),scenario,saved:isSaved,canUndo:undo.length>0})+
+ results.context({year,side,stage:special?specialName(special):rounds[r],special,mode:visibleMode,scenario,saved:isSaved,canUndo:undo.length>0})+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
  results.forecast(g)+'</section>'+
  (impact&&!special&&r===meeting(a,b)?impact.notice(a,b,r):'')+
  '<div class="dashboard"><div class="analysisColumn">'+results.breakdown(g)+results.channels(g,opened)+'</div>'+
- results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+' &nbsp;·&nbsp; '+mode()+'</span></div>';
+ results.journey({tree,follow,changes,slot,route,special})+'</div><div class="foot"><span>'+release+(visibleMode?' &nbsp;·&nbsp; '+visibleMode:'')+'</span></div>';
  // Stage all changes before one layout read so the needle and bars move together.
  if(!reduced.matches){
    const updates=[];
