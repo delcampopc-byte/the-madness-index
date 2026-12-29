@@ -45,7 +45,7 @@ function buildModel([teams,original,pairs,layout]){
    const probabilities=flip?[model.probabilityB,model.probabilityA]:[model.probabilityA,model.probabilityB];
    const edges=v.slice(6,-1).map(e=>e===0?0:e*sign);
    const leader=x=>x>0?a:x<0?b:null;
-   return {a,b,base:leader(gap),pick:leader(delta),scores:[left.total,right.total],baselines:[left.baseline,right.baseline],
+   return {a,b,base:leader(gap),pick:leader(delta),components:[left,right],scores:[left.total,right.total],baselines:[left.baseline,right.baseline],
      gap,delta,seedGap,resumeGap,shift:seedGap+resumeGap,probabilities,vol:v[4],tier:v[5],edges};
  }
  function branch(previous,changes,prior={}){

@@ -28,14 +28,11 @@ function createEntry(ctx){
  const {$,dlg,button,icon,icons,modal,popSheet,disclosures,stack,fallbackMark}=ctx;
  Object.assign(icons,UiHome.specials);
  const params=new URLSearchParams(location.search),prev=UiHome.draft(),main=$('main');
- let night=false,intent=params.get('open')==='bracket'?'bracket':'match';
- try{night=localStorage.getItem('mi-courtside')==='dark'}catch{}
+ let intent=params.get('open')==='bracket'?'bracket':'match';
  if(params.has('resume')&&prev){location.replace('index.html?'+new URLSearchParams(prev));return}
  if(!document.documentElement.dataset.entry)UiHome.setSeen();
  const go=(year,task=intent)=>{UiHome.setSeen();location.assign('index.html?year='+year+(task==='match'?'':'&open='+task))};
  const showNav=()=>{
-  document.body.classList.toggle('dark',night);
-  const t=$('[data-act=theme]');t.dataset.tip=night?'Light mode':'Dark mode';t.innerHTML=icon(night?'sun':'moon');t.setAttribute('aria-label',night?'Switch to light mode':'Switch to dark mode');
   for(const id of ['bracket','match']){
    const el=$('[data-act='+id+']');el.classList.toggle('active',intent===id);
    if(id===intent)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
@@ -95,7 +92,6 @@ function createEntry(ctx){
   home:()=>{document.documentElement.dataset.entry='true';$('#enter').focus();window.scrollTo(0,0)},
   install:()=>UiHome.install(ctx),notes:()=>UiHome.notes(ctx),close:()=>dlg.close(),back:popSheet,
   match:()=>showFields('match'),bracket:()=>showFields('bracket'),
-  theme:()=>{night=!night;try{localStorage.setItem('mi-courtside',night?'dark':'light')}catch{}showNav()},
   resume:()=>location.assign('index.html?'+new URLSearchParams(prev)),
   more:()=>modal('More',tools('notes','list','Patch notes')+tools('log','undo','Matchup log')+tools('install','download','Install app')+ctx.tips.menu()+tools('guide','book','Model guide')+tools('intro','ball','Replay intro'),{kicker:'The Madness Index',symbol:'list'}),
   intro:()=>{dlg.close();actions.home()},

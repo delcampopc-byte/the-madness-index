@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.45 (Build 59)",
+    "badge": "Ver. 5.46 (Build 60)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 59",
+        "build": "Build 60",
         "date": "2026-12-29",
         "bullets": [
-          "New here? Quick tips follow your first matchup from the tournament year to the projected bracket.",
-          "Use More to skip tips or replay them from your current screen without changing your picks.",
+          "See the win probability beside the MI pick, then check how baseline, seed and résumé shape the result. All five style comparisons remain available.",
+          "Courtside follows your device theme until you choose light or dark mode. Use the sun or moon in the header to switch.",
           "Your saved matchups, bracket picks and scoring are unchanged. Schedule ranks before 2026 remain under review."
         ]
       }

@@ -207,6 +207,59 @@ def scorecard(page):
     assert page.url.partition("#")[2] == state
 
 
+def forecast(page, origin):
+    """The pick, five style readings and saved state survive theme and team changes."""
+    page.evaluate("localStorage.setItem('mi.quickGuide','done');localStorage.removeItem('mi-courtside')")
+    page.emulate_media(color_scheme="dark")
+    loc = page.locator
+    base = origin + "matchup.html?year=2026&round=S16&"
+    odds = loc(".forecastPct b")
+    theme = loc('[data-act="theme"]')
+    page.goto(base + "a=Virginia&b=Iowa%20State")
+    expect(odds).to_have_text("52.1%")
+    expect(theme).to_have_attribute("aria-label", "Switch to light mode")
+    expect(loc(".forecastWinner")).to_contain_text("Iowa State")
+    expect(loc(".forecastGauge")).to_contain_text("Uncertainty about the winner")
+    expect(loc(".forecastReason")).to_contain_text("Almost a toss-up")
+    expect(loc(".totalPart")).to_contain_text("8.5 MI")
+    expect(loc(".alt p")).to_contain_text("MI still picks Michigan")
+    expect(loc(".diagrow")).to_have_count(5)
+    owners = loc(".diagside").all_text_contents()
+    assert owners.count("Virginia") == 3
+    assert loc(".diagrow").evaluate_all("""items => items.every(el =>
+        el.scrollWidth <= el.clientWidth + 1 && el.querySelector('b').getBoundingClientRect().right <= el.getBoundingClientRect().right)""")
+    assert loc(".how").bounding_box()["y"] < loc(".diag").bounding_box()["y"]
+    before = page.url
+    loc('[data-act="explain0"]').press("Enter")
+    expect(loc("#why0")).to_be_visible()
+    theme.press("Enter")
+    expect(theme).to_have_attribute("aria-label", "Switch to dark mode")
+    expect(theme).to_be_focused()
+    expect(loc("#why0")).to_be_visible()
+    assert page.url == before
+    expect(odds).to_have_text("52.1%")
+    loc(".mathTrigger").press("Enter")
+    expect(loc(".mathNote")).to_contain_text("8.4510 MI")
+    expect(loc(".mathNote")).to_contain_text("8.4")
+    expect(loc(".componentTable tbody tr:last-child td")).to_have_text(["29.1814", "37.6324"])
+    check_width(page)
+    page.keyboard.press("Escape")
+    expect(loc(".mathTrigger")).to_be_focused()
+    if page.viewport_size["width"] <= 960:
+        loc(".pathJump").press("Enter")
+        expect(loc(".path")).to_be_focused()
+        expect(loc(".path")).to_be_in_viewport()
+    page.goto(base + "a=Iowa%20State&b=Virginia")
+    expect(odds).to_have_text("52.1%")
+    expect(theme).to_have_attribute("aria-label", "Switch to dark mode")
+    expect(loc(".forecastWinner")).to_contain_text("Iowa State")
+    assert loc(".diagside").all_text_contents() == owners
+    assert loc('[data-bar="0right"]').evaluate("el => el.getBoundingClientRect().width > 0")
+    assert page.evaluate("miLoadLog().length") == 0
+    check_width(page)
+    page.emulate_media(color_scheme="light")
+
+
 def results(page):
     check_width(page)
     for index in range(5):
@@ -215,7 +268,13 @@ def results(page):
         check_width(page)
         action(page, f"explain{index}")
     for tool in ("math", "share", "team0", "log", "guide"):
+        overflow = tool == "log" and page.viewport_size["width"] <= 720
+        if overflow:
+            action(page, "extraTools")
+            expect(page.locator("dialog")).to_contain_text("Edit matchup")
         action(page, tool)
+        if tool == "log":
+            expect(page.locator("#title")).to_have_text("Matchup log")
         expect(page.locator("dialog")).to_be_visible()
         if tool == "math":
             for tab in range(4):
@@ -223,6 +282,10 @@ def results(page):
                 check_width(page)
         check_width(page)
         page.keyboard.press("Escape")
+        if overflow:
+            expect(page.locator("#title")).to_have_text("Matchup tools")
+            page.keyboard.press("Escape")
+        expect(page.locator("dialog")).to_be_hidden()
     action(page, "theme")
     action(page, "bracket")
     for index in reversed(range(6)):
@@ -346,6 +409,8 @@ def run(browser, origin, width, height):
     try:
         page.goto(origin)
         quick_guide(page, origin)
+        page.evaluate("localStorage.clear(); sessionStorage.clear()")
+        forecast(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)
         if touch:
