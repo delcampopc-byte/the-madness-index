@@ -70,7 +70,9 @@ function getSeedDisplacementBenchmark(seed, season = miGetCurrentDatasetMeta().s
   const values = [];
   for (const year of years) {
     const group = history.seasons[year]?.[seed];
-    if (!Array.isArray(group) || group.length !== 4 || !group.every(Number.isFinite)) return null;
+    // A regional seed may contain a pair in a prior expanded field.
+    const max = miTournamentFormat(year).expanded ? 8 : 4;
+    if (!Array.isArray(group) || group.length < 4 || group.length > max || !group.every(Number.isFinite)) return null;
     values.push(...group);
   }
   const mean = computeMean(values);
@@ -2425,12 +2427,16 @@ function getIntraRegionRound(seedA, seedB) {
 }
 
 // Global order for sorting rounds
-const ROUND_ORDER = ['R64', 'R32', 'S16', 'E8', 'First4', 'F4', 'Champ'];
+const ROUND_ORDER = ['Opening', 'R64', 'R32', 'S16', 'E8', 'First4', 'F4', 'Champ'];
 
 function sortRoundsCanonical(rounds) {
   return Array.from(new Set(rounds)).sort((r1, r2) =>
     ROUND_ORDER.indexOf(r1) - ROUND_ORDER.indexOf(r2)
   );
+}
+
+function isPreliminaryRound(code) {
+  return code === 'Opening' || code === 'First4';
 }
 
 function isFirstFourSeedPlayIn(seedA, seedB) {
@@ -2455,8 +2461,11 @@ function getPossibleRoundsForSeeds(seedA, seedB, regionA = '', regionB = '') {
 
   const possible = new Set();
 
-  // Preserve existing First Four handling
-  if (isFirstFourSeedPlayIn(a, b)) {
+  // In a validated expanded field only the two occupants of one regional
+  // slot play in the Opening Round. The historical First Four test is separate.
+  const expanded = miTournamentFormat(miGetCurrentDatasetMeta().season).expanded;
+  if (expanded && a === b && areSameBracketRegion(regionA, regionB)) return ['Opening'];
+  if (!expanded && isFirstFourSeedPlayIn(a, b)) {
     possible.add('First4');
     possible.add('F4');
     possible.add('Champ');
@@ -2850,7 +2859,12 @@ function buildTeamsFromCSV(headers, rows) {
     // Optional safety: keep an alias for the raw encoded form if it differs
     const rawKey = String(rawName || "").trim();
     if (rawKey && rawKey !== team.name && !TEAMS[rawKey]){
-      TEAMS[rawKey] = team;
+      // An encoded alias must not give a school two votes in the 76-team field.
+      if (miTournamentFormat(miGetCurrentDatasetMeta().season).expanded) {
+        Object.defineProperty(TEAMS, rawKey, {value: team, configurable: true});
+      } else {
+        TEAMS[rawKey] = team;
+      }
     }
   }
 
@@ -6675,6 +6689,7 @@ function getRoundLabelFromCode(code) {
     case "R32":    return "Round of 32";
     case "S16":    return "Sweet Sixteen";
     case "E8":     return "Elite Eight";
+    case "Opening": return "Opening Round";
     case "First4": return "First Four";
     case "F4":     return "Final Four";
     case "Champ":  return "Championship";
@@ -6717,6 +6732,7 @@ function miNormalizeRoundCode(roundCode) {
 function miWinsToDate(roundCode) {
   const r = miNormalizeRoundCode(roundCode);
   switch (r) {
+    case 'Opening':
     case 'First4': return 0; // treat like pre-R64 for stage weighting
     case 'R64':    return 0;
     case 'R32':    return 1;
@@ -9503,7 +9519,6 @@ function enterMatchupQuickEdit() {
     const seedB = teamB && teamB.seed != null ? teamB.seed : null;
 
     const hasBothSeeds = seedA != null && seedB != null && seedA !== '' && seedB !== '';
-    const isFirst4Pair = hasBothSeeds && isFirstFourSeedPlayIn(seedA, seedB);
 
     let possibleRounds = null;
     if (hasBothSeeds) {
@@ -9515,13 +9530,13 @@ function enterMatchupQuickEdit() {
       );
     }
 
+    const preliminary = possibleRounds?.find(isPreliminaryRound);
     for (const opt of rSelQ.options) {
       if (opt.value === '') continue; // placeholder stays visible
 
       const val = opt.value;
 
-      // First4 is never a generic sandbox round; only expose it for actual play-in pairs
-      if (val === 'First4' && !isFirst4Pair) {
+      if (isPreliminaryRound(val) && val !== preliminary) {
         opt.hidden = true;
         opt.disabled = true;
         continue;
@@ -9534,7 +9549,7 @@ function enterMatchupQuickEdit() {
       }
 
       if (sandboxOn) {
-        // Sandbox shows all standard rounds, but still keeps First4 restricted
+        // Sandbox shows all standard rounds.
         opt.hidden = false;
         opt.disabled = false;
         continue;
@@ -9559,26 +9574,17 @@ function enterMatchupQuickEdit() {
     // If selected round became invalid, clear it
     if (rSelQ.value) {
       const selectedVal = rSelQ.value;
-      const stillValid =
-        hasBothSeeds
-          ? (
-              (selectedVal === 'First4' ? isFirst4Pair : true) &&
-              (
-                sandboxOn
-                  ? (selectedVal !== 'First4' || isFirst4Pair)
-                  : currentAllowed?.has(selectedVal)
-              )
-            )
-          : true;
+      const stillValid = !hasBothSeeds || (sandboxOn
+        ? !isPreliminaryRound(selectedVal) || selectedVal === preliminary
+        : currentAllowed?.has(selectedVal));
 
       if (!stillValid) {
         rSelQ.value = '';
       }
     }
 
-    // Auto-default canonical play-ins to First4 if nothing valid is selected yet
-    if (!rSelQ.value && isFirst4Pair) {
-      rSelQ.value = 'First4';
+    if (!rSelQ.value && preliminary) {
+      rSelQ.value = preliminary;
     }
 
     if (rSelQ.value) {
@@ -10891,7 +10897,7 @@ function updateRoundOptionsForCurrentSeeds() {
   const showBaseRoundsOnly = ({ resetRound = true } = {}) => {
     roundDropdown.querySelectorAll(".round-option").forEach(opt => {
       const code = opt.getAttribute("data-round");
-      opt.style.display = (code === 'First4') ? "none" : "";
+      opt.style.display = isPreliminaryRound(code) ? "none" : "";
     });
 
     if (resetRound) {
@@ -10918,7 +10924,6 @@ function updateRoundOptionsForCurrentSeeds() {
     return;
   }
 
-  const isFirst4Pair = isFirstFourSeedPlayIn(teamA.seed, teamB.seed);
   const allowedRounds = new Set(
     getPossibleRoundsForSeeds(
       teamA.seed,
@@ -10928,11 +10933,11 @@ function updateRoundOptionsForCurrentSeeds() {
     )
   );
 
+  const preliminary = [...allowedRounds].find(isPreliminaryRound);
   roundDropdown.querySelectorAll(".round-option").forEach(opt => {
     const code = opt.getAttribute("data-round");
 
-    // First4 is only exposed for actual play-in matchups, even in sandbox
-    if (code === 'First4' && !isFirst4Pair) {
+    if (isPreliminaryRound(code) && code !== preliminary) {
       opt.style.display = "none";
       return;
     }
@@ -10949,15 +10954,14 @@ function updateRoundOptionsForCurrentSeeds() {
     !!CURRENT_ROUND &&
     (
       SANDBOX_MODE
-        ? (CURRENT_ROUND !== 'First4' || isFirst4Pair)
+        ? (!isPreliminaryRound(CURRENT_ROUND) || CURRENT_ROUND === preliminary)
         : allowedRounds.has(CURRENT_ROUND)
     );
 
-  // Auto-default actual play-ins to First4 unless the user already has a legal round selected
-  if (!currentStillValid && isFirst4Pair) {
-    CURRENT_ROUND = 'First4';
-    roundBtn.textContent = getRoundLabelFromCode('First4');
-    roundBtn.dataset.selected = 'First4';
+  if (!currentStillValid && preliminary) {
+    CURRENT_ROUND = preliminary;
+    roundBtn.textContent = getRoundLabelFromCode(preliminary);
+    roundBtn.dataset.selected = preliminary;
     miUpdateMatchupRoundPill(CURRENT_ROUND);
 
     if (typeof refreshCompareButtonState === 'function') {
@@ -11011,8 +11015,39 @@ function syncNextHalo() {
   }
 }
 
-// Validate the complete post-First Four field before publishing any team.
-function validateOfficialField(headers, rows) {
+// Register the Final Four region order when the official CSV is available.
+// See docs/expanded-tournament.md. Never infer the format from a row count.
+const MI_EXPANDED_BRACKETS = Object.freeze({
+});
+
+function miTournamentFormat(season) {
+  const expanded = Number(season) >= 2027;
+  return expanded ? { expanded, teamCount: 76, openingGames: 12 }
+                  : { expanded, teamCount: 64, openingGames: 0 };
+}
+
+// The CSV alone determines the games. Optional labels annotate existing pairs
+// in the Opening Round report. An unlabelled pair has no inferred bid type.
+function openingRoundBids(slots, {regions, automatic = [], atLarge = []}) {
+  if (typeof regions !== 'string' || [...regions].sort().join('') !== 'EMSW') {
+    throw Error('Invalid regional semifinal order.');
+  }
+  const bids = new Map();
+  for (const [label, keys] of [['automatic', automatic], ['at-large', atLarge]]) {
+    if (!Array.isArray(keys) || keys.length > 6) {
+      throw Error('Expected a list of up to six ' + label + ' Opening Round slots.');
+    }
+    for (const key of keys) {
+      if (slots.get(key)?.length !== 2) throw Error('Bid label must refer to a paired regional seed.');
+      if (bids.has(key)) throw Error('Duplicate Opening Round bid label for ' + key + '.');
+      bids.set(key, label);
+    }
+  }
+  return bids;
+}
+
+function validateOfficialField(headers, rows, season = miGetCurrentDatasetMeta().season, bracket = MI_EXPANDED_BRACKETS[season]) {
+  const format = miTournamentFormat(season);
   const keys = headers.map(h => HEADER_MAP.get(_normHeader(h))).filter(Boolean);
   const required = new Set(HEADER_MAP.values());
   if (keys.length !== new Set(keys).size) throw Error('Duplicate field columns.');
@@ -11020,10 +11055,12 @@ function validateOfficialField(headers, rows) {
   if (absent.length) throw Error('Missing column ' + absent[0] + '.');
 
   const field = rows.filter(row => row.some(cell => cell.trim()));
-  if (field.length !== 64) throw Error('Expected 64 teams, received ' + field.length + '.');
+  if (field.length !== format.teamCount) {
+    throw Error('Expected ' + format.teamCount + ' teams, received ' + field.length + '.');
+  }
   const index = makeHeaderIndex(headers);
   const names = new Set();
-  const slots = new Set();
+  const slots = new Map();
   const warnings = [];
   const unbounded = new Set(['seed','ts','tempo','epr','scpg','sos','ftr','opp_ftr']);
   for (const row of field) {
@@ -11034,11 +11071,14 @@ function validateOfficialField(headers, rows) {
     names.add(id);
     const region = normalizeRegionValue(row[index.region]);
     const seed = Number(row[index.seed]);
-    const slot = region + '-' + seed;
-    if (!region || !Number.isInteger(seed) || seed < 1 || seed > 16 || slots.has(slot)) {
+    const slot = region[0] + seed;
+    const occupants = slots.get(slot) || [];
+    if (!region || !Number.isInteger(seed) || seed < 1 || seed > 16 ||
+        occupants.length >= (format.expanded ? 2 : 1)) {
       throw Error('Invalid or duplicate regional seed for ' + name + '.');
     }
-    slots.add(slot);
+    occupants.push(name);
+    slots.set(slot, occupants);
     let games = 0;
     for (const key of required) {
       if (key === 'name' || key === 'region') continue;
@@ -11058,7 +11098,15 @@ function validateOfficialField(headers, rows) {
     }
     if (!games) throw Error('Missing quadrant record for ' + name + '.');
   }
-  return { field, warnings };
+  if (slots.size !== 64) throw Error('Expected all 64 regional seed slots.');
+  if (format.expanded) {
+    // 76 entrants, 64 occupied slots and at most two per slot imply 12 pairs.
+    for (const occupants of slots.values()) occupants.sort();
+    // Stable summation order for the new format. Preserve historical CSV order.
+    field.sort((a,b) => a[index.name] < b[index.name] ? -1 : a[index.name] > b[index.name] ? 1 : 0);
+  }
+  const bids = format.expanded && bracket ? openingRoundBids(slots, bracket) : new Map();
+  return { field, warnings, slots, bids };
 }
 
 let loadedFieldMeta = null;
@@ -11088,7 +11136,7 @@ async function miHandleCanonicalDatasetChange() {
     const text = await response.text();
     if (!current()) return false;
     const { headers, rows } = parseCSV(text);
-    const { field, warnings } = validateOfficialField(headers, rows);
+    const { field, warnings } = validateOfficialField(headers, rows, meta.season);
     loadedFieldMeta = Object.freeze(meta);
     RAW_ROWS = field;
     buildTeamsFromCSV(headers, field);
@@ -11099,7 +11147,7 @@ async function miHandleCanonicalDatasetChange() {
     miRenderFieldLeaders();
     const offline = response.headers.get('X-MI-Offline') === '1';
     status.className = 'status ' + (warnings.length || offline ? 'warn' : 'ok');
-    status.textContent = [meta.season + ' · 64 teams', offline ? 'Offline copy' : '', ...warnings].filter(Boolean).join(' · ');
+    status.textContent = [meta.season + ' · ' + field.length + ' teams', offline ? 'Offline copy' : '', ...warnings].filter(Boolean).join(' · ');
     if (!offline && navigator.serviceWorker?.controller && window.caches) {
       caches.open('mi-cache-' + MI_BUILD).then(cache => {
         if (current()) return cache.put(path, new Response(text, { headers: { 'Content-Type': 'text/csv' } }));
@@ -11889,6 +11937,21 @@ function setupEventListeners() {
 
   const datasetWrap = document.querySelector('.dataset-select-wrap');
   if (datasetSelect && datasetWrap) {
+    // The archive options stay in their original order. Only registered
+    // expanded seasons are selectable, never a speculative future field.
+    for (const year of Object.keys(MI_EXPANDED_BRACKETS)) {
+      const option = new Option(year + ' Official Tournament Field', 'data/csvs/mi_' + year + '_official.csv');
+      option.dataset.filename = 'MadnessIndex_' + year + '_Official.csv';
+      datasetSelect.add(option, 1);
+    }
+    if (Object.keys(MI_EXPANDED_BRACKETS).length) {
+      const opening = document.createElement('div');
+      opening.className = 'round-option';
+      opening.dataset.round = 'Opening';
+      opening.textContent = getRoundLabelFromCode('Opening');
+      opening.style.display = 'none';
+      document.getElementById('roundDropdown')?.prepend(opening);
+    }
     ensureCustomDatasetDropdown(
       datasetSelect,
       datasetWrap,

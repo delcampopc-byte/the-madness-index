@@ -11,7 +11,7 @@ for (const f of fs.readdirSync('data/csvs').sort()){
  for(const file of ['madness_index.js','courtside/field.js','courtside/model.js'])run(read(file));
  const [field]=run('MI_SEED_DISPLACEMENT_BENCHMARKS=bench; MI_TEAM_BRANDING=brand; Courtside.prepare(csv)');
  data[y]=Object.entries(field[0]).map(([name,t])=>[name,t[0],t[1]]);
- assert.equal(data[y].length,64);
+ assert.equal(data[y].length,run("Courtside.format.teamCount"));
 }
 const path='courtside/fields.json', index=JSON.stringify(data)+'\n';
 if(process.argv.includes('--write')) fs.writeFileSync(path,index);

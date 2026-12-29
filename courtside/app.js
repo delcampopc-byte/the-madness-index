@@ -106,6 +106,8 @@ setTheme();setupHints();
 const {names:n,info,original,rounds,starts,round,channelNames:ch,game,branch,path,meeting,slotFor}=buildModel(data);
 const main=$('main'), seed=t=>info[t][0],region=t=>info[t][1],color=t=>info[t][2];
 const title=t=>seed(t)+' '+n[t], mini=['R64','R32','Sweet 16','Elite Eight','Final Four','Title'];
+const expanded=Courtside.format.expanded;
+if(expanded)mini.unshift('Opening');
 const nicknames=n.map((name,i)=>{
  const brand=getTeamBranding(name)||{}, school=brand.team||name;
  const full=(brand.aliases||[]).find(v=>v.startsWith(school+' ') && v!==name);
@@ -119,14 +121,14 @@ const fixtureBuild=51;
 let special='',a,b,follow,changes={},tree=original,undo=[],g,slot=-1,route,plan,editSide,r=0,saved=[],storeOK=true;
 const key='mi-matchup.v2.'+year+'.'+fixtureBuild,serial=s=>JSON.stringify(s);
 const snapshot=()=>({year,build:fixtureBuild,a,b,follow,changes,...(special?{special}:{}),...(special==='sandbox'||(!special&&r!==meeting(a,b))?{round:r}:{})});
-const eligible=(x,y,z)=> Number.isInteger(z) && z>=0 && z<6 &&
+const eligible=(x,y,z)=> Number.isInteger(z) && z>=0 && z<rounds.length &&
  (z===meeting(x,y)||getPossibleRoundsForSeeds(seed(x),seed(y),region(x),region(y)).includes(Courtside.rounds[z]));
-const validTeam=t=>Number.isInteger(t)&&t>=0&&t<64;
+const validTeam=t=>Number.isInteger(t)&&t>=0&&t<n.length;
 const isRound=z=>Number.isInteger(z)&&z>=0&&z<Courtside.rounds.length;
 const specialName=kind=>kind==='playin'?'First Four':kind==='sandbox'?'Sandbox':'';
 const permitted=(kind,x,y,z)=>{
- if(kind==='sandbox')return isRound(z);
- if(kind==='playin')return isFirstFourSeedPlayIn(seed(x),seed(y));
+ if(kind==='sandbox')return isRound(z)&&Courtside.rounds[z]!=='Opening';
+ if(kind==='playin')return !expanded&&isFirstFourSeedPlayIn(seed(x),seed(y));
  return !kind && eligible(x,y,z);
 };
 function recordPair(x,y,z,kind){
@@ -140,7 +142,7 @@ function recordPair(x,y,z,kind){
 }
 function valid(s){
  if(!s||s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||!permitted(s.special,s.a,s.b,s.round??meeting(s.a,s.b))||(s.special==='playin'&&s.round!==undefined)||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
- return Object.entries(s.changes).every(([i,p])=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&+i<63&&validTeam(p))&&!branch(original,s.changes).dropped.length
+ return Object.entries(s.changes).every(([i,p])=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&+i<original.length&&validTeam(p))&&!branch(original,s.changes).dropped.length
 }
 function restore(s){special=s.special||'';a=s.a;b=s.b;follow=s.follow;r=s.round??meeting(a,b);changes=s.changes;tree=branch(original,changes).tree}
 function write(){try{localStorage.setItem(key,serial(saved));storeOK=true}catch{storeOK=false}}
@@ -158,7 +160,7 @@ if(!building&&location.hash.startsWith('#mi=')){
 }else if(!building&&(params.has('a')||params.has('b'))){
  const x=n.indexOf(params.get('a')),y=n.indexOf(params.get('b')),z=Courtside.rounds.indexOf(params.get('round'));
  const request=params.get('special')||'';
- const stage=request==='sandbox'&&!params.has('round')?0:z;
+ const stage=request==='sandbox'&&!params.has('round')?Courtside.rounds.indexOf('R64'):z;
  if(validTeam(x)&&validTeam(y)&&x!==y&&permitted(request,x,y,stage)){
    a=x;b=y;r=request==='playin'?meeting(x,y):stage;follow=a;special=request;
    if(params.get('run')==='1')recordPair(a,b,r,special);
@@ -172,7 +174,7 @@ function explanation(){return Readout.summary(g,n)}
 function insight(i){return Readout.evidence(g,i,n,stats)}
 const order=()=>ch.map((_,i)=>i).sort((i,j)=>Math.abs(g.edges[j])-Math.abs(g.edges[i]));
 const edgeName=v=>v===0?'Even':n[v>0?a:b];
-const gameContext=()=>special?specialName(special):slot===-1?'Quick comparison':(r<4?region(a)+' · ':'')+rounds[r];
+const gameContext=()=>special?specialName(special):slot===-1?'Quick comparison':(r<rounds.length-2?region(a)+' · ':'')+rounds[r];
 const pickLabel=m=>m.pick===null?'Push':n[m.pick];
 function badge(t,detail='',classes=''){
  return '<span class="teamID '+classes+'">'+logo(t)+'<span><b>'+n[t]+'</b><small>'+detail+'</small></span></span>';
@@ -261,9 +263,9 @@ function pathView(){
  const lead=flipped.map(({g})=>g.seedGap===g.resumeGap?-1:g.seedGap>g.resumeGap?0:1);
  const counts=terms.map((_,i)=>lead.filter(z=>z===i).length), max=Math.max(...counts);
  const note=max>1?'In '+(max===flipped.length?'all '+max:max+' of '+flipped.length)+' marked games, <strong>'+terms[counts.indexOf(max)]+'</strong> gives '+n[follow]+' its biggest boost.':
- (route.at(-1).win?'<strong>Projected champion.</strong> '+n[follow]+' wins all six games.':'<strong>Projected exit.</strong> '+n[follow]+' falls to '+n[route.at(-1).other]+' in the '+rounds[round(route.at(-1).i)]+'.');
+ (route.at(-1).win?'<strong>Projected champion.</strong> '+n[follow]+' wins all '+(route.length===7?'seven':'six')+' games.':'<strong>Projected exit.</strong> '+n[follow]+' falls to '+n[route.at(-1).other]+' in the '+rounds[round(route.at(-1).i)]+'.');
  const alt=slot<0?null:tree[slot][2]===a?b:a;
- return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'Seed and résumé reverse the baseline lead in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' led on Baseline MI but MI favors '+n[follow]+' after seed and résumé':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===63?'MI favors '+n[follow]+' against all 63 opponents. ':'')+note+'</p>'+
+ return '<section class="path panel"><div class="cap"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+n[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+n[follow]+'"')+'</div><div class="legend"><span>'+(flipped.length?'<i></i> '+'Seed and résumé reverse the baseline lead in marked games':'Projected opponents')+'</span><span>Δ MI</span></div><div class="routes">'+route.map(({i,other,win,g:m})=>button('route'+i,'<span class="stage'+(win&&m.base===other&&m.pick===follow?' reversal':'')+'">'+mini[round(i)]+'</span>'+logo(other)+'<span>'+n[other]+'</span><b>'+(changes[i]!==undefined?(win?'Picked':'Out'):unit(m.delta))+'</b>'+icon('next'),'route '+(slot===i?'selected':''),(slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+n[other]+', '+(win?'advances':'eliminated')+(win&&m.base===other&&m.pick===follow?', '+n[other]+' led on Baseline MI but MI favors '+n[follow]+' after seed and résumé':'')+', Delta '+unit(m.delta)+'"')).join('')+'</div><p class="note">'+(favorable===n.length-1?'MI favors '+n[follow]+' against all '+favorable+' opponents. ':'')+note+'</p>'+
  (slot<0?'<p class="note">'+(special?'This comparison is separate from the projected bracket.':'These teams do not meet on this path.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):button('try',icon('route')+'Try '+n[alt]+' instead','cta'))+'</section>';
 }
 const savedIndex=()=>saved.findIndex(s=>serial(s)===serial(snapshot()));
@@ -282,14 +284,14 @@ function render(focus,announce=true){
  history.replaceState(null,'',link());
  g=game(a,b);slot=!special&&r===meeting(a,b)?slotFor(tree,a,b):-1;
  const isSaved=savedIndex()>=0, old=Object.fromEntries([...main.querySelectorAll('.bar')].map(el=>[el.dataset.bar,el.style.width])),prev=main.querySelector('.needle')?.style.transform;
- const side=slot<0?'Quick comparison':r<4?region(a):'National';
+ const side=slot<0?'Quick comparison':r<rounds.length-2?region(a):'National';
  main.style.setProperty('--left',color(a));main.style.setProperty('--right',color(b));
  const left=palette(info[a],stats[n[a]].third),right=palette(info[b],stats[n[b]].third);
  main.style.setProperty('--lstroke',left.bar);main.style.setProperty('--rstroke',right.bar);
  main.classList.toggle('pattern',contrast(color(a),color(b))<1.45);
  main.innerHTML=(warnings.length?'<p class="note" role="status">'+warnings.map(miEscapeHtml).join(' · ')+'</p>':'')+'<div class="context">'+button('bracket',icon('bracket')+year+' '+icon('next')+(special?specialName(special):side+icon('next')+rounds[r])+icon('down'),'crumb')+'<div class="actions">'+(undo.length?button('undo',icon('undo')+'Undo'):'')+(isScenario()?button('reset',icon('lock')+'Model','','aria-label="Restore model forecast"'):'<span>'+icon('lock')+mode()+'</span>')+button('save',icon('save',isSaved)+'<span class="saveText">'+(isSaved?'Saved':'Save')+'</span>',isSaved?'isSaved':'','data-tip="'+(isSaved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(isSaved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+isSaved+'"')+'</div></div>'+
  '<h1 class="sr">'+n[a]+' versus '+n[b]+'</h1>'+
- (isScenario()?'<div class="status">My scenario · '+n[tree[62][2]]+' wins the title'+(slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:'')+'</div>':'')+
+ (isScenario()?'<div class="status">My scenario · '+n[tree.at(-1)[2]]+' wins the title'+(slot>=0&&changes[slot]!==undefined?' · You picked '+n[tree[slot][2]]:'')+'</div>':'')+
  '<section class="board panel"><div class="arena">'+team(a,0)+team(b,1)+'</div>'+
  '<div class="summary">'+button('metric2',(g.pick===null?'':logo(g.pick))+'<span><span class="label">Model pick '+icon('info')+'</span><strong>'+pickLabel(g)+'</strong><small>'+Readout.lean(g.delta)+'</small></span>','pick','aria-label="Model pick '+pickLabel(g)+', '+Readout.lean(g.delta)+'. Inspect the final gap"')+'<p>'+explanation()+'</p>'+
  button('vol',gauge(g.vol)+'<span><span class="label">Volatility '+icon('info')+'</span><strong>'+g.tier+'</strong></span>','vol','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+'</div></section>'+
@@ -309,7 +311,7 @@ function picker(i){
  const pair='<div class="selectPair">'+slots.map((t,j)=>button('edit'+j,badge(t,'Seed '+seed(t)+' · '+region(t))+icon('down'),'pickSide','aria-pressed="'+(i===j)+'"')).join('')+'</div>';
  const search='<label class="find">'+icon('search')+'<input type="search" placeholder="School or nickname" autocomplete="off" aria-label="Search the '+year+' field" autofocus id="search"></label>';
  const regions=['All','East','Midwest','South','West'];
- modal('Change team',pair+search+segments(regions,0,'Filter by region','region')+'<div class="listHead" id="count" role="status"></div><div id="options" class="optionList"></div>',{kind:'picker',symbol:'people',kicker:year+' field · 64 teams',push:!dlg.open});
+ modal('Change team',pair+search+segments(regions,0,'Filter by region','region')+'<div class="listHead" id="count" role="status"></div><div id="options" class="optionList"></div>',{kind:'picker',symbol:'people',kicker:year+' field · '+n.length+' teams',push:!dlg.open});
  let filter=0;
  const options=()=>{
  const q=$('#search').value.toLowerCase().trim();
@@ -334,31 +336,35 @@ function picker(i){
 }
 function gamesCard(x,y,p,i,z){
  const match=game(x,y),override=changes[i]!==undefined;
- return button('game'+i,'<span class="gameCardHeader"><span>'+(z<4?region(x):rounds[z])+'</span><span>'+Readout.lean(match.delta)+' · '+Readout.amount(match.delta)+' MI</span></span>'+
+ return button('game'+i,'<span class="gameCardHeader"><span>'+(z<rounds.length-2?region(x):rounds[z])+'</span><span>'+Readout.lean(match.delta)+' · '+Readout.amount(match.delta)+' MI</span></span>'+
  [x,y].map(t=>'<span class="gameTeam"><span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span>'+n[t]+'</span>'+(t===p?'<b>'+icon('check')+(override?'Your pick':'MI pick')+'</b>':'')+'</span>').join(''),'gameCard'+(i===slot?' current':''),i===slot?'aria-current="true"':'');
 }
 
 
 function bracket(){
  let z=r;
- const tabs=['R64','R32','S16','E8','F4','Title'].map((label,i)=>button('round'+i,label,'round','aria-label="'+rounds[i]+'" aria-pressed="'+(i===z)+'"')).join('');
- modal(year+' bracket','<div class="champion">'+badge(tree[62][2],'Projected champion')+icon('trophy')+'</div><div id="rounds"  role="group" aria-label="Choose a round" style="--pos:'+z+'">'+tabs+'</div><div id="gamesTitle" aria-live="polite"></div><div id="games"></div>',{kind:'bracket',kicker:mode(),symbol:'bracket'});
- const strip=$('#rounds'),buttons=[...strip.querySelectorAll('button')];
+ const labels=['R64','R32','S16','E8','F4','Title'];
+ if(expanded)labels.unshift('OR');
+ const tabs=labels.map((label,i)=>button('round'+i,label,'round','aria-label="'+rounds[i]+'" aria-pressed="'+(i===z)+'"')).join('');
+ modal(year+' bracket','<div class="champion">'+badge(tree.at(-1)[2],'Projected champion')+icon('trophy')+'</div><div id="rounds"  role="group" aria-label="Choose a round" style="--pos:'+z+'">'+tabs+'</div><div id="gamesTitle" aria-live="polite"></div><div id="games"></div>',{kind:'bracket',kicker:mode(),symbol:'bracket'});
+ const strip=$('#rounds'),buttons=[...strip.querySelectorAll('button')],last=buttons.length-1;
+ if(expanded)strip.style.setProperty('--round-count',buttons.length);
  function games(next){
  z=next;strip.style.setProperty('--pos',z);
  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',i===z);b.tabIndex=i===z?0:-1});
- $('#gamesTitle').textContent=rounds[z]+' · '+(32>>z)+(z===5?' game':' games');
+ const count=(starts[z+1]??tree.length)-starts[z];
+ $('#gamesTitle').textContent=rounds[z]+' · '+count+(count===1?' game':' games');
  $('#games').innerHTML=tree.map(([x,y,p],i)=>round(i)!==z?'':gamesCard(x,y,p,i,z)).join('');$('#games').scrollTop=0;
  }
  games(z);
  buttons.forEach((b,i)=>b.onclick=()=>games(i));
  strip.onkeydown=e=>{
- const target={ArrowRight:Math.min(5,z+1),ArrowLeft:Math.max(0,z-1),Home:0,End:5}[e.key];
+ const target={ArrowRight:Math.min(last,z+1),ArrowLeft:Math.max(0,z-1),Home:0,End:last}[e.key];
  if(typeof target!=='number')return;
  e.preventDefault();games(target);buttons[target].focus();
  };
  let startX=null,dragging=false,skip=false;
- const nearest=x=>Math.max(0,Math.min(5,Math.floor(6*(x-strip.getBoundingClientRect().left)/strip.clientWidth)));
+ const nearest=x=>Math.max(0,Math.min(last,Math.floor(buttons.length*(x-strip.getBoundingClientRect().left)/strip.clientWidth)));
  strip.onpointerdown=e=>{if(e.button===0){startX=e.clientX;skip=false}};
  strip.onpointermove=e=>{
  if(startX===null||!dragging&&Math.abs(e.clientX-startX)<6)return;
@@ -378,10 +384,10 @@ function attempt(){
  dropped.forEach(i=>delete edits[i]);plan={copy,edits};
  const diffs=copy.flatMap(([x,y,p],i)=>copy[i]===tree[i]?[]:[
  '<div class="changeStep"><span class="stepRound">'+rounds[round(i)]+'</span>'+badge(p,n[x]+' vs '+n[y])+'<span class="stepMeta">'+(i===slot?'Your choice':edits[i]!==undefined?'Your pick':tree[i][2]===p?'Pick holds':'MI pick')+'</span></div>']);
- const champ='<div class="beforeAfter"><div><small>Current champion</small>'+badge(tree[62][2])+'</div><div><small>New projection</small>'+badge(copy[62][2])+'</div></div>';
+ const champ='<div class="beforeAfter"><div><small>Current champion</small>'+badge(tree.at(-1)[2])+'</div><div><small>New projection</small>'+badge(copy.at(-1)[2])+'</div></div>';
  const warning=dropped.length?'<div class="notice">'+icon('alert')+'<div><b>These picks would be removed</b><p>'+dropped.map(i=>rounds[round(i)]+' · '+n[changes[i]]).join('<br>')+'</p>These teams can no longer advance.</div></div>':'';
  const compactPreview=diffs.length>3||(diffs.length>1&&matchMedia('(max-width:660px) and (max-height:700px)').matches);
- modal('Advance '+n[next]+'?',champ+(compactPreview?disclosures([[diffs.length+' games affected',diffs.join('')]]):'<div class="listHead">'+diffs.length+' of 63 games affected</div>'+diffs.join(''))+warning+'<p class="caption">'+(Object.keys(edits).length?'This changes your scenario only. You can undo it.':'This restores the model forecast.')+'</p>',{symbol:'route',kind:'scenario',kicker:'Scenario preview · '+rounds[r],foot:button('close','Cancel','quiet')+button('apply','Apply changes','solid')});
+ modal('Advance '+n[next]+'?',champ+(compactPreview?disclosures([[diffs.length+' games affected',diffs.join('')]]):'<div class="listHead">'+diffs.length+' of '+tree.length+' games affected</div>'+diffs.join(''))+warning+'<p class="caption">'+(Object.keys(edits).length?'This changes your scenario only. You can undo it.':'This restores the model forecast.')+'</p>',{symbol:'route',kind:'scenario',kicker:'Scenario preview · '+rounds[r],foot:button('close','Cancel','quiet')+button('apply','Apply changes','solid')});
 }
 function followSheet(){
  modal('Follow a team','<p class="copy">Choose a team to see its projected opponents. Positive Delta values favor the team you follow.</p>'+[a,b].map(t=>{
@@ -399,15 +405,15 @@ function save(){
 }
 function savedSheet(){
  const cards=saved.map((s,i)=>{
- const match=game(s.a,s.b),scenario=Object.keys(s.changes).length,champ=branch(original,s.changes).tree[62][2];
+ const match=game(s.a,s.b),scenario=Object.keys(s.changes).length,champ=branch(original,s.changes).tree.at(-1)[2];
  return '<div class="savedRow">'+button('load'+i,'<span class="savedTeams">'+logo(s.a)+logo(s.b)+'</span><span class="savedText"><b>'+n[s.a]+' vs '+n[s.b]+'</b><small>'+(specialName(s.special)||(scenario?'Scenario':'MI forecast'))+' · '+pickLabel(match)+' · '+Readout.lean(match.delta)+'</small><small>Champion · '+n[champ]+'</small></span>'+icon('next'),'savedItem')+button('forget'+i,icon('trash'),'circle','aria-label="Remove '+n[s.a]+' vs '+n[s.b]+'"')+'</div>'
  }).join('');
  modal('Saved matchups',cards||'<div class="empty">'+icon('save')+'<b>Keep a matchup for later</b><p>Save both teams and all your bracket choices together in this browser.</p>'+(hasPair()?boardlet():'')+'</div>',{kind:'saved',symbol:'save',kicker:saved.length+' saved · '+(storeOK?'This browser':'Session only'),push:false,foot:hasPair()&&savedIndex()===-1?button('saveHere',icon('save')+'Save this matchup','solid'):button('close','Done','solid')});
 }
 function share(){
- const text=n[a]+' '+score(g.scores[0])+' vs '+n[b]+' '+score(g.scores[1])+' MI\nModel pick · '+pickLabel(g)+' · '+Readout.lean(g.delta)+'\n'+explanation()+'\nVolatility · '+g.tier+' ('+g.vol+'/100)\n'+mode()+' · Projected champion '+n[tree[62][2]]+(slot>=0&&changes[slot]!==undefined?'\nYour pick · '+n[tree[slot][2]]:'')+'\n'+release;
+ const text=n[a]+' '+score(g.scores[0])+' vs '+n[b]+' '+score(g.scores[1])+' MI\nModel pick · '+pickLabel(g)+' · '+Readout.lean(g.delta)+'\n'+explanation()+'\nVolatility · '+g.tier+' ('+g.vol+'/100)\n'+mode()+' · Projected champion '+n[tree.at(-1)[2]]+(slot>=0&&changes[slot]!==undefined?'\nYour pick · '+n[tree[slot][2]]:'')+'\n'+release;
  const url=link();
- modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree[62][2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p><div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
+ modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree.at(-1)[2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p><div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
  const status=$('#copied');
  for(const id of ['copy','link'])$('#modal [data-act='+id+']').onclick=async()=>{
   const value=id==='copy'?text:url;try{await navigator.clipboard.writeText(value);status.innerHTML=icon('check')+(id==='copy'?'Summary copied':'Link copied')}
@@ -467,7 +473,7 @@ function log(){
    const detail=(Number(entry.season)||'Earlier entry')+' · '+(entry.sandbox?'Sandbox':miEscapeHtml(getRoundLabelFromCode(entry.round)||'Comparison'));
    const body='<span><b>'+label+'</b><small>'+detail+'</small></span>';
    return !building && entry.season===year && x>=0 && y>=0 && x!==y && !entry.sandbox && entry.round!=='First4' ?
-    button('recent'+((x*64+y)*6+(eligible(x,y,Courtside.rounds.indexOf(entry.round))?Courtside.rounds.indexOf(entry.round):meeting(x,y))),body+icon('next'),'menuLine'):Courtside.years.includes(Number(entry.season))?button('history'+i,body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
+    button('recent'+((x*n.length+y)*rounds.length+(eligible(x,y,Courtside.rounds.indexOf(entry.round))?Courtside.rounds.indexOf(entry.round):meeting(x,y))),body+icon('next'),'menuLine'):Courtside.years.includes(Number(entry.season))?button('history'+i,body+icon('next'),'menuLine'):'<div class="menuLine">'+body+'</div>';
  }).join('');
  modal('Matchup log',(rows||'<p>Choose a team or open a bracket game to start your log.</p>')+
    '<p class="copy">Open a matchup from this field to compare it again. The full scorecard has the complete log and sandbox.</p>',
@@ -496,8 +502,8 @@ const actions={
  team0:()=>picker(0),team1:()=>picker(1),
  vol,
  follow:followSheet,
- try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree[62][2]])},
- undo:()=>{if(!undo.length)return;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree[62][2]])},
+ try:attempt,apply:()=>{undo.push(snapshot());tree=plan.copy;changes=plan.edits;follow=tree[slot][2];dlg.close();render('undo');window.scrollTo(0,0);toast('Projected champion · '+n[tree.at(-1)[2]])},
+ undo:()=>{if(!undo.length)return;restore(undo.pop());render('team0');window.scrollTo(0,0);toast('Restored '+mode()+' · '+n[tree.at(-1)[2]])},
  reset:()=>{undo.push(snapshot());changes={};tree=original;openPair(a,b,follow,'team0',r,special);toast('Model forecast restored. Undo to return.')},
  saved:savedSheet,back:popSheet,clearToast:()=>$('#toast').replaceChildren(),
  saveHere:()=>{dlg.close();save()}
@@ -508,7 +514,7 @@ document.addEventListener('click',e=>{
  const m=id.match(/^([a-z]+)(\d+)$/);if(!m)return;const i=Number(m[2]);
  switch(m[1]){
  case 'history':revisit(miLoadLog()[i]);break;
- case 'recent':{const x=Math.floor(i/384),y=Math.floor(i/6)%64;openPair(x,y,x,'team0',i%6);break}
+ case 'recent':{const x=Math.floor(i/(n.length*rounds.length)),y=Math.floor(i/rounds.length)%n.length;openPair(x,y,x,'team0',i%rounds.length);break}
  case 'year':if(i===year)dlg.close();else if(Courtside.years.includes(i))location.assign('index.html?year='+i);break;
  case 'select':{
    const x=editSide?a:i,y=editSide?i:b;
@@ -540,7 +546,7 @@ for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','sav
 }
 document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
 if(building){
- setup=createSetup({year,main,info,n,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
+ setup=createSetup({year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
      button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release,night:()=>night});
 }
 render(null,false);

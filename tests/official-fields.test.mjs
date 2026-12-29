@@ -31,16 +31,21 @@ test('the selector, worker and official fields cover the same tournaments', () =
   const detail = read('detail.html');
   assert.doesNotMatch(detail, /type="file"|csvFile/);
   const menu = [...detail.matchAll(/<option value="(data\/csvs\/[^"]+)"/g)].map(m => m[1]);
+  for (const y of vm.runInContext('Object.keys(MI_EXPANDED_BRACKETS)', app)) {
+    menu.push('data/csvs/mi_' + y + '_official.csv');
+  }
   assert.deepEqual(menu.sort(), files.sort());
   const worker = vm.createContext({ self: { registration: { scope: 'https://example.test/' }, addEventListener: noop }, URL });
   vm.runInContext(read('service-worker.js'), worker);
   const build = vm.runInContext('MI_BUILD', app);
   assert.ok(html.includes('madness_index.js?v=' + build));
-  const urls = Array.from(vm.runInContext('fields', worker)).sort();
+  worker.archive = archive;
+  const urls = Array.from(vm.runInContext('[...fields, ...expandedFields(archive)]', worker)).sort();
   assert.deepEqual(urls, files.map(path => 'https://example.test/' + path + '?v=' + build));
   for (const path of files) {
     const { headers, rows } = parse(path);
-    assert.equal(app.validateOfficialField(headers, rows).field.length, 64, path);
+    const season = Number(path.match(/mi_(\d{4})/)[1]);
+    assert.equal(app.validateOfficialField(headers, rows, season).field.length, season >= 2027 ? 76 : 64, path);
   }
 });
 

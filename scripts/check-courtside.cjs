@@ -7,7 +7,7 @@ const read = path => fs.readFileSync(path,'utf8');
 const noop = () => {};
 const reference = process.argv[2] || 'madness_index.js';
 
-function runtime(year, engine) {
+function runtime(year, engine, scorecardOnly=false) {
   const ctx = vm.createContext({
     navigator:{}, window:{addEventListener:noop}, location:{search:'?year='+year}, URLSearchParams,
     document:{
@@ -20,7 +20,7 @@ function runtime(year, engine) {
     csv:read('data/csvs/mi_'+year+'_official.csv')
   });
   const run = code => vm.runInContext(code,ctx);
-  for (const file of [engine,'courtside/model.js','courtside/field.js','courtside/language.js']) {
+  for (const file of scorecardOnly ? [engine] : [engine,'courtside/model.js','courtside/field.js','courtside/language.js']) {
     vm.runInContext(read(file),ctx,{filename:file});
   }
   run('MI_TEAM_BRANDING=brand; MI_SEED_DISPLACEMENT_BENCHMARKS=bench;');
@@ -28,15 +28,15 @@ function runtime(year, engine) {
 }
 
 const years = runtime(2026,'madness_index.js')('Courtside.years');
-let pairs = 0;
+let pairs = 0, edits = 0;
 for (const year of years) {
-  const before = runtime(year,reference);
+  const before = runtime(year,reference,true);
   const after = runtime(year,'madness_index.js');
   // Exercise the original Compare path right up to its first UI write.
   const scorecard = before(`
     const fieldData=parseCSV(csv);
     loadedFieldMeta=Object.freeze({season:${year},key:'mi_${year}_official'});
-    buildTeamsFromCSV(fieldData.headers,validateOfficialField(fieldData.headers,fieldData.rows).field);
+    buildTeamsFromCSV(fieldData.headers,validateOfficialField(fieldData.headers,fieldData.rows,${year}).field);
     const stop=Symbol('ready');
     renderTeamCards=()=>{throw stop};
     (a,b,round)=>{
@@ -72,11 +72,13 @@ for (const year of years) {
     }
   `);
   const names=after('m.names'), rounds=after('Courtside.rounds');
-  assert.equal(names.length,64);
-  assert.equal(after('m.original.length'),63);
-  for (let x=0;x<64;x++) for (let y=0;y<64;y++) {
+  assert.equal(names.length,year>=2027?76:64);
+  assert.equal(after('m.original.length'),names.length-1);
+  edits+=names.length-1;
+  const meeting=after('m.meeting');
+  for (let x=0;x<names.length;x++) for (let y=0;y<names.length;y++) {
     if (x===y) continue;
-    const round=rounds[Math.floor(Math.log2(x^y))];
+    const round=rounds[year>=2027?meeting(x,y):Math.floor(Math.log2(x^y))];
     assert.deepEqual([...matchup(x,y)],[...scorecard(names[x],names[y],round)],
       [year,names[x],names[y],round].join(' '));
     pairs++;
@@ -86,7 +88,7 @@ for (const year of years) {
       const change={[i]:p===a?b:a};
       const next=m.branch(m.original,change);
       const reset=m.branch(next.tree,{},change);
-      return next.tree[i][2]!==p && next.tree.filter((v,j)=>v!==m.original[j]).length<=6-m.round(i)
+      return next.tree[i][2]!==p && next.tree.filter((v,j)=>v!==m.original[j]).length<=m.rounds.length-m.round(i)
         && JSON.stringify(reset.tree)===JSON.stringify(m.original);
     })
   `));
@@ -98,4 +100,4 @@ const tie = model([{A:[],B:[]},[],{'0-1':[1,1,.5,.5,100,'Extreme',-1,0,0,0,0,
   {a:terms,b:terms,probabilityA:.5,probabilityB:.5}]}]);
 assert.equal(tie.game(0,1).pick,null);
 assert.throws(()=>tie.game(0,2),/Unavailable/);
-console.log(pairs+' ordered comparisons and '+years.length*63+' bracket edits verified.');
+console.log(pairs+' ordered comparisons and '+edits+' bracket edits verified.');

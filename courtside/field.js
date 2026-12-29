@@ -4,10 +4,10 @@ const Courtside = (() => {
   const regions = {
     2011:'SMEW', 2012:'SWEM', 2013:'MWSE', 2014:'MWES', 2015:'MWES',
     2016:'SWEM', 2017:'EWMS', 2018:'SWEM', 2019:'EWSM', 2021:'WESM',
-    2022:'WESM', 2023:'SEMW', 2024:'EWSM', 2025:'SWEM', 2026:'ESMW'
+    2022:'WESM', 2023:'SEMW', 2024:'EWSM', 2025:'SWEM', 2026:'ESMW',
+    ...Object.fromEntries(Object.entries(MI_EXPANDED_BRACKETS).map(([y,b])=>[y,b.regions]))
   };
   const seeds = [1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15];
-  const rounds = ['R64','R32','S16','E8','F4','Champ'];
   const channels = ['perimeter_variance','rim_access','rebounding','turnover','foul'];
   const inputs = {
     three:'threepr', threePoints:'pct_pts_3', oppThree:'opp_3pr', oppPct:'opp_3pp',
@@ -17,35 +17,43 @@ const Courtside = (() => {
   };
   const years = Object.keys(regions).map(Number).reverse();
   const year = Number(new URLSearchParams(location.search).get('year') || years[0]);
-  function evaluate(a,b,round) {
+  const format = miTournamentFormat(year);
+  const rounds = ['R64','R32','S16','E8','F4','Champ'];
+  if (format.expanded) rounds.unshift('Opening');
+  function evaluate(a,b,round,population=TEAMS) {
     // Final MI writes diagnostics on both teams. Isolate each evaluation.
-    return miEvaluatePair({...TEAMS[a]}, {...TEAMS[b]}, rounds[round]);
+    return miEvaluatePair({...population[a]}, {...population[b]}, rounds[round]);
   }
-  function prepare(csv) {
+  function initialize(csv, bracket = MI_EXPANDED_BRACKETS[year]) {
     const {headers,rows} = parseCSV(csv);
-    const {field,warnings} = validateOfficialField(headers,rows);
+    const {field,warnings,slots,bids} = validateOfficialField(headers,rows,year,bracket);
+    const order = format.expanded ? bracket?.regions : regions[year];
+    if (!order) throw Error('Missing Final Four region order for '+year+'.');
+    // Build the reference population once. Opening outcomes and scenario
+    // overrides change only the sources of later games, never these statistics.
     loadedFieldMeta = Object.freeze({season:year, key:'mi_'+year+'_official',
       filename:'MadnessIndex_'+year+'_Official.csv', label:year+' Official Tournament Field'});
     RAW_ROWS = field;
     buildTeamsFromCSV(headers,field);
     const teams = Object.create(null), stats = Object.create(null), pairs = Object.create(null);
     const color = (s,fallback) => /^#[0-9a-f]{6}$/i.test(s) ? s.toUpperCase() : fallback;
-    for (const region of regions[year]) {
-      for (const seed of seeds) {
-        const name = TEAM_LIST.find(k => TEAMS[k].seed===seed && TEAMS[k].region[0]===region);
-        if (!name || /[<>"]/.test(name)) throw Error('Invalid team in field');
-        const t = TEAMS[name], brand = getTeamBranding(name) || {};
-        const url = /^https:\/\/a\.espncdn\.com\/[\w./-]+$/.test(brand.logo) ? brand.logo : '';
-        teams[name] = [seed,t.region,color(brand.primary,'#334155'),color(brand.secondary,'#E1E7EF'),url];
-        stats[name] = Object.fromEntries(Object.entries(inputs).map(([key,src])=>[key,t[src]]));
-        stats[name].third = color(brand.tertiary,'#9BAEC0');
-      }
+    const positions = [...order].flatMap(region=>seeds.map(seed=>slots.get(region+seed)));
+    for (const name of positions.flat()) {
+      if (!name || /[<>"]/.test(name)) throw Error('Invalid team in field');
+      const t = TEAMS[name], brand = getTeamBranding(name) || {};
+      const url = /^https:\/\/a\.espncdn\.com\/[\w./-]+$/.test(brand.logo) ? brand.logo : '';
+      teams[name] = [t.seed,t.region,color(brand.primary,'#334155'),color(brand.secondary,'#E1E7EF'),url];
+      stats[name] = Object.fromEntries(Object.entries(inputs).map(([key,src])=>[key,t[src]]));
+      stats[name].third = color(brand.tertiary,'#9BAEC0');
     }
     const names = Object.keys(teams);
-    for (let x=0;x<63;x++) for (let y=x+1;y<64;y++) {
+    const ids = new Map(names.map((name,i)=>[name,i]));
+    const layout = bracketLayout(positions.map(slot=>slot.map(name=>ids.get(name))),bids);
+    const population = TEAMS;
+    for (let x=0;x<names.length;x++) for (let y=x+1;y<names.length;y++) {
       const key = x+'-'+y;
       Object.defineProperty(pairs,key,{configurable:true,get(){
-        const r = evaluate(names[x],names[y],Math.floor(Math.log2(x^y)));
+        const r = evaluate(names[x],names[y],layout.meeting(x,y),population);
         const edges = channels.map(id=>{
           const c = r.interactions.channels[id+'_pressure'];
           return c.aAdj*r.a.mi_int_rFact - c.bAdj*r.b.mi_int_rFact;
@@ -60,19 +68,18 @@ const Courtside = (() => {
         return values;
       }});
     }
-    const original = [], data = [teams,original,pairs], {game} = buildModel(data);
-    let fieldIds = names.map((_,i)=>i);
-    while (fieldIds.length>1) {
-      const next = [];
-      for (let i=0;i<fieldIds.length;i+=2) {
-        const a=fieldIds[i], b=fieldIds[i+1], pick=game(a,b).pick;
-        if (pick===null) throw Error('An exact tie leaves the projected bracket unresolved.');
-        original.push([a,b,pick]);
-        next.push(pick);
-      }
-      fieldIds=next;
-    }
-    return [data,stats,warnings];
+    return [[teams,[],pairs,layout],stats,warnings];
+  }
+  function openingRound(csv,bracket) {
+    if (!format.expanded) return [];
+    const [data] = initialize(csv,bracket);
+    return buildModel(data).openingRound();
+  }
+  function prepare(csv,bracket) {
+    const result = initialize(csv,bracket), [data] = result;
+    const {tree} = buildModel(data).branch([],{});
+    data[1] = Object.freeze(tree.map(Object.freeze));
+    return result;
   }
   async function load() {
     if (!years.includes(year)) throw Error('Unknown season');
@@ -87,5 +94,5 @@ const Courtside = (() => {
     }
     return result;
   }
-  return {load,prepare,years,year,rounds,evaluate};
+  return {load,prepare,openingRound,years,year,format,rounds,evaluate};
 })();

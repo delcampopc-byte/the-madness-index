@@ -70,7 +70,14 @@ async function checkOffline(){
   };
   vm.runInNewContext(read('service-worker.js'),{
     URL,Request,Response,fetch:async()=>{throw Error('offline')},
-    caches:{open:async key=>{assert.equal(key,'mi-cache-'+build);return cache},
+    caches:{
+      open:async key=>{assert.equal(key,'mi-cache-'+build);return cache},
+      match:async (url,{cacheName})=>{
+        assert.equal(cacheName,'mi-cache-'+build);
+        assert.equal(url,scope+'courtside/fields.json?v='+build);
+        assert.ok(shell.has(url));
+        return new Response(read('courtside/fields.json'));
+      },
       keys:async()=>['other','mi-cache-51','mi-cache-'+build],delete:async k=>removed.push(k)},
     self:{registration:{scope},addEventListener:(event,fn)=>events[event]=fn,skipWaiting(){},clients:{claim(){}}}
   });
@@ -96,6 +103,9 @@ async function checkOffline(){
       assert.ok(shell.has(scope+path),'Not cached '+path);
   }
   assert.ok(shell.has(scope+'courtside/fields.json?v='+build));
+  for(const year of Object.keys(JSON.parse(read('courtside/fields.json')))){
+    assert.ok(shell.has(scope+'data/csvs/mi_'+year+'_official.csv?v='+build));
+  }
   console.log('Startup, links, '+shell.size+' cached files, upgrade and offline routes passed.');
 }
 checkOffline().catch(err=>{console.error(err);process.exitCode=1});
