@@ -105,7 +105,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
     // The full scorecard has no forecast row. Keep the single cue here.
     if(cue===undefined){
       const comparison=upset?.inspect(g);
-      cue=comparison?upset.cue(comparison):'';
+      cue=comparison?upset.cue(comparison,g.pick):'';
     }
     const x=names[g.a],y=names[g.b];
     const scale=Math.max(1.75,...g.edges.map(Math.abs));
@@ -138,8 +138,8 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
     let intro=names[alt]+' would face '+names[opponent]+' next. ';
     if(side?.elevated){
       const {channel}=side.paths[0],edge=nextGame.edges[channel];
-      if(edge<0)intro+=channelNames[channel]+' would favor '+names[opponent]+'. ';
-      if(edge===0)intro+=channelNames[channel]+' would be even. ';
+      if(edge<0)intro+=names[opponent]+' would have the edge in '+upset.areas[channel]+'. ';
+      if(edge===0)intro+='The teams would be even at '+upset.areas[channel]+'. ';
     }
     if(changes[next]===current)return intro+'Your '+rounds[round(next)]+' pick would have to change.';
     if(changes[next]===opponent)return intro+'Your pick of '+names[opponent]+' can stand.';
