@@ -60,7 +60,7 @@ function createEntry(ctx){
  render();
  let archive;
  async function findYears(){
-   modal('Find years by team','<label class="find">'+icon('search')+'<input id="schoolQuery" type="search" placeholder="Search schools" aria-label="Search schools" autocomplete="off" autofocus></label><div class="schools" id="schools"><p role="status">Loading schools…</p></div>',{kicker:'Tournament archive',symbol:'search',push:!dlg.open});
+   modal('Find years by team','<label class="find">'+icon('search')+'<input id="schoolQuery" type="search" placeholder="Search schools" aria-label="Search schools" autocomplete="off"'+(navigator.maxTouchPoints?'':' autofocus')+'></label><div class="schools" id="schools"><p role="status">Loading schools…</p></div>',{kicker:'Tournament archive',symbol:'search',push:!dlg.open});
    const search=$('#schoolQuery'),box=$('#schools');
    const normal=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
    if(!archive)try{
@@ -126,8 +126,8 @@ function createEntry(ctx){
  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 }
 function createSetup(ctx){
- const {year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,meeting,params,validTeam,
-   impact,button,icon,icons,modal,dlg,$,toast,segments,actions,release}=ctx;
+ const {year,main,info,n,original,round,stats,warnings,seed,region,color,logo,meeting,params,validTeam,
+   impact,button,icon,icons,modal,dlg,$,toast,openTeamPicker,actions}=ctx;
  UiHome.setSeen();Object.assign(icons,UiHome.specials);
  const esc=miEscapeHtml, codes=Courtside.rounds,historyStack=[],unfolded=new Set();
  const sandboxRounds=codes.filter(c=>c!=='Opening');
@@ -137,7 +137,7 @@ function createSetup(ctx){
  };
  const isT=validTeam, title=code=>code==='S16'?'Sweet 16':getRoundLabelFromCode(code);
  let picks=[n.indexOf(params.get('a')),n.indexOf(params.get('b'))],current=params.get('round')||'',sandbox=params.get('sandbox')==='1';
- let collapsed=UiHome.read('mi.home.folded',false),alertText='',storageWarn=false;
+ let collapsed=true,alertText='',storageWarn=false;
  if((params.get('a')&&!isT(picks[0]))||(params.get('b')&&!isT(picks[1]))){alertText='One team is missing from this tournament. Choose another team to continue.'}
  if(picks[0]===picks[1]&&isT(picks[0])){picks[1]=-1;alertText='Choose two different schools.'}
  const both=()=>picks.every(isT);
@@ -208,18 +208,16 @@ function createSetup(ctx){
  }
  function controls(){
    if(!both())return '';
-   const label=(full,short)=>short?'<span class="roundFull">'+full+'</span><span class="roundShort">'+short+'</span>':full;
-   const option=(action,name,sub,on,shortSub)=>button(action,
-     '<span class="radioMark">'+(on?icon('check'):'')+'</span><span>'+label(name,action==='chooseChamp'?'Title':'')+
-     '<small>'+label(sub,shortSub)+'</small></span>','roundPick',
-     'aria-pressed="'+on+'" aria-label="'+name+' '+sub+'"'+(action==='sandbox'?' aria-describedby="sandboxHint"':''));
-   const items=allowed().map(c=>{
-     const [sub,short]=c===actual()?[year+' bracket','Bracket']:c==='First4'?['Play-in test','Play-in']:['Hypothetical','What if'];
-     return option('choose'+c,title(c),sub,!sandbox&&c===current,short);
-   }).join('');
-   return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+button('roundHelp',icon('info'),'','aria-label="About rounds and Sandbox"')+'</div>'+
-     '<div class="roundControls"><div class="roundOptions" role="group" aria-label="Choose a round">'+items+option('sandbox','Sandbox','No bracket',sandbox)+'</div>'+
-     '<span class="sr" id="sandboxHint">Skips bracket restrictions.</span>'+
+   const option=(action,name,on,description)=>{
+     const text=action==='chooseChamp'?'<span class="roundFull">'+name+'</span><span class="roundShort">Title</span>':name;
+     return button(action,'<span class="radioMark">'+(on?icon('check'):'')+'</span>'+text,'roundPick',
+       'aria-pressed="'+on+'" aria-label="'+name+'" aria-description="'+description+'"');
+   };
+   const items=allowed().map(c=>option('choose'+c,title(c),!sandbox&&c===current,
+     c===actual()?year+' bracket':c==='First4'?'Play-in test':'Hypothetical')).join('');
+   const guide=button('roundHelp','<span>'+icon('info')+'Guide</span>','roundHelp','aria-label="Guide to rounds and Sandbox" aria-haspopup="dialog"');
+   return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+guide+'</div>'+
+     '<div class="roundControls"><div class="roundOptions" role="group" aria-label="Choose a round">'+items+option('sandbox','Sandbox',sandbox,'Skips bracket restrictions.')+'</div>'+
      (sandbox?'<label class="sandboxStage">Optional round<select id="sandboxStage">'+sandboxRounds.map(c=>'<option value="'+c+'" '+(current===c?'selected':'')+'>'+title(c)+'</option>').join('')+'</select></label>':'')+'</div>'+
      button('compare',ready()?'Compare teams'+icon('next'):icon('lock')+'<span>Compare teams<small>Select a round first</small></span>','compare',ready()?'':'disabled')+'</div>';
  }
@@ -237,7 +235,9 @@ function createSetup(ctx){
    return '<div class="leaderLine'+(open?' expanded':'')+'">'+label+cells+'<p id="definition'+i+'" class="explanation" '+(open?'':'hidden')+'>'+desc+'</p></div>';
   }).join('');
   const note=groups.length<6?'<p class="missingFit">Some rankings are unavailable for this field. Seed Fit needs a benchmark from earlier tournaments.</p>':'';
-  return '<section class="panel leaders" id="leaders"><div class="cap"><h2>'+year+' Field Leaders</h2>'+button('fold',(collapsed?'Show':'Hide')+icon('down'),'fold','aria-expanded="'+(!collapsed)+'" aria-controls="rankings"')+'</div><div id="rankings" '+(collapsed?'hidden':'')+'><div class="leaderKey"><span>Category</span><span>Leader</span><span>2nd</span><span>3rd</span></div>'+grid+note+'<div class="howTo">'+icon('info')+'<span>Choose a category for details. Select a team to '+(both()?'change your matchup.':'add it to the matchup.')+'</span></div></div></section>';
+  const toggle=button('fold',icon('trophy')+'<span>'+year+' Field Leaders</span><span class="foldAction">'+(collapsed?'View':'Hide')+icon('down')+'</span>',
+    'fold','aria-expanded="'+(!collapsed)+'" aria-controls="rankings"');
+  return '<section class="panel leaders" id="leaders"><h2>'+toggle+'</h2><div id="rankings" '+(collapsed?'hidden':'')+'><div class="leaderKey"><span>Category</span><span>Leader</span><span>2nd</span><span>3rd</span></div>'+grid+note+'<div class="howTo">'+icon('info')+'<span>Choose a category for details. Select a team to '+(both()?'change your matchup.':'add it to the matchup.')+'</span></div></div></section>';
  }
  function draw(focus){
    document.title=year+' matchup setup | The Madness Index';
@@ -249,8 +249,7 @@ function createSetup(ctx){
    '<section class="board panel build count'+count()+'">'+(!count()?'<div class="draftHead"><h1>Choose two teams</h1>'+(impact?'':button('opening',icon('bracket')+'First-round matchups'))+'</div>':'<h1 class="sr">'+(both()?'Set up your matchup':'Choose an opponent')+'</h1>')+
    '<div class="arena">'+slot(0)+slot(1)+'<span class="versus" aria-hidden="true">VS</span></div>'+controls()+'</section>'+
    (impact&&both()&&!sandbox?impact.notice(...picks,meeting(...picks)):'')+
-   (impact?impact.shortcuts():'')+table()+
-   '<div class="foot">'+button('notes',release+' · Patch notes')+'</div>';
+   (impact?impact.shortcuts():'')+table();
    ctx.tips.setup({count:count(),ready:ready(),round:both()?title(actual()):'',expanded:!!impact,invalid:!!alertText});
    const stage=$('#sandboxStage');
    if(stage)stage.onchange=()=>{
@@ -264,39 +263,7 @@ function createSetup(ctx){
    }
  }
  function picker(i){
-   let filter=0;
-   const other=picks[1-i],initial=picks[i],regions=['All','East','Midwest','South','West'];
-   const input='<label class="find">'+icon('search')+'<input id="search" type="search" autofocus autocomplete="off" placeholder="School, nickname or seed" aria-label="Search the field"></label>';
-   modal(isT(initial)?'Change '+esc(n[initial]):isT(other)?'Choose opponent':'Choose a team',
-    input+segments(regions,0,'Filter by region','filter')+'<div id="count" class="listHead" role="status"></div><div class="optionList" id="options"></div>',
-    {kind:'picker',symbol:'people',kicker:year+(isT(other)?' · Against '+esc(n[other]):' · '+n.length+' teams')});
-   const search=$('#search'),list=$('#options');
-   const rows=()=>{
-    const q=search.value.trim().toLowerCase(),number=q.match(/^#?(\d{1,2})$/);
-    const teams=n.map((name,t)=>t).filter(t=>(!filter||region(t)===regions[filter])&&
-      (!q||(number?seed(t)===+number[1]:[n[t],nicknames[t],region(t),...(getTeamBranding(n[t])?.aliases||[])].join(' ').toLowerCase().includes(q))))
-     .sort((x,y)=>Number(n[y].toLowerCase().startsWith(q))-Number(n[x].toLowerCase().startsWith(q))||n[x].localeCompare(n[y]));
-    $('#count').textContent=teams.length+' '+(teams.length===1?'team':'teams');
-    list.innerHTML=teams.map(t=>button('selectHome'+t,'<span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span class="optName">'+esc(n[t])+'</span><span class="optMeta">'+(initial===t?'Selected':t===other?'Opponent':region(t))+'</span>'+icon(initial===t?'check':t===other?'lock':'plus'),'teamOption'+(initial===t?' current':''),picks.includes(t)?'disabled':'')).join('')||'<div class="empty"><b>No matching teams</b><p>Try a different name or region.</p>'+button('allTeams','Show all teams','quiet')+'</div>';
-    list.scrollTop=0;
-    if($('[data-act=allTeams]'))$('[data-act=allTeams]').onclick=()=>{search.value='';apply(0);search.focus()};
-    list.querySelectorAll('[data-act^=selectHome]').forEach(el=>el.onclick=()=>pick(+el.dataset.act.slice(10),i));
-   };
-   const apply=k=>{filter=k;$('#modal .segments').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',k===j));rows()};
-   $('#modal .segments').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>apply(k));
-   search.oninput=rows;rows();
-   search.onkeydown=e=>{
-    if(e.isComposing)return;
-    if(['ArrowDown','Enter'].includes(e.key)){
-     e.preventDefault();const first=list.querySelector('button:enabled');
-     if(e.key==='Enter')first?.click();else first?.focus();
-    }
-   };
-   list.onkeydown=e=>{
-     if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-     const opts=[...list.querySelectorAll('button:enabled')],pos=opts.indexOf(e.target);
-     e.preventDefault();(e.key==='Home'?opts[0]:e.key==='End'?opts.at(-1):e.key==='ArrowUp'?opts[pos-1]||search:opts[pos+1]||e.target)?.focus();
-   };
+   openTeamPicker(i,picks,pick);
  }
  function fromLeader(t){
   if(!isT(t)||picks.includes(t))return;
@@ -349,8 +316,17 @@ function createSetup(ctx){
    clear:()=>{remember();picks=[-1,-1];current='';sandbox=false;change('pick0','Matchup cleared. Undo to restore.')},
    opponent:()=>pick(opponent(picks.find(isT)),picks.findIndex(t=>!isT(t))),
    pick0:()=>picker(0),pick1:()=>picker(1),compare:confirm,sandbox:()=>choose('sandbox'),
-   roundHelp:()=>modal('Which round?', '<p class="copy"><b>'+title(actual())+'</b> is where these schools could meet in the '+year+' bracket if both advance. A hypothetical round lets you try another pairing outside that path.</p><p class="copy">The round provides context. It does not change MI scores. Sandbox skips bracket restrictions. '+(Courtside.format.expanded?'Each Opening Round winner advances to its assigned spot in the Round of 64.':'A First Four test is separate from the 64-team bracket.')+'</p>',{symbol:'bracket'}),
-   fold:()=>{collapsed=!collapsed;UiHome.write('mi.home.folded',collapsed);draw('fold')}
+   roundHelp:()=>{
+     const rows=allowed().map(c=>{
+       const detail=c==='Opening'?'The winner fills this spot in the Round of 64.':
+         c===actual()?'Where these teams can meet in the '+year+' bracket.':
+         c==='First4'?'Test a play-in game outside the main bracket.':'Try a hypothetical matchup outside their bracket path.';
+       return '<p class="copy"><b>'+title(c)+'</b> · '+detail+'</p>';
+     });
+     modal('Which round?',rows.join('')+'<p class="copy"><b>Sandbox</b> · Compare the teams outside the bracket. You can choose a round if you want.</p>'+
+       '<p class="caption">The round does not change MI scores.</p>',{symbol:'bracket'});
+   },
+   fold:()=>{collapsed=!collapsed;draw('fold')}
  });
  $('.brand').setAttribute('aria-label','Choose a tournament');
  $('.share').setAttribute('aria-label','Share setup');$('.share').dataset.tip='Share setup';

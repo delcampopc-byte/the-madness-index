@@ -10,7 +10,6 @@
   html[data-courtside] main.wrap{max-width:calc(100% - 2 * var(--inset));padding-bottom:env(safe-area-inset-bottom)}
   #games{grid-auto-rows:max-content}
   .gameCard{height:auto;min-height:max-content}
-  .teamOption{height:auto;min-height:52px}
   .top nav button{min-width:44px}
   .channel .metricName,.channel .edge,.summary .pick,.path .cap button,.gameCard,.gameTeam>span,.teamID,.teamOption .optName,.metric .starts span{min-width:0;overflow-wrap:anywhere}
   .summary .pick strong,.route span,.metrics .verdict,.starts b,.keyline span,.sideName,.ledgerRow>*{overflow-wrap:anywhere}
@@ -24,11 +23,19 @@
   }
   html[data-courtside] #modal{max-height:min(94dvh,var(--visible-height,100dvh) - 10px)}
   .dialogBody,.sheetFoot{overflow-wrap:anywhere}
-  .short-view dialog:is([data-kind=picker],[data-kind=bracket]) .dialogBody{display:block;overflow:auto}
+  .short-view dialog[data-kind=bracket] .dialogBody{display:block;overflow:auto}
   .short-view .sheetHead{padding-block:5px}
-  .short-view dialog[data-kind=picker] .selectPair{margin-bottom:4px}
-  .short-view dialog[data-kind=picker] .find{position:sticky;top:0;margin:6px 0;background:var(--surface);z-index:2}
-  .short-view dialog[data-kind=picker] .optionList,.short-view #games{max-height:none;overflow:visible}
+  .short-view dialog[data-kind=picker] .sheetHead :is(.symbol,.eyebrow){display:none}
+  .short-view dialog[data-kind=picker] .sheetHead h2{font-size:1.34rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .short-view dialog[data-kind=picker] .dialogBody{padding-block:9px 0}
+  .short-view dialog[data-kind=picker] .selectPair{margin-bottom:8px}
+  .short-view .pickSide{min-height:44px;padding-block:4px;justify-content:center}
+  .short-view .pickSide :is(img,small,svg){display:none}
+  .short-view .teamSearch{margin-bottom:8px}
+  .short-view dialog[data-kind=picker] .listHead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .short-view .teamOption{min-height:52px;padding-block:5px}
+  .short-view .teamOption img{width:29px;height:29px}
+  .short-view #games{max-height:none;overflow:visible}
   .short-view .sheetFoot{padding-block:6px}
 }
 @media(max-width:720px){
@@ -48,4 +55,16 @@
   .summary .vol{gap:3px}
   .summary .vol .gauge{width:50px}
   .top .tools{gap:0}
+}
+
+/* Reclaim space above landscape keyboards and when text is enlarged. */
+@container teamPicker (max-width:23rem){
+  .teamSearch .find svg{display:none}
+  .teamSearch .find{padding-inline:8px}
+  .regionFilter select{padding-left:8px}
+}
+@container teamPicker (max-height:270px){
+  [data-kind=picker] .sheetHead{position:absolute;top:10px;right:var(--pad);z-index:1;padding:0;border:0;border-radius:10px}
+  [data-kind=picker] .sheetHead :is(.symbol,div),[data-kind=picker] .selectPair{display:none}
+  [data-kind=picker] .teamSearch{margin-right:54px}
 }

@@ -39,15 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.51 (Build 65)",
+    "badge": "Ver. 5.52 (Build 66)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 65",
+        "build": "Build 66",
         "date": "2026-12-29",
         "bullets": [
-          "All round choices, including Sandbox, now fit in one row on phones.",
-          "Team logos now sit on solid white backgrounds during setup and on the matchup screen."
+          "Round buttons show just the round name. Open Guide to see where the teams can meet.",
+          "Browse teams before typing on touchscreens. Search and filter by region above the list.",
+          "Field Leaders starts closed. Open the heading to see the rankings. Patch notes are available in More."
         ]
       }
     ]

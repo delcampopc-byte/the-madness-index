@@ -29,6 +29,7 @@ def check_width(page):
 def round_picker(page, origin):
     def check_row(count):
         expect(page.locator(".roundPick")).to_have_count(count)
+        expect(page.locator(".roundPick small")).to_have_count(0)
         page.evaluate("document.fonts.ready")
         assert page.locator(".roundOptions").evaluate("""row => {
           const buttons = [...row.querySelectorAll('.roundPick')];
@@ -51,6 +52,12 @@ def round_picker(page, origin):
         page.goto(origin + "?year=2026&a=" + pair)
         check_row(count)
         expect(page.locator(".compare")).to_be_disabled()
+        page.locator(".roundHelp").press("Enter")
+        expect(page.locator("dialog")).to_contain_text("Sandbox")
+        expect(page.locator("dialog")).to_contain_text("2026 bracket")
+        page.keyboard.press("Escape")
+        expect(page.locator("dialog")).to_be_hidden()
+        expect(page.locator(".compare")).to_be_disabled()
         page.locator('[data-act="sandbox"]').press("Enter")
         expect(page.locator("#sandboxStage")).to_be_visible()
         check_row(count)
@@ -63,6 +70,35 @@ def round_picker(page, origin):
     check_logos()
 
 
+def team_search(page, origin):
+    page.goto(origin + "?year=2026&a=Kansas&b=Akron")
+    page.locator('[data-act="pick0"]').click()
+    search = page.locator("#search")
+    if page.viewport_size["width"] <= 960:
+        expect(search).not_to_be_focused()
+        # Approximate the space above a phone keyboard without shrinking the layout viewport.
+        page.evaluate("""() => {
+          document.documentElement.style.setProperty('--visible-height', '328px');
+          document.documentElement.classList.add('short-view');
+        }""")
+    else:
+        expect(search).to_be_focused()
+    search.focus()
+    expect(page.locator(".teamOption:disabled")).to_have_count(2)
+    assert page.locator("#options").evaluate("""list => {
+      const bar = document.querySelector('.teamSearch');
+      const top = bar.getBoundingClientRect().top;
+      list.scrollTop = list.scrollHeight;
+      return list.clientHeight >= 3 * 52 && list.scrollTop > 0 &&
+             bar.getBoundingClientRect().top === top && list.scrollWidth <= list.clientWidth + 1;
+    }"""), page.viewport_size
+    search.fill("Gators")
+    expect(page.locator(".teamOption").first).to_contain_text("Florida")
+    search.press("Enter")
+    expect(page.locator('[data-act="pick0"]')).to_contain_text("Florida")
+    expect(page.locator(".compare")).to_be_disabled()
+
+
 def setup(page):
     expect(page.locator("#welcome")).to_be_visible()
     check_width(page)
@@ -70,7 +106,11 @@ def setup(page):
     expect(page.locator(".yearTile")).to_have_count(page.evaluate("Courtside.years.length"))
     check_width(page)
     action(page, "field2026")
-    expect(page.locator('.foot [data-act="guide"]')).to_have_count(0)
+    expect(page.locator("main .foot")).to_have_count(0)
+    expect(page.locator(".fold")).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#rankings")).to_be_hidden()
+    action(page, "fold")
+    expect(page.locator("#rankings")).to_be_visible()
     expect(page.locator(".leaderLine")).to_have_count(6)
     action(page, "explainLeader0")
     expect(page.locator("#definition0")).to_be_visible()
@@ -81,11 +121,20 @@ def setup(page):
     for side, school in ((1, "Michigan"), (0, "Virginia")):
         action(page, f"pick{side}")
         search = page.locator("#search")
+        expect(search).not_to_be_focused()
         check_width(page)
         if side == 0:
             expect(page.locator("#options").get_by_text("Opponent")).to_have_count(1)
             search.fill("no such school")
             expect(page.locator("#options .empty")).to_be_visible()
+            action(page, "allTeams")
+            expect(page.locator(".teamOption")).to_have_count(64)
+        else:
+            page.locator("#teamRegion").select_option("Midwest")
+            search.fill("#1")
+            expect(page.locator(".teamOption")).to_have_count(1)
+            expect(page.locator(".teamOption")).to_contain_text("Michigan")
+            page.locator("#teamRegion").select_option("")
         search.fill(school)
         if side == 1:
             search.press("ArrowDown")
@@ -650,6 +699,10 @@ def desktop(page, origin):
     click("openPair62")
     expect(page.locator(".compare")).to_be_enabled()
     click("clear")
+    expect(page.locator("#rankings")).to_be_hidden()
+    click("more")
+    click("showLeaders")
+    expect(page.locator(".fold")).to_have_attribute("aria-expanded", "true")
     click("explainLeader0")
     page.locator(".leadTeam").first.click()
     click("opponent")
@@ -711,6 +764,7 @@ def run(browser, origin, width, height):
         # Following a different opponent adds a log entry. Test clean links first.
         upset_paths(page, origin)
         equal_seeds(page, origin)
+        team_search(page, origin)
         round_picker(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)

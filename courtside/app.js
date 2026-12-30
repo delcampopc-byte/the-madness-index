@@ -330,31 +330,62 @@ function render(focus,announce=true){
 
 function picker(i){
  editSide=i;
- const slots=[a,b];
- const pair='<div class="selectPair">'+slots.map((t,j)=>button('edit'+j,badge(t,'Seed '+seed(t)+' · '+region(t))+icon('down'),'pickSide','aria-pressed="'+(i===j)+'"')).join('')+'</div>';
- const search='<label class="find">'+icon('search')+'<input type="search" placeholder="School or nickname" autocomplete="off" aria-label="Search the '+year+' field" autofocus id="search"></label>';
- const regions=['All','East','Midwest','South','West'];
- modal('Change team',pair+search+segments(regions,0,'Filter by region','region')+'<div class="listHead" id="count" role="status"></div><div id="options" class="optionList"></div>',{kind:'picker',symbol:'people',kicker:year+' field · '+n.length+' teams',push:!dlg.open});
- let filter=0;
- const options=()=>{
- const q=$('#search').value.toLowerCase().trim();
- const matches=n.map((_,t)=>t).filter(t=>(!filter||region(t)===regions[filter])&&(n[t]+' '+nicknames[t]+' '+region(t)).toLowerCase().includes(q)).sort((x,y)=>n[x].localeCompare(n[y]));
- $('#count').textContent=matches.length+' '+(matches.length===1?'team':'teams')+' · Replacing '+n[slots[i]];
- $('#options').innerHTML=matches.map(t=>{
-   const current=t===slots[i],blocked=t===slots[1-i];
-   return button('select'+t,'<span class="seedNo">'+seed(t)+'</span>'+logo(t)+'<span class="optName">'+n[t]+'</span><span class="optMeta">'+(blocked?'Opponent':current?'Selected':region(t))+'</span>'+icon(current?'check':blocked?'lock':'next'),'teamOption'+(current?' current':''),blocked||current?'disabled':'');
- }).join('')||'<div class="empty"><b>No matching teams</b><p>Try another name or region.</p>'+button('clearFilter','Show all teams','quiet')+'</div>';
- $('#options').scrollTop=0;
- if($('#modal [data-act=clearFilter]'))$('#modal [data-act=clearFilter]').onclick=()=>{$('#search').value='';setRegion(0);$('#search').focus()};
+ openTeamPicker(i,[a,b]);
+}
+
+// Keep setup edits in the draft. Result edits still use the existing select action.
+function openTeamPicker(i,slots,onPick){
+ const initial=slots[i],other=slots[1-i],esc=miEscapeHtml;
+ const pair=onPick?'':'<div class="selectPair">'+slots.map((t,j)=>button('edit'+j,
+   badge(t,'Seed '+seed(t)+' · '+region(t))+icon('down'),'pickSide','aria-pressed="'+(i===j)+'"')).join('')+'</div>';
+ const regions=['East','Midwest','South','West'];
+ const browse=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
+ const searchBox='<label class="find">'+icon('search')+'<input type="search" id="search" placeholder="Search" aria-label="Search by school, nickname or seed" title="Search by school, nickname or seed" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"'+(browse?'':' autofocus')+'></label>';
+ const filterBox='<label class="regionFilter"><select id="teamRegion" aria-label="Filter by region"><option value="">All regions</option>'+
+   regions.map(name=>'<option>'+name+'</option>').join('')+'</select>'+icon('down')+'</label>';
+ const title=validTeam(initial)?'Change '+esc(n[initial]):validTeam(other)?'Choose opponent':'Choose a team';
+ modal(title,pair+'<div class="teamSearch">'+searchBox+filterBox+'</div><div id="count" class="listHead" role="status"></div><div id="options" class="optionList"></div>',
+   {kind:'picker',symbol:'people',kicker:year+(validTeam(other)?' · Against '+esc(n[other]):' tournament'),push:!dlg.open});
+ const search=$('#search'),filter=$('#teamRegion'),list=$('#options');
+ const teams=n.map((name,t)=>({
+   t,name,terms:[name,nicknames[t],region(t),...(getTeamBranding(name)?.aliases||[])].join(' ').toLowerCase()
+ })).sort((x,y)=>x.name.localeCompare(y.name));
+ function rows(){
+   const q=search.value.trim().toLowerCase(),number=q.match(/^#?(\d{1,2})$/);
+   const matches=teams.filter(({t,terms})=>(!filter.value||region(t)===filter.value)&&
+     (number?seed(t)===+number[1]:terms.includes(q)));
+   if(q)matches.sort((x,y)=>Number(y.name.toLowerCase().startsWith(q))-Number(x.name.toLowerCase().startsWith(q)));
+   $('#count').textContent=matches.length+' '+(matches.length===1?'team':'teams');
+   list.innerHTML=matches.map(({t,name})=>{
+     const current=t===initial,blocked=t===other;
+     const status=current?'Selected':blocked?'Opponent':'';
+     const label='<span class="optName">'+esc(name)+'<small class="optMeta">Seed '+seed(t)+' · '+esc(region(t))+'</small></span>';
+     return button((onPick?'selectHome':'select')+t,logo(t)+label+(status?'<small>'+status+'</small>':'')+
+       icon(current?'check':blocked?'lock':onPick?'plus':'next'),'teamOption'+(current?' current':''),status?'disabled':'');
+   }).join('')||'<div class="empty"><b>No matching teams</b>'+button('allTeams','Show all teams','quiet')+'</div>';
+   list.scrollTop=0;
+ }
+ list.onclick=e=>{
+   const btn=e.target.closest('button:enabled');
+   if(!btn)return;
+   if(btn.dataset.act==='allTeams'){
+     search.value='';filter.value='';rows();
+     if(!browse)search.focus();
+   }else if(onPick)onPick(Number(btn.dataset.act.slice('selectHome'.length)),i);
  };
- function setRegion(z){filter=z;$('#modal .segments').querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',k===z));options()}
- $('#modal .segments').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>setRegion(k));
- options();$('#search').oninput=options;
- $('#search').onkeydown=e=>{if(['ArrowDown','Enter'].includes(e.key)&&!e.isComposing){e.preventDefault();const first=$('#options button:enabled');if(e.key==='Enter')first?.click();else first?.focus()}};
- $('#options').onkeydown=e=>{
-  if(!['ArrowUp','ArrowDown'].includes(e.key))return;
-  const rows=[...$('#options').querySelectorAll('button:enabled')],p=rows.indexOf(e.target);e.preventDefault();
-  (rows[p+(e.key==='ArrowUp'?-1:1)]||(e.key==='ArrowUp'?$('#search'):e.target)).focus();
+ search.oninput=filter.onchange=rows;
+ rows();
+ search.onkeydown=e=>{
+   if(e.isComposing||!['ArrowDown','Enter'].includes(e.key))return;
+   e.preventDefault();
+   const first=list.querySelector('button:enabled');
+   if(e.key==='Enter')first?.click();else first?.focus();
+ };
+ list.onkeydown=e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   const opts=[...list.querySelectorAll('button:enabled')],pos=opts.indexOf(e.target);
+   e.preventDefault();
+   (e.key==='Home'?opts[0]:e.key==='End'?opts.at(-1):e.key==='ArrowUp'?opts[pos-1]||search:opts[pos+1]||e.target)?.focus();
  };
 }
 function gamesCard(x,y,p,i,z,rows){
@@ -608,8 +639,8 @@ for(const [key,symbol] of [['match','chart'],['bracket','bracket'],['saved','sav
 }
 document.querySelectorAll('header [data-act=bracket],header [data-act=guide],header [data-act=saved],header [data-act=share]').forEach(el=>el.setAttribute('aria-haspopup','dialog'));
 if(building){
- setup=createSetup({tips,year,main,info,n,original,round,stats,warnings,nicknames,seed,region,color,logo,rounds,meeting,params,validTeam,
-     impact,button,icon,icons,modal,dlg,$,toast,stack,disclosures,segments,actions,log,guide,bracket,savedSheet,season,release});
+ setup=createSetup({tips,year,main,info,n,original,round,stats,warnings,openTeamPicker,seed,region,color,logo,rounds,meeting,params,validTeam,
+     impact,button,icon,icons,modal,dlg,$,toast,stack,disclosures,actions,log,guide,bracket,savedSheet,season});
 }
 render(null,false);
 if(!hasPair()&&!invalidLink){

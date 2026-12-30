@@ -79,7 +79,12 @@ body.dark .leadTeam img,body.dark .underBoard img{background:white;padding:3px;b
 .versus{display:grid;place-items:center;position:absolute;top:50%;left:50%;translate:-50% -50%;background:#101a2b;color:#c9d4e4;font:italic 700 1.75rem/1 Barlow;width:47px;height:54px;pointer-events:none;z-index:1}
 .missingFit,.problem{padding:12px 22px;border-top:1px solid var(--line);color:var(--soft);font-size:.93rem;line-height:1.5}
 .problem{background:var(--choice);color:var(--emph)}
-.leaders .cap{padding-block:9px}.leaders .cap .fold svg{display:block;width:16px;transform:rotate(180deg)}.leaders .cap .fold[aria-expanded=false] svg{transform:none}
+.leaders .fold{width:100%;padding:12px var(--gutter);gap:10px;text-align:left;text-transform:uppercase;font:inherit;font-size:1.48rem;line-height:1.12}
+.leaders .fold>svg{width:21px;height:21px;color:var(--route)}
+.foldAction{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font:700 .85rem Inter,sans-serif;text-transform:none;color:var(--soft)}
+.foldAction svg{width:17px;color:var(--route)}
+.fold[aria-expanded=true] .foldAction svg{transform:rotate(180deg)}
+.leaders .fold:is(:hover,:focus-visible){background:var(--subtle);color:var(--emph);outline-offset:-4px}
 .leaderLine,.leaderKey{display:grid;grid-template-columns:21% repeat(3,minmax(0,1fr));align-items:stretch;border-top:1px solid var(--line)}
 .leaderKey{background:var(--subtle);font-size:.875rem;color:var(--muted);padding:9px 0}
 .leaderKey span{padding-left:20px}
@@ -113,7 +118,7 @@ body.dark .leadTeam img,body.dark .underBoard img{background:white;padding:3px;b
  .build .arena .team .school{font-size:clamp(1.75rem,7.2vw,2.15rem);margin:3px 0 1px}
  .build .arena .team.long .school{font-size:clamp(1.55rem,6.5vw,2rem)}
  .build .arena .team .nick{font-size:.83rem}
- .leaders .cap{padding:5px 14px}.leaders .cap h2{font-size:1.45rem}
+ .leaders .fold{padding:14px;gap:8px;font-size:1.32rem}
  .leaderKey{display:none}.leaderLine{grid-template-columns:42% minmax(0,1fr)}
  .leadTeam,.leadLabel{padding:10px 11px;gap:6px;font-size:.88rem}
  .leadTeam{display:flex}.leadTeam img{width:26px;height:26px}
@@ -143,12 +148,12 @@ body.dark .leadTeam img,body.dark .underBoard img{background:white;padding:3px;b
 @media(max-width:900px){.sheetHead .eyebrow{letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.build .draftTeam.justChosen *{animation:none}}
 @media(max-height:800px) and (min-width:1020px){
- .leadLabel,.leadTeam{min-height:56px;padding-block:8px}.leaders .cap{padding-block:4px}
+ .leadLabel,.leadTeam{min-height:56px;padding-block:8px}
  .build .arena .draftTeam{min-height:144px;padding-block:15px}
 }
 html[data-entry] #announce{position:fixed;top:0;left:0}
 .setupContext,.smallActions,.roundOptions,.roundTitle,.howTo,.leadLabel,.suggested,.draftHead,.finalStep{display:flex;align-items:center}
-.leaders{overflow:hidden;margin-top:15px}
+.leaders{overflow:hidden;margin:15px 0 24px}
 body.dark .schoolResult img,body.dark .suggested img{background:white;border-radius:4px;padding:3px}
 .build .arena .nick{display:block;margin-top:3px}
 .draftHead{justify-content:space-between;gap:10px;margin-bottom:16px}
@@ -169,14 +174,17 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .suggested button{color:var(--text)}
 .finalStep{min-height:92px;gap:15px;padding:15px 22px;justify-content:space-between}
 .roundTitle h2{font-size:1.55rem;white-space:nowrap}
-.roundTitle button{width:32px;color:var(--muted)}.roundTitle svg{width:16px}
+.roundTitle{gap:10px;flex-wrap:wrap}
+.roundHelp span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:.8rem;border-radius:16px;color:var(--emph);background:var(--choice);border:1px solid color-mix(in srgb,var(--route) 40%,var(--surface))}
+.roundHelp svg{width:16px;height:16px}
+.roundHelp:is(:hover,:focus-visible) span{border-color:var(--route)}
 .finalStep:not(.complete) h2{color:var(--emph)}
 /* Size the row to the space left beside Compare, including on tablets. */
 .roundControls{container:rounds / inline-size;flex:1;min-width:0}
 .roundOptions{gap:10px;padding:6px;margin:-6px;overflow-x:auto}
 .roundShort{display:none}
-.roundPick{flex:1 0 auto;max-width:220px;white-space:nowrap;min-height:58px;gap:9px;border-radius:7px;padding:7px 14px;text-align:left;line-height:1.3;font-size:.96rem;border:1px solid #95a3b7;color:var(--text)}
-.roundPick small,.compare small{display:block;font-size:.795rem;color:var(--muted);font-weight:400;margin-top:2px}
+.roundPick{flex:1 0 auto;max-width:220px;white-space:nowrap;min-height:52px;gap:9px;border-radius:7px;padding:7px 14px;text-align:left;line-height:1.3;font-size:.96rem;border:1px solid #95a3b7;color:var(--text)}
+.compare small{display:block;font-size:.795rem;color:var(--muted);font-weight:400;margin-top:2px}
 .roundPick:hover:not(:disabled),.roundPick[aria-pressed=true]{border-color:var(--route);color:var(--emph);background:var(--choice)}
 .roundPick[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--route)}
 .radioMark{border-radius:50%;border:1.5px solid var(--muted);flex:none;display:grid;place-items:center;width:18px;height:18px}
@@ -184,8 +192,7 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .radioMark svg{width:14px;height:14px;stroke-width:3}
 @container rounds (max-width:40rem){
  .roundOptions{gap:6px}
- .roundPick{position:relative;min-height:53px;text-align:center;font-size:.835rem;padding:6px 4px}
- .roundPick small{font-size:.75rem}
+ .roundPick{position:relative;min-height:46px;text-align:center;font-size:.835rem;padding:6px 4px}
  .radioMark{display:none}
  .roundPick[aria-pressed=true] .radioMark{display:grid;position:absolute;right:0;top:-6px;width:16px;height:16px}
 }
@@ -196,8 +203,6 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 @container rounds (max-width:19rem){
  .roundOptions{gap:4px}
  .roundPick{font-size:.78rem;padding-inline:2px}
- .roundFull{display:none}
- .roundShort{display:inline}
 }
 .compare{min-width:187px;min-height:57px}
 .compare:disabled{background:var(--track);color:var(--muted);cursor:not-allowed;text-align:left;font-size:.93rem;gap:10px;opacity:1}
@@ -223,7 +228,7 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
  .setupContext:has([data-act=undoHome]) .smallActions{gap:8px}
  .draftHead button svg{display:none}
 }
-@media(min-width:1111px){.roundTitle{min-width:182px}}
+@media(min-width:1111px){.roundTitle{flex:none}}
 @media(max-width:720px){
  .setupContext:has([data-act=undoHome]) .yearButton{font-size:.85rem}
  .smallActions button{white-space:nowrap;min-width:44px}
@@ -242,6 +247,5 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 /* Allow for device cutouts and system bars in either orientation. */
 #welcome{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100dvh}
 .launchButtons button,.introFoot button,.roundTitle button,.smallActions button,.draftHead button,.fold,.suggested button{min-height:44px}
-.roundTitle button{width:44px}
 .sandboxStage{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.8rem;color:var(--soft);text-align:left}
 .sandboxStage select{flex:1;min-width:0;max-width:max(240px,50%);margin:0;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--surface);font:1rem Inter,sans-serif;min-height:44px;padding:0 8px}
