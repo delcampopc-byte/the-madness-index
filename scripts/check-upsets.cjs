@@ -79,3 +79,36 @@ assert(!peers(dual,[.9,1,1,-.9,1]).elevated);
 delete pressure.stats['Team 42'].oppTo;
 check(pressure,[0,0,0,.2,0],'');
 console.log('Six paths, equal seeds, signed thresholds, team order and field cutoffs passed.');
+
+// Exercise the words independently of the rules above. The same comparison
+// can be a warning or an MI pick. A rounded number must never upgrade it.
+const createView=vm.runInNewContext(source+'\ncreateUpsetView',{
+  valueText:(_,v)=>String(v),miFormatProbability:p=>(100*p).toFixed(1)+'%',
+  Readout:require('../courtside/language.js')
+});
+function render(field,edges,pick=1){
+  let sheet;
+  const view=createView({model:field,stats:field.stats,button:(_,text)=>text,icon:()=>'',
+    modal:(title,body)=>{sheet={title,body}},disclosures:items=>items.flat().join(' ')});
+  const g={a:0,b:1,pick,edges,probabilities:pick===null?[.5,.5]:pick===1?[.4,.6]:[.6,.4]};
+  const cue=view.cue(view.inspect(g),pick);
+  view.open(g,'Test');
+  return {...sheet,cue};
+}
+const combined=fixture({oppTo:1,extra:2},{to:1,extra:-3});
+const below=render(combined,[0,0,0,.19999,0]);
+assert.match(below.cue,/How Team 0 could win/);
+assert.match(below.body,/just under 20/);
+const watch=render(combined,[0,0,0,.2,0]);
+assert.match(watch.cue,/Upset watch/);
+assert.equal(watch.body.match(/Force Team 1 into turnovers/g).length,1);
+assert.match(watch.body,/See the numbers.*extra scoring chances/);
+assert.doesNotMatch(watch.body,/diagnostic|style edge|before rounding|probability stays/);
+const picked=render(combined,[0,0,0,.2,0],0);
+assert.match(picked.cue,/MI picks the upset/);
+assert.match(picked.body,/MI picks Team 0.*60.0% chance to win/);
+const push=render(dual,[-.2,0,0,.2,0],null);
+assert.equal(push.title,'Keys to the matchup');
+assert.match(push.body,/MI makes no pick.*50% chance to win/);
+assert.doesNotMatch(push.body,/underdog|upset watch/i);
+console.log('Warning copy, shared evidence, underdog picks and equal-seed ties passed.');

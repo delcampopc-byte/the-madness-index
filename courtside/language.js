@@ -48,14 +48,13 @@ const Readout=(()=>{
    const suffix=['ft','oppFt'].includes(key)?' per 100 shots':' percentage point'+(d===1?'':'s');
    return d.toFixed(1)+suffix;
  }
- function evidence(g,i,n,stats){
+ function evidence(g,i,n,stats,intro=channel(g,i,n)){
    if(g.edges[i]===0)return channel(g,i,n);
    const w=g.edges[i]>0?g.a:g.b,other=w===g.a?g.b:g.a;
    const keys=[['three','threePoints','oppThree','oppPct'],['two','blocks','twoPoints','efg','oppEfg'],['orb','drb'],['to','oppTo','steal'],['ft','oppFt','ftPoints']][i];
    const down=['oppThree','oppPct','oppEfg','to','oppFt'];
    const descriptions={three:'share of shots taken from three',threePoints:'share of points from threes',oppThree:'share of opponent shots from deep',oppPct:'opponent three-point accuracy',two:'accuracy on unblocked twos',blocks:'block rate',twoPoints:'share of points on twos',efg:'effective field goal percentage',oppEfg:'opponent effective field goal percentage',orb:'offensive rebound rate',drb:'defensive rebound rate',to:'turnover rate',oppTo:'rate of turnovers forced',steal:'steals per possession',ft:'free throw attempts',oppFt:'opponent free throw attempts',ftPoints:'share of points from the line'};
    const x=stats[n[w]],y=stats[n[other]],key=keys.find(k=>(x[k]-y[k])*(down.includes(k)?-1:1)>0);
-   const intro=channel(g,i,n);
    if(!key)return intro+' This reading reflects both teams’ offensive and defensive rates together.';
    const gap=inputDifference(key,x[key],y[key]);
    if(key==='ft'||key==='oppFt')return intro+' '+(key==='oppFt'?n[w]+' allowed ':n[w]+' attempted ')+gap.split(' ')[0]+(key==='oppFt'?' fewer':' more')+' free throws per 100 shots than '+n[other]+'.';
