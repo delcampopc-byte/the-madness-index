@@ -151,8 +151,11 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
   async function download({g,round,caption}){
     const canvas=document.createElement('canvas');
     canvas.width=1200;canvas.height=630;
-    const ctx=canvas.getContext('2d'),dark=document.body.classList.contains('dark');
-    const ink=dark?'#f6f9ff':'#101a2b',soft=dark?'#bdcadb':'#40516b';
+    const ctx=canvas.getContext('2d');
+    // Use the same theme as the visible scorecard, including offline exports.
+    const style=getComputedStyle(document.body);
+    const color=name=>style.getPropertyValue('--'+name).trim();
+    const ink=color('text'),soft=color('soft');
     await document.fonts.ready;
     function fill(color,x,y,w,h){
       ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
@@ -161,9 +164,9 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;
       ctx.fillText(value,x,y,max);
     }
-    fill(dark?'#101b2a':'white',0,0,1200,630);
-    fill('#101a2b',0,0,1200,84);
-    fill('#ff722e',0,0,14,84);
+    fill(color('surface'),0,0,1200,630);
+    fill(color('violet'),0,0,1200,84);
+    fill(color('champagne'),0,0,14,84);
     text('THE MADNESS INDEX',44,56,480,'italic 700 42px Barlow','#fff');
     text(Courtside.year+'  /  '+round,1156,54,580,'700 26px Inter','#fff','right');
     [g.a,g.b].forEach((id,i)=>{
@@ -175,7 +178,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       text('NO. '+t.seed+'   /   '+t.region.toUpperCase(),x+42,140,510,'700 22px Inter','#fff');
       text(t.name.toUpperCase(),x+42,221,510,'italic 700 76px Barlow','#fff');
       text(score(g.scores[i])+'  FINAL MI',x+42,305,510,'700 53px Barlow','#fff');
-      if(id===g.pick)fill('#ff722e',x,346,600,8);
+      if(id===g.pick)fill(color('champagne'),x,346,600,8);
     });
     const cells=[['MI PICK',g.pick===null?'Push':names[g.pick]],['WIN PROBABILITY',results.probability(g)],['VOLATILITY',g.vol+'/100 · '+g.tier]];
     cells.forEach(([name,value],i)=>{
@@ -183,7 +186,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       text(name,x,418,300,'700 21px Inter',soft);
       text(value.toUpperCase(),x,486,[444,265,330][i],'700 60px Barlow',ink);
     });
-    fill(dark?'#324050':'#dbe2ea',42,535,1116,2);
+    fill(color('line'),42,535,1116,2);
     text(caption,42,592,720,'700 25px Inter',soft);
     text('themadnessindex.com',1158,592,374,'700 25px Inter',soft,'right');
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));

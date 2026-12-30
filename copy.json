@@ -39,16 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.53 (Build 67)",
+    "badge": "Ver. 5.53 (Build 68)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 67",
-        "date": "2026-12-29",
+        "build": "Build 68",
+        "date": "2026-12-30",
         "bullets": [
-          "Upset watch explains how the underdog could win. When MI favors the underdog, look for MI picks the upset.",
-          "Open See the numbers for team rankings and the matchup advantages behind each comparison.",
-          "For teams with the same seed, Keys to the matchup shows what to watch for on both sides."
+          "Night Game brings a scoreboard-style welcome and new colors to matchups, brackets and scorecards.",
+          "The site starts in dark mode. Use the sun or moon in the header to switch. Your saved choice still applies.",
+          "Team colors, predictions and the volatility scale are unchanged."
         ]
       }
     ]

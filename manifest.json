@@ -5,17 +5,17 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101a2b",
-  "theme_color": "#101a2b",
+  "background_color": "#120a22",
+  "theme_color": "#120a22",
   "icons": [
     {
-      "src": "assets/img/logos/mi-app-icon-192.png?rev=6201ac3d8a11",
+      "src": "assets/img/logos/mi-app-icon-192.png?rev=fbe7d00e412b",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/img/logos/mi-app-icon-512.png?rev=fd1abfa195c5",
+      "src": "assets/img/logos/mi-app-icon-512.png?rev=fc94f0b27c99",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

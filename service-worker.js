@@ -1,4 +1,4 @@
-const MI_BUILD = '67';
+const MI_BUILD = '68';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = name => new URL(name, self.registration.scope).href;
 const versioned = name => asset(name + '?v=' + MI_BUILD);
@@ -10,15 +10,16 @@ const fields = new Set(
 );
 const shell = [
   asset('index.html'), asset('detail.html'), asset('scorecard.html'), asset('matchup.html'), manifest,
-  ...['scorecard.js','scorecard.css','theme.js','upset.js','results.css','results.js','tips.css','tips.js','impact.css','impact.js','impact-ui.js','home.css','home.js','fields.json','compact.css', 'compact.js', 'style.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
+  ...['scorecard.js','scorecard.css','theme.js','upset.js','results.css','results.js','tips.css','tips.js','impact.css','impact.js','impact-ui.js','home.css','home.js','fields.json','compact.css', 'compact.js', 'style.css','night-game.css','controls.css','matchup.css','field.js','model.js','language.js','display.js','app.js']
     .map(name => versioned('courtside/' + name)),
   ...['Inter_400Regular','Inter_700Bold','BarlowCondensed_700Bold','BarlowCondensed_700Bold_Italic']
     .map(name => asset('courtside/' + name + '.woff2')),
   ...['madness_index.js', 'copy.json',
     'data/branding/team_branding.json', 'data/metadata/seed_displacement_benchmarks.json'
   ].map(versioned),
-  ...['mi.svg','favicon.svg','madness-index-home-logo.png',
-    'mi-app-icon-192.png?rev=6201ac3d8a11', 'mi-app-icon-512.png?rev=fd1abfa195c5']
+  versioned('assets/img/logos/mi.svg'),
+  ...['favicon.svg','madness-index-home-logo.png',
+    'mi-app-icon-192.png?rev=fbe7d00e412b', 'mi-app-icon-512.png?rev=fc94f0b27c99']
     .map(name => asset('assets/img/logos/' + name))
 ];
 

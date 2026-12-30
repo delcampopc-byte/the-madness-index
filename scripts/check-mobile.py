@@ -192,8 +192,17 @@ def quick_guide(page, origin):
           .filter(k => k !== 'mi.quickGuide').map(k => [k, localStorage[k]]))""")
 
     expect(card).to_have_count(0)
+    expect(loc(".litMark")).to_be_visible()
     click("enter")
     check("year")
+    # The welcome screen always uses Night Game. A fresh session also starts
+    # in dark mode after entry, even on a device with a light preference.
+    theme = loc('[data-act="theme"]')
+    expect(theme).to_have_attribute("aria-label", "Switch to light mode")
+    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+    expect(loc(".yearTile strong")).to_have_text([str(y) for y in page.evaluate("Courtside.years")])
+    click("theme")
+    expect(theme).to_have_attribute("aria-label", "Switch to dark mode")
     click("bracket")
     expect(card).to_contain_text("bracket")
     click("match")
@@ -201,6 +210,7 @@ def quick_guide(page, origin):
     expect(card).to_have_count(0)
     page.reload()
     expect(loc(".yearTile").first).to_be_visible()
+    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
     expect(card).to_have_count(0)
     menu("tipsReplay")
     check("year")
@@ -226,7 +236,9 @@ def quick_guide(page, origin):
     expect(card).to_have_count(0)
     click("compare")
     check("pick")
+    expect(theme).to_have_attribute("aria-label", "Switch to dark mode")
     click("theme")
+    expect(theme).to_have_attribute("aria-label", "Switch to light mode")
     check("pick")
     click("tipsPath")
     check("path")
@@ -791,6 +803,7 @@ def run(browser, origin, width, height):
     context = browser.new_context(viewport={"width": width, "height": height}, has_touch=touch,
                                   is_mobile=touch, service_workers="block", reduced_motion="reduce")
     page = context.new_page()
+    page.emulate_media(color_scheme="light")
     page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

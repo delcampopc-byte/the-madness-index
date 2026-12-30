@@ -1,0 +1,56 @@
+/* Night Game. The scoreboard, masthead and app icon keep the same identity in both modes. */
+:root{
+  --violet:#120a22;
+  --champagne:#cfba97;
+  --espresso:#22190a;
+  --bronze:#4f473a;
+  --lit:#f0d6a8;
+  --pool:#80e2d3;
+  --scoreboard:linear-gradient(112deg,var(--violet),#2d1946 70%,#332037);
+  --lights:radial-gradient(circle,currentColor 1px,transparent 1.5px) 0 0 / 6px 6px;
+}
+body{
+  --page:#f6f2ed; --surface:#fff; --subtle:#f8f5fb;
+  --text:#21152f; --soft:var(--bronze); --muted:#62596b;
+  --line:#e4dee8; --border:#cec5d4; --stroke:#897d94;
+  --btn:#2b1646; --btntext:#fff; --hover:#46286c;
+  --accent:#63369b; --emph:#573185; --route:#69409c; --choice:#f1eafa;
+  --info:#006961; --infoBg:#e2f6f3; --attention:#ac392d;
+  --focus:#006e81; --highlight:#815413; --selected:#f8efdd;
+  /* These two tracks are paired with the school color contrast tests in display.js. */
+  --track:#e9edf3;
+  --bodymid:var(--soft); --edgeGrey:var(--border); --fine:var(--line); --hintbg:var(--subtle);
+  background:var(--page);
+  color:var(--text);
+  min-height:100vh;
+}
+body.dark{
+  --page:#110c20; --surface:#211933; --subtle:#2b2141;
+  --text:#fff9f1; --soft:#e4ddef; --muted:#c2b8d4;
+  --line:#433653; --border:#55446c; --stroke:#9582b0;
+  --btn:var(--champagne); --btntext:var(--violet); --hover:var(--lit);
+  --accent:#d4baff; --emph:#d1b5ff; --route:#bc96ff; --choice:#392855;
+  --info:var(--pool); --infoBg:#173941; --attention:#ff9a85;
+  --focus:var(--pool); --highlight:var(--champagne); --selected:#392c33;
+  --track:#203044;
+  background:radial-gradient(ellipse 82% 580px at 42% 0,#361c56,transparent 85%),
+             radial-gradient(ellipse 58% 600px at 100% 6%,#112639,transparent 76%),var(--page);
+  color-scheme:dark;
+}
+
+/* Tiny lamps sit only in unused space, away from navigation labels. */
+header{box-shadow:inset 0 -1px #c8a5ff42}
+header .tools [data-act=guide] svg{color:var(--pool)}
+header .tools [data-act=theme] svg{color:var(--lit)}
+@media(min-width:1160px){
+  .top{position:relative}
+  .top:after{
+    content:"";position:absolute;right:19%;top:calc(50% - 15px);
+    width:12%;height:30px;pointer-events:none;color:#c9a6ff;
+    background:var(--lights);opacity:.55;
+    mask-image:linear-gradient(90deg,transparent,black,transparent);
+  }
+}
+@media(forced-colors:active){
+  button[aria-pressed=true],nav [aria-current=page]{outline:2px solid Highlight;outline-offset:-3px}
+}

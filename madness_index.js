@@ -12979,7 +12979,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '67';
+const MI_BUILD = '68';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");

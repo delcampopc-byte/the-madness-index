@@ -1,12 +1,4 @@
 /* Matchup results. School colors are selected against the actual track in each mode. */
-body{
- --bodymid:#40516b;--edgeGrey:#d9e0e9;--fine:#e1e6ef;--hintbg:#f4f7fa;--btn:#132541;--btntext:white;
- --focusOrange:#b63705;--selected:#fff2e8;--sl:#ef5e21;--bright:#ff793f
-}
-body.dark{
- --bodymid:#c5d1e0;--edgeGrey:#34465e;--fine:#2a3d54;--hintbg:#19283c;--btn:#e9effb;--btntext:#101c32;
- --focusOrange:#ff9c69;--selected:#38251e
-}
 main{--left:var(--left-light);--right:var(--right-light)}
 .dark main{--left:var(--left-dark);--right:var(--right-dark)}
 .board,.dashboard .panel{overflow:hidden}
@@ -14,6 +6,7 @@ main{--left:var(--left-light);--right:var(--right-light)}
 .forecastWinner>span,.mathTop>div:first-of-type{min-width:0;overflow-wrap:anywhere}
 .forecastWinner{max-width:290px}
 .forecastWinner b,.forecastPct b,.part b,.mathTop b{font-variant-numeric:tabular-nums}
+.forecastPct .micro{color:var(--info)}
 .forecastGauge>svg:last-child{width:23px;height:23px;padding:3px;border-radius:50%;color:var(--emph);background:var(--selected);margin-left:auto}
 .summary .forecastGauge:hover,.summary .forecastGauge:focus-visible{background:var(--subtle)}
 .part .micro{display:flex;align-items:center}
@@ -196,7 +189,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .towho img{width:23px;height:23px;object-fit:contain}
 .part.totalPart{background:var(--hintbg);border-left:1px solid var(--edgeGrey)}
 .part.totalPart:before{display:none}
-.part.totalPart .micro{color:var(--focusOrange)}
+.part.totalPart .micro{color:var(--highlight)}
 
 .diag{--fields:171px minmax(100px,1fr) 87px 52px 15px}
 .nonScore{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--bodymid);font-weight:700}
@@ -222,10 +215,10 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .routeLine:before{top:0;bottom:0;border-left:1px solid #91a1b6}
 .routeLine:first-child:before{top:50%}.routeLine:last-child:before{bottom:50%}
 .routeLine:after{top:50%;width:7px;height:7px;transform:translate(-43%,-50%);border-radius:50%;border:1px solid #72829a}
-.routeLine.selected{background:var(--selected);box-shadow:inset 3px 0 var(--sl)}
-.routeLine.selected:after{background:var(--sl);border:2px solid var(--surface);outline:1px solid var(--sl);width:7px;height:7px}
+.routeLine.selected{background:var(--selected);box-shadow:inset 3px 0 var(--highlight)}
+.routeLine.selected:after{background:var(--highlight);border:2px solid var(--surface);outline:1px solid var(--highlight);width:7px;height:7px}
 .routeRound,.routeLine svg{color:var(--bodymid);font-size:13px;font-weight:400}
-.selected .routeRound{color:var(--focusOrange);font-weight:700}
+.selected .routeRound{color:var(--highlight);font-weight:700}
 .routeLine>b,.pathCols>span:last-child{text-align:right}
 .routeTeam{display:flex;align-items:center;gap:8px;padding-block:6px}
 .routeRound{overflow-wrap:anywhere}
@@ -235,7 +228,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .whatNext{border-top:1px solid var(--fine);padding:0 21px}
 .whatNext>div{padding:19px 0}
 .whatNext .alt{border-top:1px solid var(--fine)}
-.whatNext .micro{color:var(--focusOrange)}
+.whatNext .micro{color:var(--highlight)}
 .whatNext b{font-size:28px}
 .whatNext h3,.mathNote h3{font-size:16px;line-height:1.35;margin:0}
 .whatNext p,.mathNote p{margin:6px 0 0}
@@ -251,7 +244,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .componentTable td,.componentTable th{padding:12px 10px;border-bottom:1px solid var(--line)}
 .componentTable thead{font-size:13px;background:var(--subtle);color:var(--muted)}
 .componentTable tbody tr:last-child>*{font-weight:700}
-.mathNote{background:var(--selected);border-left:3px solid var(--bright);padding:14px 16px;margin:18px 0}
+.mathNote{background:var(--selected);border-left:3px solid var(--info);padding:14px 16px;margin:18px 0}
 .mathLast{display:flex;align-items:start;gap:9px;color:var(--soft);font-size:14px;line-height:1.5}
 
 @media(min-width:990px){
@@ -311,7 +304,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
  .part b{font:700 14px Inter;text-align:right;grid-column:3;margin:0;white-space:nowrap}
  .part b em{font:700 11px Inter}.part .towho{grid-column:2;grid-row:1;gap:4px;font-size:12px;color:var(--text);margin:0}
  .part .towho img{width:18px;height:18px}
- .part.totalPart .micro{font-weight:700;color:var(--focusOrange)}
+ .part.totalPart .micro{font-weight:700;color:var(--highlight)}
  .diag .blockhead{flex-wrap:wrap;gap:4px 8px;min-height:46px;padding-block:8px}
  .nonScore{font-size:.76rem;font-weight:400;gap:4px}
  .nonScore svg{display:none}
@@ -382,9 +375,8 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .forecastReason .upsetCue,.diagfoot .upsetCue{
   display:flex;width:fit-content;max-width:100%;min-height:32px;gap:5px;
   margin:2px 0 -6px;padding:0;text-align:left;font-size:.875rem;line-height:1.35;
-  color:var(--emph);border-radius:4px;font-weight:700;
+  color:var(--attention);border-radius:4px;font-weight:700;
 }
-.diagfoot .upsetCue{color:var(--soft)}
 .upsetCue:focus-visible{outline-offset:1px}
 .upsetCue svg{width:16px;height:16px}
 .upsetCue:hover span,.upsetCue:focus-visible span{text-decoration:underline;text-underline-offset:3px}
