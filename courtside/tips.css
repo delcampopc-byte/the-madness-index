@@ -1,6 +1,5 @@
 /* Inline so the highlighted control, alternative routes and More remain usable. */
 #quickGuide {
-  --tip-orange:#ff9868;
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"label actions" "heading actions" "copy actions";
@@ -8,22 +7,22 @@
   align-items:center;
   margin:0 0 14px;
   padding:14px 18px;
-  background:#101a2b;
+  background:var(--scoreboard);
   color:#fff;
   border-radius:11px;
-  border-inline-start:4px solid #ff773e;
+  border-inline-start:4px solid var(--pool);
   text-align:left;
   scroll-margin-block:16px;
 }
-.dark #quickGuide {background:#1b2b44;box-shadow:0 0 0 1px #50647f}
-#quickGuide:focus-visible {outline:3px solid #0083ed;outline-offset:2px}
+.dark #quickGuide {box-shadow:0 0 0 1px var(--border)}
+#quickGuide:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
 #quickGuide .tipsLabel {
   grid-area:label;font:700 .69rem/1.4 Inter,sans-serif;
-  color:var(--tip-orange);text-transform:uppercase;letter-spacing:.1em;
+  color:var(--pool);text-transform:uppercase;letter-spacing:.1em;
 }
-#quickGuide .tipsLabel span {margin-left:.45em;border-left:1px solid #73849b;padding-left:.85em}
+#quickGuide .tipsLabel span {margin-left:.45em;border-left:1px solid #92829c;padding-left:.85em}
 #quickGuideTitle {grid-area:heading;font:italic 700 1.5rem/1.1 Barlow,sans-serif;text-transform:uppercase}
-#quickGuideCopy {grid-area:copy;color:#e2eaf5;font:400 .91rem/1.45 Inter,sans-serif;text-wrap:pretty}
+#quickGuideCopy {grid-area:copy;color:#eee7fa;font:400 .91rem/1.45 Inter,sans-serif;text-wrap:pretty}
 #quickGuide .tipsActions {grid-area:actions;display:flex;gap:6px;align-items:center}
 #quickGuide button {
   min-height:44px;min-width:44px;border-radius:7px;
@@ -31,13 +30,13 @@
 }
 #quickGuide button:focus-visible {outline:3px solid white;outline-offset:2px}
 #quickGuide .tipsSkip {color:white}
-#quickGuide .tipsNext {background:#ff773e;color:#101a2b}
+#quickGuide .tipsNext {background:var(--champagne);color:var(--violet)}
 #quickGuide .tipsNext svg {height:16px;width:16px}
 @media(hover:hover){
-  #quickGuide .tipsSkip:hover {background:#304360}
-  #quickGuide .tipsNext:hover {background:#ff9b6e}
+  #quickGuide .tipsSkip:hover {background:#493463}
+  #quickGuide .tipsNext:hover {background:var(--lit)}
 }
-button[data-guided]:not(:focus-visible) {outline:2px solid #f06528;outline-offset:2px}
+button[data-guided]:not(:focus-visible) {outline:2px solid var(--info);outline-offset:2px}
 .seasonPicker:has(#quickGuide)>p {display:none}
 .seasonPicker:has(#quickGuide) .impactComing {margin-block:10px 16px}
 .seasonPicker #quickGuide {margin:18px 0}

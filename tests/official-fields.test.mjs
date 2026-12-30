@@ -30,11 +30,9 @@ test('the selector, worker and official fields cover the same tournaments', () =
   assert.deepEqual(Object.keys(archive).map(Number).reverse(), seasons);
   const detail = read('detail.html');
   assert.doesNotMatch(detail, /type="file"|csvFile/);
-  const menu = [...detail.matchAll(/<option value="(data\/csvs\/[^"]+)"/g)].map(m => m[1]);
-  for (const y of vm.runInContext('Object.keys(MI_EXPANDED_BRACKETS)', app)) {
-    menu.push('data/csvs/mi_' + y + '_official.csv');
-  }
-  assert.deepEqual(menu.sort(), files.sort());
+  // detail.html now forwards bookmarks. The live year tiles are checked in check-mobile.py.
+  const expanded = Array.from(vm.runInContext('Object.keys(MI_EXPANDED_BRACKETS)', app), Number);
+  assert.deepEqual(expanded.sort(), seasons.filter(y => y >= 2027).sort());
   const worker = vm.createContext({ self: { registration: { scope: 'https://example.test/' }, addEventListener: noop }, URL });
   vm.runInContext(read('service-worker.js'), worker);
   const build = vm.runInContext('MI_BUILD', app);

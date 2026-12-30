@@ -1,16 +1,15 @@
 'use strict';
-// Apply the saved choice before the first view paints, even during an offline load.
+// Apply an explicit choice before first paint. A new or cleared profile starts in Night Game.
 const CourtsideTheme=(()=>{
-  const key='mi-courtside', system=matchMedia('(prefers-color-scheme: dark)');
+  const key='mi-courtside';
   let preference, draw;
   function read(){
     try{preference=localStorage.getItem(key)}catch{}
   }
   function apply(){
-    const dark=preference==='dark'||(preference!=='light'&&system.matches);
+    const dark=preference!=='light';
     document.body.classList.toggle('dark',dark);
     document.documentElement.style.colorScheme=dark?'dark':'light';
-    document.querySelector('meta[name="theme-color"]').content=dark?'#090f18':'#101a2b';
     draw?.(dark);
   }
   function toggle(){
@@ -20,7 +19,6 @@ const CourtsideTheme=(()=>{
   }
   read();
   apply();
-  system.addEventListener('change',apply);
   window.addEventListener('storage',e=>{if(e.key===key||e.key===null){read();apply()}});
   window.addEventListener('pageshow',e=>{if(e.persisted){read();apply()}});
   return {

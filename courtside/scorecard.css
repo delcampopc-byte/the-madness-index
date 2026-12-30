@@ -9,7 +9,7 @@
 .scActions button,.scInspect{color:var(--soft);padding-inline:10px;border-radius:8px}
 .scActions button:first-child{margin-right:auto;margin-left:-10px;color:var(--text)}
 .scActions button:last-child{border:1px solid var(--border);background:var(--surface)}
-.scActions button[aria-pressed=true]{color:var(--emph)}
+.scActions button[aria-pressed=true]{color:var(--info)}
 .scActions button:hover,.scInspect:hover,.scMark:hover,.scFold summary:hover{background:var(--subtle);color:var(--emph)}
 .scHero,.scPanel{min-width:0;overflow:hidden}
 .scView h1,.scView h2,.scNumber b,.scSide strong{font:700 1.65rem/1.05 Barlow;text-transform:uppercase;margin:0}
@@ -32,7 +32,7 @@
 .scScenario{margin:8px 0 0;background:var(--selected);padding:10px 16px;color:var(--emph);font-weight:700;border-radius:8px}
 .scSections{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 12px;border-bottom:1px solid var(--border)}
 .scSections button{padding:4px 12px;color:var(--soft);position:relative}
-.scSections button[aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--sl)}
+.scSections button[aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--highlight)}
 .scSections button:hover{color:var(--emph)}
 .scGrid{gap:16px;align-items:start}
 .scGrid>div{min-width:0;display:grid;gap:16px}
@@ -48,7 +48,7 @@
 .scTable thead th:nth-child(2){box-shadow:inset 0 -2px var(--left)}
 .scTable thead th:nth-child(3){box-shadow:inset 0 -2px var(--right)}
 .scTable small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
-.scTable .scTotal,.scTable .scTotal th{background:var(--selected);color:var(--emph);font-weight:700}
+.scTable .scTotal,.scTable .scTotal th{background:var(--selected);color:var(--highlight);font-weight:700}
 .scFold summary,.scMark{font-size:.875rem;color:var(--text);list-style:none;cursor:pointer;font-weight:700}
 .scFold summary{padding:6px 18px}
 .scFold[open] summary svg{transform:rotate(180deg)}
