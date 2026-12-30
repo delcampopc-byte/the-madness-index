@@ -26,6 +26,43 @@ def check_width(page):
     })"""), page.url
 
 
+def round_picker(page, origin):
+    def check_row(count):
+        expect(page.locator(".roundPick")).to_have_count(count)
+        page.evaluate("document.fonts.ready")
+        assert page.locator(".roundOptions").evaluate("""row => {
+          const buttons = [...row.querySelectorAll('.roundPick')];
+          const top = buttons[0].getBoundingClientRect().top;
+          return row.scrollWidth <= row.clientWidth + 1 && buttons.every(button => {
+            const box = button.getBoundingClientRect();
+            return Math.abs(box.top - top) < 1 && box.height >= 44 &&
+              button.scrollWidth <= button.clientWidth + 1;
+          });
+        }"""), (page.viewport_size, page.url)
+
+    def check_logos():
+        expect(page.locator(".arena .team")).to_have_count(2)
+        assert page.locator(".arena .team").evaluate_all("""teams => teams.every(team => {
+          const paper = getComputedStyle(team, '::after');
+          return paper.backgroundImage === 'none' && paper.backgroundColor === 'rgb(255, 255, 255)';
+        })""")
+
+    for pair, count in [("Michigan&b=Virginia", 2), ("Siena&b=Howard", 4), ("Florida&b=Alabama", 3)]:
+        page.goto(origin + "?year=2026&a=" + pair)
+        check_row(count)
+        expect(page.locator(".compare")).to_be_disabled()
+        page.locator('[data-act="sandbox"]').press("Enter")
+        expect(page.locator("#sandboxStage")).to_be_visible()
+        check_row(count)
+    check_logos()
+    page.locator('[data-act="chooseChamp"]').press("Enter")
+    expect(page.locator("#sandboxStage")).to_have_count(0)
+    check_row(3)
+    page.locator(".compare").press("Enter")
+    expect(page.locator(".channel")).to_have_count(5)
+    check_logos()
+
+
 def setup(page):
     expect(page.locator("#welcome")).to_be_visible()
     check_width(page)
@@ -674,6 +711,7 @@ def run(browser, origin, width, height):
         # Following a different opponent adds a log entry. Test clean links first.
         upset_paths(page, origin)
         equal_seeds(page, origin)
+        round_picker(page, origin)
         page.evaluate("localStorage.clear(); sessionStorage.clear()")
         page.goto(origin)
         if touch:
