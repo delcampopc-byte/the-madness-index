@@ -1,0 +1,78 @@
+name: Regression checks
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm test
+      - name: Check every comparison against the PR base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE_SHA:madness_index.js" > "$RUNNER_TEMP/reference.js"
+          npm run test:parity -- "$RUNNER_TEMP/reference.js"
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: python3 -m pip install -r scripts/requirements-test.txt
+      - run: python3 -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Exercise both themes on mobile and desktop
+        run: python3 scripts/check-browser.py --browser ${{ matrix.browser }}
+      - name: Audit accessibility, interactions, layout and offline recovery
+        if: matrix.browser == 'chromium'
+        run: |
+          python3 scripts/check-browser.py --axe
+          npm run test:browser
+          python3 scripts/check-recovery.py
+      - name: Compare performance and captures with the PR base
+        if: matrix.browser == 'chromium'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir "$RUNNER_TEMP/reference"
+          git archive "$BASE_SHA" | tar -x -C "$RUNNER_TEMP/reference"
+          python3 scripts/benchmark.py --compare "$RUNNER_TEMP/reference" --runs 5
+          python3 scripts/check-browser.py --compare "$RUNNER_TEMP/reference" --wide
+      - name: Keep changed captures for review
+        if: failure() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed-screens
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
