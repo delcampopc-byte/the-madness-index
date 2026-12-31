@@ -8,6 +8,7 @@ const UiHome=(()=>{
  });
  const draft=()=>{
    const old=read('miWorkflowState',{}), y=Number(String(old.dataset||'').match(/mi_(\d{4})_official/)?.[1]);
+   if (![old.teamA,old.teamB,old.round].every(value=>value==null || typeof value==='string')) return;
    if(!Courtside.years.includes(y)||!(old.teamA||old.teamB))return;
    return {year:y,a:old.teamA||'',b:old.teamB||'',round:old.round||'',sandbox:old.sandbox?'1':''};
  };
@@ -80,7 +81,7 @@ function createEntry(ctx){
      box.innerHTML=rows.map(s=>'<button class="schoolResult"><img loading="lazy" data-school="'+esc(s.name)+'" alt="" src="'+esc(s.brand.logo?.startsWith('https://a.espncdn.com/')?s.brand.logo:fallbackMark(s.name))+'"><b>'+esc(s.name)+'</b><small>'+s.years.length+' '+(s.years.length===1?'year':'years')+'</small>'+icon('next')+'</button>').join('')||'<p role="status">No matching school. Try a shorter name.</p>';
      box.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
        const row=rows[i];
-       modal(esc(row.name),'<p class="copy">Choose a year to start with '+esc(row.name)+' as your first team.</p>'+row.years.map(v=>'<button class="schoolYear"><b>'+v.y+'</b><span>Seed '+v.seed+' · '+esc(v.region)+'</span>'+icon('next')+'</button>').join(''),{kicker:'Tournament appearances',symbol:'calendar'});
+       modal(esc(row.name),'<p class="copy">Choose a year to start with '+esc(row.name)+' as your first team.</p>'+row.years.map(v=>'<button class="schoolYear"><b>'+v.y+'</b><span>Seed '+esc(v.seed)+' · '+esc(v.region)+'</span>'+icon('next')+'</button>').join(''),{kicker:'Tournament appearances',symbol:'calendar'});
        dlg.querySelectorAll('.schoolYear').forEach((el,j)=>el.onclick=()=>{const v=row.years[j];UiHome.saveDraft(v.y,v.name);location.assign('index.html?'+new URLSearchParams({year:v.y,a:v.name}))});
      });
    };

@@ -1,16 +1,11 @@
 <!doctype html>
 <html lang="en" data-courtside><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Compare men’s college basketball tournament teams, explore estimated win probabilities and try your own bracket picks with The Madness Index.">
 <title>The Madness Index | Choose a tournament</title>
-<script>
- const query=new URLSearchParams(location.search);
- if (query.get('view')==='scorecard'||location.hash.startsWith('#mi=')) location.replace('matchup.html'+location.search+location.hash);
- let entry=!query.has('year')&&!query.has('resume')&&!query.has('open');
- try{ if(sessionStorage.getItem('mi_entry_seen'))entry=false }catch{}
- if(query.has('intro')&&!query.has('year'))entry=true;
- if(entry)document.documentElement.dataset.entry='true';
-</script>
+<script src="courtside/entry.js?v=71"></script>
 <link rel="stylesheet" href="courtside/style.css?v=71">
 <link rel="stylesheet" href="courtside/night-game.css?v=71">
 <link rel="stylesheet" href="courtside/matchup.css?v=71">
@@ -20,11 +15,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#120a22">
 <link rel="stylesheet" href="courtside/compact.css?v=71">
 <link rel="stylesheet" href="courtside/home.css?v=71">
-<script>
- let installIntent=null;
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installIntent=event});
- window.addEventListener('appinstalled',()=>{installIntent=null;document.body.classList.add('installed')});
-</script><link rel="stylesheet" href="courtside/impact.css?v=71">
+<link rel="stylesheet" href="courtside/impact.css?v=71">
 <link rel="stylesheet" href="courtside/tips.css?v=71">
 <link rel="stylesheet" href="courtside/touch.css?v=71" media="(max-width: 960px)">
 </head>

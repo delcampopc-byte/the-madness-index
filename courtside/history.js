@@ -29,27 +29,13 @@ function miLoadLog() {
 
     const parsed = JSON.parse(raw);
 
-    if (Array.isArray(parsed)) {
-      return parsed
-        .filter(Boolean)
-        .sort((a, b) => (b.ts || 0) - (a.ts || 0))
-        .slice(0, MI_LOG_MAX_ENTRIES);
-    }
-
-    if (parsed && typeof parsed === "object") {
-      const vals = Object.values(parsed);
-
-      if (vals.length && typeof vals[0] === "object") {
-        return vals
-          .filter(Boolean)
-          .sort((a, b) => (b.ts || 0) - (a.ts || 0))
-          .slice(0, MI_LOG_MAX_ENTRIES);
-      }
-
-      return [parsed].filter(Boolean).slice(0, MI_LOG_MAX_ENTRIES);
-    }
-
-    return [];
+    // Older releases wrote a single record or a map keyed by log ID.
+    const records = Array.isArray(parsed) ? parsed :
+      typeof parsed?.teamA === 'string' ? [parsed] : Object.values(parsed ?? {});
+    return records
+      .filter(entry => typeof entry?.teamA === 'string' && typeof entry.teamB === 'string')
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      .slice(0, MI_LOG_MAX_ENTRIES);
   } catch (e) {
     return [];
   }

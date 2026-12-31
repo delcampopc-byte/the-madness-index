@@ -149,7 +149,8 @@ function recordPair(x,y,z,kind){
  miPushLogFromResult(result,kind==='sandbox');
 }
 function valid(s){
- if(!s||s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||!permitted(s.special,s.a,s.b,s.round??meeting(s.a,s.b))||(s.special==='playin'&&s.round!==undefined)||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
+ if (!s || (s.special !== undefined && typeof s.special !== 'string')) return false;
+ if(s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||!permitted(s.special,s.a,s.b,s.round??meeting(s.a,s.b))||(s.special==='playin'&&s.round!==undefined)||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
  return Object.entries(s.changes).every(([i,p])=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&+i<original.length&&validTeam(p))&&!branch(original,s.changes).dropped.length
 }
 function restore(s){special=s.special||'';a=s.a;b=s.b;follow=s.follow;r=s.round??meeting(a,b);changes=s.changes;tree=branch(original,changes).tree}
@@ -682,7 +683,8 @@ if(building&&!new URLSearchParams(location.search).has('year')){
 }else Courtside.load().then(start).catch(err=>{
  console.error(err);
  $('header').hidden=true;
- $('#main').innerHTML='<section class="panel recover"><h1>Matchup unavailable</h1><p></p><button class="solid" onclick="location.reload()">Retry</button> <a href="index.html">Return to setup</a></section>';
+ $('#main').innerHTML='<section class="panel recover"><h1>Matchup unavailable</h1><p></p><button class="solid">Retry</button> <a href="index.html">Return to setup</a></section>';
+ $('#main .recover button').addEventListener('click',()=>location.reload());
  $('#main p').textContent=err.message.startsWith('An exact tie')?err.message:'The field could not load. Saved picks are unchanged.';
 });
 })();

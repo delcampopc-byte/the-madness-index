@@ -30,7 +30,8 @@ for(const id of ['welcome','enter','main','modal'])assert.ok(home.includes('id="
 assert.ok(home.includes('data-home') && home.includes('courtside/home.js?v='+build));
 for(const page of bookmarks){
   assert.ok(!/styles2\.css|mobile\.css|preMatchupHub|madness_index\.js|miEvidenceToggle/.test(page));
-  const code=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.ok(page.includes('courtside/bookmark.js?v='+build));
+  const code=read('courtside/bookmark.js');
   for(const [search,hash,expected] of [
     ['','', 'index.html'],
     ['?year=2025&view=scorecard','', 'index.html?year=2025'],
@@ -60,14 +61,15 @@ for (const page of [home,match]) {
     assert.ok(fs.existsSync(path),path);
   }
 }
-const redirect = home.match(/<script>([\s\S]*?)<\/script>/)[1];
+assert.ok(home.includes('courtside/entry.js?v='+build));
+const redirect = read('courtside/entry.js');
 for(const [search,hash,expected] of [
   ['','',null],['?year=2026','',null],['?resume=1','',null],
   ['?view=scorecard&year=2025','#mi=test','matchup.html?view=scorecard&year=2025#mi=test'],
   ['?year=2025','#mi=test','matchup.html?year=2025#mi=test']
 ]) {
   let to=null;
-  vm.runInNewContext(redirect,{document:{documentElement:{dataset:{}}},URLSearchParams,location:{search,hash,replace:value=>to=value}});
+  vm.runInNewContext(redirect,{window:{addEventListener(){}},document:{documentElement:{dataset:{}}},URLSearchParams,location:{search,hash,replace:value=>to=value}});
   assert.equal(to,expected);
 }
 
@@ -114,7 +116,7 @@ async function checkOffline(){
     events.fetch({request:{url:scope+page+'?year=2025',method:'GET',mode:'navigate'},respondWith:p=>output=p});
     assert.equal(await output,scope+(page||'index.html'));
   }
-  for(const page of [home,match]){
+  for(const page of [home,match,...bookmarks]){
     for(const [,path] of page.matchAll(/(?:src|href)="([\w./-]+\?v=\d+)"/g))
       assert.ok(shell.has(scope+path),'Not cached '+path);
   }
