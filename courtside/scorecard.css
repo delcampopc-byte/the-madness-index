@@ -1,123 +1,531 @@
 /* Full scorecard uses the same Courtside palette, controls and page scroll. */
-.scView{overflow-wrap:anywhere;padding-bottom:24px}
-.scView button,.scFold summary{min-height:44px}
-.scView :focus-visible{outline-offset:-3px}
-.scActions,.scTitle,.scDecision,.scProfile>div,.scMark,.scFold summary{
-  display:flex;align-items:center;justify-content:space-between;gap:8px
+.scView {
+  overflow-wrap: anywhere;
+  padding-bottom: 24px;
 }
-.scActions{justify-content:flex-end;flex-wrap:wrap;gap:4px;min-height:56px}
-.scActions button,.scInspect{color:var(--soft);padding-inline:10px;border-radius:8px}
-.scActions button:first-child{margin-right:auto;margin-left:-10px;color:var(--text)}
-.scActions button:last-child{border:1px solid var(--border);background:var(--surface)}
-.scActions button[aria-pressed=true]{color:var(--info)}
-.scActions button:hover,.scInspect:hover,.scMark:hover,.scFold summary:hover{background:var(--subtle);color:var(--emph)}
-.scHero,.scPanel{min-width:0;overflow:hidden}
-.scView h1,.scView h2,.scNumber b,.scSide strong{font:700 1.65rem/1.05 Barlow;text-transform:uppercase;margin:0}
-.scTitle,.scDecision{padding:0 20px;min-height:46px;flex-wrap:wrap;gap:2px 12px}
-.scTitle{padding-block:9px;color:var(--soft);font-size:.875rem}
-.scTitle h1{color:var(--text)}
-.scTitle h1:focus{outline:none}
-.scDecision{font-size:1rem;background:var(--subtle)}
-.scDecision strong{color:var(--info)}
-.scDecision .scInspect{margin-right:-10px}
-.scTeams,.scGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.scTeams{background:#101a2b;color:white;gap:1px}
-.scSide{display:flex;align-items:center;gap:16px;padding:16px 22px;background:linear-gradient(100deg,var(--club) 32%,#101a2b)}
-.scSide:last-child{flex-direction:row-reverse;text-align:right;background:linear-gradient(-100deg,var(--club) 32%,#101a2b)}
-.scSide img,.scPanel .blockhead img{object-fit:contain;background:white;border-radius:50%;width:64px;height:64px;padding:8px}
-.scSide small{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.scSide strong{display:block;font-size:clamp(1.75rem,3vw,2.5rem);font-style:italic}
-.scNumber{flex:none;margin-left:auto;text-align:center}
-.scSide:last-child .scNumber{margin:0 auto 0 0}
-.scNumber b{display:block;font-size:2.75rem}
-.scScenario{margin:8px 0 0;background:var(--selected);padding:10px 16px;color:var(--emph);font-weight:700;border-radius:8px}
-.scSections{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 12px;border-bottom:1px solid var(--border)}
-.scSections button{padding:4px 12px;color:var(--soft);position:relative}
-.scSections button[aria-pressed=true]{color:var(--text);box-shadow:inset 0 -3px var(--highlight)}
-.scSections button:hover{color:var(--emph)}
-.scGrid{gap:16px;align-items:start}
-.scGrid>div{min-width:0;display:grid;gap:16px}
-.scPanel .blockhead{min-height:54px;padding-block:5px}
-.scPanel .blockhead img{width:34px;height:34px;padding:3px;border:1px solid var(--fine)}
-.scPanel .blockhead img+h2{margin-right:auto}
-.scPanel .blockhead .scInspect{margin-right:-8px}
-.scInspect svg,.scMark svg{width:16px;height:16px}
-.scTable,.scPanel .stats{table-layout:fixed;width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.3;margin:0;text-align:right}
-.scTable :is(td,th),.scPanel .stats :is(td,th){border-bottom:1px solid var(--fine);padding:11px 18px;text-align:right;vertical-align:middle;font-weight:700}
-.scTable th:first-child,.scPanel .stats th:first-child{text-align:left;width:42%;font-weight:400;color:var(--soft)}
-.scTable thead,.scPanel .stats thead{background:var(--subtle);font-size:.82rem}
-.scTable thead th:nth-child(2){box-shadow:inset 0 -2px var(--left)}
-.scTable thead th:nth-child(3){box-shadow:inset 0 -2px var(--right)}
-.scTable small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
-.scTable .scTotal,.scTable .scTotal th{background:var(--selected);color:var(--highlight);font-weight:700}
-.scFold summary,.scMark{font-size:.875rem;color:var(--text);list-style:none;cursor:pointer;font-weight:700}
-.scFold summary{padding:6px 18px}
-.scFold[open] summary svg{transform:rotate(180deg)}
-.scMark{width:100%;border-top:1px solid var(--fine);text-align:left}
-.scMark strong{margin-left:auto;color:var(--emph);font-size:.8rem}
-.sheetNote,.scProfile p,.scDictionary p{margin:0;line-height:1.55;color:var(--soft);font-size:.94rem;text-wrap:pretty}
-.sheetNote{padding:14px 18px}
-.scProfile{padding:16px 20px;border-top:1px solid var(--fine)}
-.scProfile h3{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:0 0 9px}
-.scProfile>div{flex-wrap:wrap;margin-bottom:6px}
-.scProfile strong{color:var(--emph)}
-.scStyle{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}
-.scDictionary label{display:block;font-size:.86rem;font-weight:700}
-.scDictionary input{display:block;background:var(--subtle);color:var(--text);border:1px solid var(--border);border-radius:8px;min-height:46px;width:100%;margin:6px 0;padding:10px 12px;font:400 1rem Inter,sans-serif}
-.scEntries section+section{border-top:1px solid var(--line);margin-top:14px}
-.scEntries h3{margin:14px 0 6px;font-size:1rem}
-@media(max-width:1050px){
-  .scStyle{grid-template-columns:minmax(0,1fr)}
-  .scSide{gap:10px;padding:14px}
-  .scSide img{width:50px;height:50px}
-  .scTable :is(td,th),.scPanel .stats :is(th,td){padding:10px}
+.scView button,
+.scFold summary {
+  min-height: var(--tap);
 }
-@media(max-width:820px){
-  .scGrid{grid-template-columns:minmax(0,1fr);gap:12px}
-  .scGrid>div{gap:12px}
-  .scSide{display:grid;grid-template-columns:auto 1fr;gap:8px}
-  .scSide:last-child{text-align:left}
-  .scSide .scNumber,.scSide:last-child .scNumber{display:flex;gap:6px;align-items:baseline;grid-column:1/-1;margin:0}
-  .scNumber b{font-size:2rem}
-  .scSide strong{font-size:1.5rem}
-  .scView h1,.scView h2{font-size:1.4rem}
-  .scSections{gap:0 4px;justify-content:space-between}
-  .scSections button{flex:1 0 auto;padding:4px 8px}
+.scView :focus-visible {
+  outline-offset: -3px;
 }
-@media(max-width:600px){
-  .scActions{min-height:50px;gap:0}
-  .scActions button{padding:0 6px;min-width:44px;gap:3px;font-size:.8rem}
-  .scActions button:first-child{margin-left:-5px}
-  .scActions button:not(:first-child):not(:last-child) svg,.scActions button:last-child span{display:none}
-  .scSide{display:flex;flex-direction:column;align-items:center;padding:12px 6px;gap:6px;text-align:center}
-  .scSide:last-child{flex-direction:column;text-align:center}
-  .scSide img{width:40px;height:40px;padding:5px}
-  .scSide small{font-size:.68rem}
-  .scSide .scNumber,.scSide:last-child .scNumber{margin-top:auto;flex-wrap:wrap;justify-content:center}
-  .scSide strong{font-size:1.42rem}
-  .scDecision,.scTitle{font-size:.875rem;padding-inline:12px}
-  .scDecision{padding-block:10px 2px;min-height:44px;column-gap:6px}
-  .scDecision .scInspect{font-size:.875rem;gap:3px;padding:0;margin:0}
-  .scTable,.scPanel .stats{font-size:.875rem}
-  .scTable :is(td,th),.scPanel .stats :is(th,td){padding:9px 7px}
-  .scTable small{font-size:.8rem}
-  .scSections button{padding:4px 5px;font-size:.875rem}
-  .scProfile,.sheetNote{padding:12px}
-  .scPanel .blockhead{padding-inline:10px}
+.scActions,
+.scTitle,
+.scDecision,
+.scProfile > div,
+.scMark,
+.scFold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-@media(max-width:380px){
-  .scActions button[data-act=editSetup] span{display:none}
-  .scView .scActions button[data-act=editSetup] svg{display:block}
+.scActions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 56px;
 }
-.scDownload{width:100%;min-height:44px;border-radius:8px;background:var(--subtle);color:var(--text);border:1px solid var(--border)}
+.scActions button,
+.scInspect {
+  color: var(--soft);
+  padding-inline: 10px;
+  border-radius: var(--button-radius);
+}
+.scActions button:first-child {
+  margin-right: auto;
+  margin-left: -10px;
+  color: var(--text);
+}
+.scActions button:last-child {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.scActions button[aria-pressed='true'] {
+  color: var(--info);
+}
+.scActions button:hover,
+.scInspect:hover,
+.scMark:hover,
+.scFold summary:hover {
+  background: var(--subtle);
+  color: var(--emph);
+}
+.scHero,
+.scPanel {
+  min-width: 0;
+  overflow: hidden;
+}
+.scView h1,
+.scView h2,
+.scNumber b,
+.scSide strong {
+  font: 700 1.65rem/1.05 Barlow;
+  text-transform: uppercase;
+  margin: 0;
+}
+.scTitle,
+.scDecision {
+  padding: 0 20px;
+  min-height: 46px;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.scTitle {
+  padding-block: 9px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.scTitle h1 {
+  color: var(--text);
+}
+.scTitle h1:focus {
+  outline: none;
+}
+.scDecision {
+  font-size: 1rem;
+  background: var(--subtle);
+}
+.scDecision strong {
+  color: var(--info);
+}
+.scDecision .scInspect {
+  margin-right: -10px;
+}
+.scTeams,
+.scGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.scTeams {
+  background: #101a2b;
+  color: white;
+  gap: 1px;
+}
+.scSide {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  background: linear-gradient(100deg, var(--club) 32%, #101a2b);
+}
+.scSide:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+  background: linear-gradient(-100deg, var(--club) 32%, #101a2b);
+}
+.scSide img,
+.scPanel .blockhead img {
+  object-fit: contain;
+  background: white;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+}
+.scSide small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.scSide strong {
+  display: block;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-style: italic;
+}
+.scNumber {
+  flex: none;
+  margin-left: auto;
+  text-align: center;
+}
+.scSide:last-child .scNumber {
+  margin: 0 auto 0 0;
+}
+.scNumber b {
+  display: block;
+  font-size: 2.75rem;
+}
+.scScenario {
+  margin: 8px 0 0;
+  background: var(--selected);
+  padding: 10px 16px;
+  color: var(--emph);
+  font-weight: 700;
+  border-radius: 8px;
+}
+.scSections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 2px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.scSections button {
+  padding: 4px 12px;
+  color: var(--soft);
+  position: relative;
+}
+.scSections button[aria-pressed='true'] {
+  color: var(--text);
+  box-shadow: inset 0 -3px var(--highlight);
+}
+.scSections button:hover {
+  color: var(--emph);
+}
+.scGrid {
+  gap: 16px;
+  align-items: start;
+}
+.scGrid > div {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.scPanel .blockhead {
+  min-height: 54px;
+  padding-block: 5px;
+}
+.scPanel .blockhead img {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--fine);
+}
+.scPanel .blockhead img + h2 {
+  margin-right: auto;
+}
+.scPanel .blockhead .scInspect {
+  margin-right: -8px;
+}
+.scInspect svg,
+.scMark svg {
+  width: 16px;
+  height: 16px;
+}
+.scTable,
+.scPanel .stats {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  margin: 0;
+  text-align: right;
+}
+.scTable :is(td, th),
+.scPanel .stats :is(td, th) {
+  border-bottom: 1px solid var(--fine);
+  padding: 11px 18px;
+  text-align: right;
+  vertical-align: middle;
+  font-weight: 700;
+}
+.scTable th:first-child,
+.scPanel .stats th:first-child {
+  text-align: left;
+  width: 42%;
+  font-weight: 400;
+  color: var(--soft);
+}
+.scTable thead,
+.scPanel .stats thead {
+  background: var(--subtle);
+  font-size: 0.82rem;
+}
+.scTable thead th:nth-child(2) {
+  box-shadow: inset 0 -2px var(--left);
+}
+.scTable thead th:nth-child(3) {
+  box-shadow: inset 0 -2px var(--right);
+}
+.scTable small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.scTable .scTotal,
+.scTable .scTotal th {
+  background: var(--selected);
+  color: var(--highlight);
+  font-weight: 700;
+}
+.scFold summary,
+.scMark {
+  font-size: 0.875rem;
+  color: var(--text);
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+.scFold summary {
+  padding: 6px 18px;
+}
+.scFold[open] summary svg {
+  transform: rotate(180deg);
+}
+.scMark {
+  width: 100%;
+  border-top: 1px solid var(--fine);
+  text-align: left;
+}
+.scMark strong {
+  margin-left: auto;
+  color: var(--emph);
+  font-size: 0.8rem;
+}
+.sheetNote,
+.scProfile p,
+.scDictionary p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--soft);
+  font-size: 0.94rem;
+  text-wrap: pretty;
+}
+.sheetNote {
+  padding: 14px 18px;
+}
+.scProfile {
+  padding: 16px 20px;
+  border-top: 1px solid var(--fine);
+}
+.scProfile h3 {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 0 0 9px;
+}
+.scProfile > div {
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.scProfile strong {
+  color: var(--emph);
+}
+.scStyle {
+  grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+}
+.scDictionary label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.scDictionary input {
+  display: block;
+  background: var(--subtle);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 46px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px 12px;
+  font:
+    400 1rem Inter,
+    sans-serif;
+}
+.scEntries section + section {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.scEntries h3 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+@media (max-width: 1050px) {
+  .scStyle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scSide {
+    gap: 10px;
+    padding: 14px;
+  }
+  .scSide img {
+    width: 50px;
+    height: 50px;
+  }
+  .scTable :is(td, th),
+  .scPanel .stats :is(th, td) {
+    padding: 10px;
+  }
+}
+@media (max-width: 820px) {
+  .scGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .scGrid > div {
+    gap: 12px;
+  }
+  .scSide {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .scSide:last-child {
+    text-align: left;
+  }
+  .scSide .scNumber,
+  .scSide:last-child .scNumber {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .scNumber b {
+    font-size: 2rem;
+  }
+  .scSide strong {
+    font-size: 1.5rem;
+  }
+  .scView h1,
+  .scView h2 {
+    font-size: 1.4rem;
+  }
+  .scSections {
+    gap: 0 4px;
+    justify-content: space-between;
+  }
+  .scSections button {
+    flex: 1 0 auto;
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 600px) {
+  .scActions {
+    min-height: 50px;
+    gap: 0;
+  }
+  .scActions button {
+    padding: 0 6px;
+    min-width: var(--tap);
+    gap: 3px;
+    font-size: 0.8rem;
+  }
+  .scActions button:first-child {
+    margin-left: -5px;
+  }
+  .scActions button:not(:first-child):not(:last-child) svg,
+  .scActions button:last-child span {
+    display: none;
+  }
+  .scSide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 6px;
+    gap: 6px;
+    text-align: center;
+  }
+  .scSide:last-child {
+    flex-direction: column;
+    text-align: center;
+  }
+  .scSide img {
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+  }
+  .scSide small {
+    font-size: 0.68rem;
+  }
+  .scSide .scNumber,
+  .scSide:last-child .scNumber {
+    margin-top: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .scSide strong {
+    font-size: 1.42rem;
+  }
+  .scDecision,
+  .scTitle {
+    font-size: 0.875rem;
+    padding-inline: 12px;
+  }
+  .scDecision {
+    padding-block: 10px 2px;
+    min-height: var(--tap);
+    column-gap: 6px;
+  }
+  .scDecision .scInspect {
+    font-size: 0.875rem;
+    gap: 3px;
+    padding: 0;
+    margin: 0;
+  }
+  .scTable,
+  .scPanel .stats {
+    font-size: 0.875rem;
+  }
+  .scTable :is(td, th),
+  .scPanel .stats :is(th, td) {
+    padding: 9px 7px;
+  }
+  .scTable small {
+    font-size: 0.8rem;
+  }
+  .scSections button {
+    padding: 4px 5px;
+    font-size: 0.875rem;
+  }
+  .scProfile,
+  .sheetNote {
+    padding: 12px;
+  }
+  .scPanel .blockhead {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .scActions button[data-act='editSetup'] span {
+    display: none;
+  }
+  .scView .scActions button[data-act='editSetup'] svg {
+    display: block;
+  }
+}
+.scDownload {
+  width: 100%;
+  min-height: var(--tap);
+  border-radius: 8px;
+  background: var(--subtle);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
 
 /* Numeric columns need enough room to keep signs, digits and units together. */
-.scPanel{container:scoreTable / inline-size}
-@container scoreTable (max-width:23rem){
-  .scTable th:first-child,.scPanel .stats th:first-child{width:38%}
-  .scTable,.scPanel .stats{font-size:min(.9rem,4.8cqw)}
-  .scTable :is(td,th),.scPanel .stats :is(td,th){padding-inline:6px}
-  .scTable small{font-size:min(.84rem,4.3cqw)}
-  .scPanel .blockhead{flex-wrap:wrap;padding-block:8px}
-  .scProfile,.sheetNote{padding:12px}
+.scPanel {
+  container: scoreTable / inline-size;
+}
+@container scoreTable (max-width:23rem) {
+  .scTable th:first-child,
+  .scPanel .stats th:first-child {
+    width: 38%;
+  }
+  .scTable,
+  .scPanel .stats {
+    font-size: min(0.9rem, 4.8cqw);
+  }
+  .scTable :is(td, th),
+  .scPanel .stats :is(td, th) {
+    padding-inline: 6px;
+  }
+  .scTable small {
+    font-size: min(0.84rem, 4.3cqw);
+  }
+  .scPanel .blockhead {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .scProfile,
+  .sheetNote {
+    padding: 12px;
+  }
 }

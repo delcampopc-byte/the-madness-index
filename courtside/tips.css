@@ -1,67 +1,161 @@
 /* Inline so the highlighted control, alternative routes and More remain usable. */
 #quickGuide {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-areas:"label actions" "heading actions" "copy actions";
-  gap:3px 20px;
-  align-items:center;
-  margin:0 0 14px;
-  padding:14px 18px;
-  background:var(--scoreboard);
-  color:#fff;
-  border-radius:11px;
-  border-inline-start:4px solid var(--pool);
-  text-align:left;
-  scroll-margin-block:16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'label actions' 'heading actions' 'copy actions';
+  gap: 3px 20px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  background: var(--scoreboard);
+  color: #fff;
+  border-radius: 11px;
+  border-inline-start: 4px solid var(--pool);
+  text-align: left;
+  scroll-margin-block: 16px;
 }
-.dark #quickGuide {box-shadow:0 0 0 1px var(--border)}
-#quickGuide:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
+.dark #quickGuide {
+  box-shadow: 0 0 0 1px var(--border);
+}
+#quickGuide:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 #quickGuide .tipsLabel {
-  grid-area:label;font:700 .69rem/1.4 Inter,sans-serif;
-  color:var(--pool);text-transform:uppercase;letter-spacing:.1em;
+  grid-area: label;
+  font:
+    700 0.69rem/1.4 Inter,
+    sans-serif;
+  color: var(--pool);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
-#quickGuide .tipsLabel span {margin-left:.45em;border-left:1px solid #92829c;padding-left:.85em}
-#quickGuideTitle {grid-area:heading;font:italic 700 1.5rem/1.1 Barlow,sans-serif;text-transform:uppercase}
-#quickGuideCopy {grid-area:copy;color:#eee7fa;font:400 .96rem/1.5 Inter,sans-serif;text-wrap:pretty}
-#quickGuide .tipsActions {grid-area:actions;display:flex;gap:6px;align-items:center}
+#quickGuide .tipsLabel span {
+  margin-left: 0.45em;
+  border-left: 1px solid #92829c;
+  padding-left: 0.85em;
+}
+#quickGuideTitle {
+  grid-area: heading;
+  font:
+    italic 700 1.5rem/1.1 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+}
+#quickGuideCopy {
+  grid-area: copy;
+  color: #eee7fa;
+  font:
+    400 0.96rem/1.5 Inter,
+    sans-serif;
+  text-wrap: pretty;
+}
+#quickGuide .tipsActions {
+  grid-area: actions;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
 #quickGuide button {
-  min-height:44px;min-width:44px;border-radius:7px;
-  font:700 .85rem/1.2 Inter,sans-serif;padding:6px 12px;white-space:nowrap;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  border-radius: 7px;
+  font:
+    700 0.85rem/1.2 Inter,
+    sans-serif;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
-#quickGuide button:focus-visible {outline:3px solid white;outline-offset:2px}
-#quickGuide .tipsSkip {color:white;border:1px solid #ffffff54}
-#quickGuide .tipsNext {background:var(--champagne);color:var(--violet)}
-#quickGuide .tipsNext svg {height:16px;width:16px}
-@media(hover:hover){
-  #quickGuide .tipsSkip:hover {background:#493463}
-  #quickGuide .tipsNext:hover {background:var(--lit)}
+#quickGuide button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
 }
-button[data-guided]:not(:focus-visible) {outline:2px solid var(--info);outline-offset:2px}
-.seasonPicker:has(#quickGuide)>p,
-#quickGuide[data-step=round] + .finalStep .roundContext {display:none}
-.seasonPicker #quickGuide {margin:18px 0}
-.board #quickGuide,.path #quickGuide {margin:12px 14px}
-#quickGuide[data-step=pick] {margin:12px 0}
-#quickGuide[data-step=path] {
-  grid-template-areas:"label actions" "heading heading" "copy copy";
-  padding:6px 12px 14px;gap:3px 6px;
+#quickGuide .tipsSkip {
+  color: white;
+  border: 1px solid #ffffff54;
 }
-@media(max-width:720px){
-  #quickGuide {
-    grid-template-areas:"label actions" "heading heading" "copy copy";
-    padding:4px 12px 13px;gap:2px 4px;margin-bottom:12px;
+#quickGuide .tipsNext {
+  background: var(--champagne);
+  color: var(--violet);
+}
+#quickGuide .tipsNext svg {
+  height: 16px;
+  width: 16px;
+}
+@media (hover: hover) {
+  #quickGuide .tipsSkip:hover {
+    background: #493463;
   }
-  #quickGuideTitle {font-size:1.3rem}
-  #quickGuideCopy {font-size:.94rem}
-  #quickGuide button {font-size:.8125rem;padding-inline:9px}
-  #quickGuide .tipsSkip {margin-right:-6px}
-  #quickGuide[data-step=pick] {grid-template-areas:"label actions" "heading heading" "copy copy" "next next"}
-  #quickGuide[data-step=pick] .tipsActions {display:contents}
-  #quickGuide[data-step=pick] .tipsSkip {grid-area:actions;justify-self:end}
-  #quickGuide[data-step=pick] .tipsNext {grid-area:next;margin-top:8px}
-  .seasonPicker #quickGuide {margin:12px 0}
+  #quickGuide .tipsNext:hover {
+    background: var(--lit);
+  }
 }
-@media(max-height:480px) and (min-width:600px){
-  #quickGuide:not([data-step=path]) {padding-block:8px}
-  .roundPick[data-guided] {scroll-margin-block-start:72px}
+button[data-guided]:not(:focus-visible) {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.seasonPicker:has(#quickGuide) > p,
+#quickGuide[data-step='round'] + .finalStep .roundContext {
+  display: none;
+}
+.seasonPicker #quickGuide {
+  margin: 18px 0;
+}
+.board #quickGuide,
+.path #quickGuide {
+  margin: 12px 14px;
+}
+#quickGuide[data-step='pick'] {
+  margin: 12px 0;
+}
+#quickGuide[data-step='path'] {
+  grid-template-areas: 'label actions' 'heading heading' 'copy copy';
+  padding: 6px 12px 14px;
+  gap: 3px 6px;
+}
+@media (max-width: 720px) {
+  #quickGuide {
+    grid-template-areas: 'label actions' 'heading heading' 'copy copy';
+    padding: 4px 12px 13px;
+    gap: 2px 4px;
+    margin-bottom: 12px;
+  }
+  #quickGuideTitle {
+    font-size: 1.3rem;
+  }
+  #quickGuideCopy {
+    font-size: 0.94rem;
+  }
+  #quickGuide button {
+    font-size: 0.8125rem;
+    padding-inline: 9px;
+  }
+  #quickGuide .tipsSkip {
+    margin-right: -6px;
+  }
+  #quickGuide[data-step='pick'] {
+    grid-template-areas: 'label actions' 'heading heading' 'copy copy' 'next next';
+  }
+  #quickGuide[data-step='pick'] .tipsActions {
+    display: contents;
+  }
+  #quickGuide[data-step='pick'] .tipsSkip {
+    grid-area: actions;
+    justify-self: end;
+  }
+  #quickGuide[data-step='pick'] .tipsNext {
+    grid-area: next;
+    margin-top: 8px;
+  }
+  .seasonPicker #quickGuide {
+    margin: 12px 0;
+  }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  #quickGuide:not([data-step='path']) {
+    padding-block: 8px;
+  }
+  .roundPick[data-guided] {
+    scroll-margin-block-start: 72px;
+  }
 }

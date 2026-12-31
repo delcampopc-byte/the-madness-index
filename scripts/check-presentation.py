@@ -5,18 +5,10 @@ Use a same-origin frame for the width sweep. The interaction suites use full
 browser viewports for touch events, rotation, scrolling and keyboard space.
 """
 import argparse
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
-from pathlib import Path
-from threading import Thread
+from browser_server import serve
 
 from playwright.sync_api import sync_playwright
-
-
-class Handler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
 
 
 WIDTHS = [280, 320, 350, 360, 375, 390, 393, 412, 430, 480, 540, 600, 660, 720,
@@ -104,12 +96,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all-widths", action="store_true")
     args = parser.parse_args()
-    handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve() as origin, sync_playwright() as pw:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
-            check(chromium, f"http://127.0.0.1:{server.server_port}/", args.all_widths)
+            check(chromium, origin, args.all_widths)
         finally:
             chromium.close()
-            server.shutdown()

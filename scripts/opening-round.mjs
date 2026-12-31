@@ -5,7 +5,8 @@ import { fieldContext, read } from './official-field.mjs';
 
 export function tournament(year) {
   const app = fieldContext(year, JSON.parse(read('data/metadata/seed_displacement_benchmarks.json')));
-  for (const path of ['courtside/field.js', 'courtside/model.js']) {
+  Object.assign(app, { URLSearchParams, location: {search: '?year=' + year} });
+  for (const path of ['courtside/branding.js', 'courtside/field.js', 'courtside/model.js']) {
     vm.runInContext(read(path), app, {filename: path});
   }
   const courtside = vm.runInContext('Courtside', app);

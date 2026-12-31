@@ -1,0 +1,193 @@
+"""Browser smoke tests with optional axe scans and same-browser comparisons."""
+import argparse
+import os
+from pathlib import Path
+from browser_server import ROOT, serve
+from playwright.sync_api import sync_playwright, expect
+
+PATH = 'matchup.html?year=2026&a=Virginia&b=Iowa%20State&round=S16'
+
+
+def walkthrough(browser, origin, width, height, theme, capture, axe):
+    context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=width <= 960,
+                                  reduced_motion='reduce', service_workers='block')
+    context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    context.add_init_script(f"""
+      localStorage.setItem('mi.quickGuide', 'done');
+      localStorage.setItem('mi-courtside', '{theme}');
+      window.policyErrors = [];
+      document.addEventListener('securitypolicyviolation', e => policyErrors.push(e.violatedDirective));
+    """)
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    errors, shots = [], {}
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    loc = page.locator
+
+    def act(action):
+        loc(f'[data-act="{action}"]:visible').first.click()
+
+    def check(name):
+        page.mouse.move(1, 1)
+        if name == 'findYears':
+            expect(loc('.schoolResult').first).to_be_visible()
+        page.evaluate('document.fonts.ready')
+        page.evaluate("""async () => {
+          // Wait for visible lazy artwork too. Failed remote marks are replaced
+          // asynchronously by the app's inline SVGs, including in the archive.
+          const visible = [...document.images].filter(i => {
+            const box = i.getBoundingClientRect();
+            return i.offsetWidth && (i.loading !== 'lazy' || (box.bottom > 0 && box.top < innerHeight));
+          });
+          await Promise.all(visible.map(async i => {
+            const source = i.src;
+            await i.decode().catch(() => {});
+            if (source !== i.src) await i.decode().catch(() => {});
+          }));
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        }""")
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), name
+        assert not page.evaluate('window.policyErrors'), (name, page.evaluate('window.policyErrors'))
+        if capture:
+            # Only release labels are expected to differ between the two trees.
+            page.evaluate(r"""() => {
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (/Build \d+/.test(node.data)) node.data = node.data.replace(/Build \d+/g, 'Build 70');
+              }
+            }""")
+            shots[name] = page.screenshot(full_page=True, animations='disabled', caret='hide')
+        else:
+            shots[name] = None
+        if axe:
+            if not page.evaluate('!!window.axe'):
+                page.evaluate(axe)
+            violations = page.evaluate("""async () => (await axe.run()).violations.map(v =>
+              [v.id, v.nodes.map(n => n.target).slice(0,4)])""")
+            if violations:
+                errors.append((name, violations))
+
+    def modal(action):
+        act(action)
+        expect(loc('dialog')).to_be_visible()
+        check(action)
+        page.keyboard.press('Escape')
+        expect(loc('dialog')).to_be_hidden()
+
+    try:
+        page.goto(origin + '?intro')
+        expect(loc('#welcome')).to_be_visible()
+        check('welcome')
+        act('enter')
+        check('archive')
+        modal('findYears')
+        page.goto(origin + '?year=2026&a=Siena&b=Howard')
+        loc('.roundPick').first.wait_for()
+        check('rounds')
+        modal('pick0')
+        act('fold')
+        check('leaders')
+        page.goto(origin + PATH)
+        expect(loc('.forecastWinner')).to_contain_text('Iowa State')
+        expect(loc('.forecastPct b')).to_have_text('52.1%')
+        check('forecast')
+        for action in ['bracket', 'math', 'guide', 'share']:
+            modal(action)
+        act('try')
+        check('preview')
+        act('apply')
+        expect(loc('.status')).to_contain_text('You picked Virginia')
+        act('save')
+        modal('saved')
+        act('undo')
+        expect(loc('.status')).to_have_count(0)
+        act('explain0')
+        check('detail')
+        act('scorecard')
+        expect(loc('.scTable').first).to_be_visible()
+        check('scorecard')
+        modal('glossary')
+        for tab in ['Profiles', 'Résumé', 'Style']:
+            loc('.scSections button').filter(has_text=tab).click()
+            check(tab)
+        page.goto(origin + 'matchup.html?year=2023&a=Purdue&b=Fairleigh%20Dickinson&round=R64')
+        expect(loc('.forecastWinner')).to_contain_text('Purdue')
+        check('long-name')
+        modal('upset')
+        assert not errors, (width, theme, errors)
+        return shots
+    finally:
+        context.close()
+
+
+def equivalent(before, after):
+    """Allow only sparse, near-identical rasterization of translucent edges."""
+    from io import BytesIO
+    from PIL import Image, ImageChops
+
+    left = Image.open(BytesIO(before)).convert('RGB')
+    right = Image.open(BytesIO(after)).convert('RGB')
+    if left.size != right.size:
+        return False
+    red, green, blue = ImageChops.difference(left, right).split()
+    delta = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+    changed = sum(delta.histogram()[1:])
+    return delta.getextrema()[1] <= 8 and changed <= left.width * left.height * 0.0005
+
+
+def run(browser, args):
+    # Compare the builds on the same host with the same fonts and browser version.
+    axe = (ROOT / 'node_modules/axe-core/axe.min.js').read_text() if args.axe else None
+    sizes = [(390, 844), (1440, 900)]
+    if args.wide:
+        sizes += [(320, 568), (768, 1024), (844, 390)]
+    failures, count, raster = [], 0, 0
+    with serve(ROOT) as origin:
+        for width, height in sizes:
+            for theme in ['dark', 'light']:
+                label = f'{args.browser}-{width}-{theme}'
+                if args.compare:
+                    with serve(args.compare.resolve()) as base:
+                        expected = walkthrough(browser, base, width, height, theme, True, None)
+                actual = walkthrough(browser, origin, width, height, theme, bool(args.compare), axe)
+                if args.compare:
+                    for state, image in actual.items():
+                        if image == expected[state]:
+                            continue
+                        if equivalent(expected[state], image):
+                            raster += 1
+                            continue
+                        directory = ROOT / 'test-results' / label
+                        directory.mkdir(parents=True, exist_ok=True)
+                        (directory / f'{state}-before.png').write_bytes(expected[state])
+                        (directory / f'{state}-after.png').write_bytes(image)
+                        failures.append(f'{label}/{state}')
+                count += len(actual)
+                print(label, len(actual), 'states', flush=True)
+    if args.compare:
+        print(f'{count - len(failures) - raster} identical, {raster} within raster tolerance')
+    assert not failures, ('Changed captures in test-results', failures)
+    print(f'{count} states passed')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--browser', choices=['chromium', 'webkit', 'firefox'], default='chromium')
+    parser.add_argument('--axe', action='store_true', help='Run axe-core on the candidate in each state')
+    parser.add_argument('--wide', action='store_true', help='Include narrow, tablet and landscape sizes')
+    parser.add_argument('--compare', type=Path, help='Directory with a known-good checkout')
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        path = os.getenv('CHROMIUM_PATH') if args.browser == 'chromium' else None
+        # Partial tile redraws can give the same inline SVG different edge
+        # colors. Use consistent software rendering only for Chromium diffs.
+        flags = []
+        if args.compare and args.browser == 'chromium':
+            flags = ['--disable-gpu', '--disable-partial-raster', '--force-color-profile=srgb',
+                     '--disable-skia-runtime-opts']
+        browser = getattr(pw, args.browser).launch(executable_path=path, args=flags)
+        try:
+            run(browser, args)
+        finally:
+            browser.close()

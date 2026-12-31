@@ -2,12 +2,10 @@
 import csv
 import json
 import os
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from subprocess import check_output
-from threading import Thread
 
+from browser_server import QuietHandler, serve
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -24,9 +22,7 @@ engine = (root / 'madness_index.js').read_text().replace(
     "const MI_EXPANDED_BRACKETS = Object.freeze({2027:{regions:'WEMS'},")
 
 
-class Handler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+class Handler(QuietHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0]
@@ -199,7 +195,12 @@ def run(browser, origin, w, h):
             finally:
                 fresh.close()
             page.evaluate('navigator.serviceWorker.ready.then(() => true)')
-            page.wait_for_function('!!navigator.serviceWorker.controller')
+            page.evaluate('''async () => {
+                if (!navigator.serviceWorker.controller) {
+                    await new Promise(resolve => navigator.serviceWorker.addEventListener(
+                        'controllerchange', resolve, {once: true}));
+                }
+            }''')
             ctx.set_offline(True)
             page.reload()
             expect(loc('.impactNotice')).to_be_visible()
@@ -215,12 +216,10 @@ def run(browser, origin, w, h):
 
 
 if __name__ == '__main__':
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler,directory=str(root))) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve(root, Handler) as origin, sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
             for w,h in [(390,844),(1440,900),(320,568),(844,390),(768,1024),(430,932)]:
-                run(browser,f'http://127.0.0.1:{server.server_port}/',w,h)
+                run(browser,origin,w,h)
         finally:
             browser.close()
-            server.shutdown()

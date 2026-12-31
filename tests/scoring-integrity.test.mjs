@@ -97,7 +97,6 @@ for (const file of readdirSync(new URL('data/csvs/', root))) {
   if (!year) continue;
   test(year + ' swaps preserve team scores and winner', () => {
     const { app, teams } = field(Number(year), benchmarks);
-    app.window.MI_COPY = copy;
     for (const [i, a] of teams.entries()) {
       for (const b of teams.slice(i + 1)) {
         const label = year + ' ' + a.name + ' / ' + b.name;
@@ -227,8 +226,20 @@ test('profile marks handle decimal cutoffs and both severities have matching exp
   }
 });
 
+// Historical snapshot and narrative contracts are still tested, without loading
+// retired browser code in the engine, field tools or production pages.
+function presentationField(...args) {
+  const data = field(...args);
+  Object.assign(data.app, {window: {}, document: {getElementById: () => null}});
+  for (const file of ['courtside/branding.js', 'courtside/format.js', 'courtside/history.js',
+                      'tests/fixtures/legacy-forecast.js']) {
+    vm.runInContext(read(file), data.app, {filename: file});
+  }
+  return data;
+}
+
 test('shares, logs and verdicts agree at exact ties, tiny gaps and every lean boundary', () => {
-  const { app, teams: [a, b] } = field(2026, benchmarks);
+  const { app, teams: [a, b] } = presentationField(2026, benchmarks);
   app.window.MI_COPY = copy;
   const clone = { ...a, name: b.name };
   for (const [left, right] of [[a, clone], [clone, a]]) {
@@ -253,7 +264,7 @@ test('shares, logs and verdicts agree at exact ties, tiny gaps and every lean bo
 });
 
 test('the same named teams receive the same channel narratives in either slot', () => {
-  const { app, teams } = field(2026, benchmarks);
+  const { app, teams } = presentationField(2026, benchmarks);
   app.window.MI_COPY = copy;
   const node = () => ({
     children: [], dataset: {}, classList: { add() {} },
@@ -279,7 +290,7 @@ test('the same named teams receive the same channel narratives in either slot', 
 });
 
 test('the release notes and model guide describe only the active forecast', () => {
-  const { app } = field(2026);
+  const { app } = presentationField(2026);
   const build = vm.runInContext('MI_BUILD', app);
   assert.deepEqual(copy.patch_notes.items.map(entry => entry.build), ['Build ' + build]);
   assert(copy.patch_notes.badge.endsWith('(Build ' + build + ')'));
@@ -295,7 +306,7 @@ test('the release notes and model guide describe only the active forecast', () =
 });
 
 test('verdict, card backs and sharing follow the model even when diagnostics disagree', () => {
-  const { app, teams } = field(2026, benchmarks);
+  const { app, teams } = presentationField(2026, benchmarks);
   app.window.MI_COPY = copy;
   const [a, b] = teams;
   const ab = app.miEvaluatePair(a, b, 'R64');
@@ -321,7 +332,7 @@ test('verdict, card backs and sharing follow the model even when diagnostics dis
 });
 
 test('saved pairings display fresh scores only with a matching field', () => {
-  const { app, teams: [a, b] } = field(2026);
+  const { app, teams: [a, b] } = presentationField(2026);
   const match = app.miEvaluatePair(a, b, 'R64');
   const saved = Object.freeze({ teamA:a.name, teamB:b.name, season:2026, miA:999, miB:-999 });
   const current = app.miLogForecast(saved);

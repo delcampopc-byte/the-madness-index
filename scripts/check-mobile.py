@@ -3,18 +3,10 @@
 Run python3 -m pip install playwright and python3 -m playwright install chromium
 once, then python3 scripts/check-mobile.py. Set CHROMIUM_PATH for a system browser.
 """
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
-from pathlib import Path
-from threading import Thread
+from browser_server import serve
 
 from playwright.sync_api import expect, sync_playwright
-
-
-class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
 
 
 def check_width(page):
@@ -915,13 +907,10 @@ def run(browser, origin, width, height):
 
 
 if __name__ == "__main__":
-    handler = partial(QuietHandler, directory=str(Path(__file__).resolve().parents[1]))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve() as origin, sync_playwright() as pw:
         chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
             for size in [(1440, 900), (844, 390), (768, 1024), (320, 568), (390, 844), (430, 932)]:
-                run(chromium, f"http://127.0.0.1:{server.server_port}/", *size)
+                run(chromium, origin, *size)
         finally:
             chromium.close()
-            server.shutdown()
