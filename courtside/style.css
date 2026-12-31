@@ -1054,9 +1054,6 @@ select {
   .body {
     padding: 15px;
   }
-  .panel {
-    border-radius: 10px;
-  }
   .body .gridline {
     font-size: 0.875rem;
   }
