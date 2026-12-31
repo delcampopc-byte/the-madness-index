@@ -2,7 +2,7 @@
    Keep the navigation and actions that change picks readable at a glance. */
 .wideText, svg:has(>.touchPath)>path:first-child{display:none}
 svg>.touchPath{display:inline}
-:root{--tap:44px;--tool-radius:10px}
+
 .top .tools button:not(.share){
   background:#ffffff09;border:1px solid #d5baf038;border-radius:var(--tool-radius);
 }
@@ -52,7 +52,7 @@ svg>.touchPath{display:inline}
 .blockhead [data-act=follow]{max-width:55%;background:var(--subtle);overflow-wrap:anywhere}
 .blockhead [data-act=follow] span{min-width:0}
 .scView .scSections{gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:3px;margin:10px 0 12px}
-.scView .scSections button{flex:1 0 auto;min-width:var(--tap);border-radius:8px;padding:4px 6px}
+.scView .scSections button{flex:1 0 auto;min-width:var(--tap);border-radius:var(--button-radius);padding:4px 6px}
 .scView .scSections button[aria-pressed=true]{box-shadow:none;background:var(--choice);color:var(--emph);font-weight:700}
 .scView .scSections button[aria-pressed=true]::after{
   content:"";position:absolute;bottom:3px;left:36%;right:36%;height:3px;border-radius:3px;background:currentColor

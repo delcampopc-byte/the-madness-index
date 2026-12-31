@@ -25,7 +25,7 @@
 #quickGuideCopy {grid-area:copy;color:#eee7fa;font:400 .96rem/1.5 Inter,sans-serif;text-wrap:pretty}
 #quickGuide .tipsActions {grid-area:actions;display:flex;gap:6px;align-items:center}
 #quickGuide button {
-  min-height:44px;min-width:44px;border-radius:7px;
+  min-height:var(--tap);min-width:var(--tap);border-radius:7px;
   font:700 .85rem/1.2 Inter,sans-serif;padding:6px 12px;white-space:nowrap;
 }
 #quickGuide button:focus-visible {outline:3px solid white;outline-offset:2px}

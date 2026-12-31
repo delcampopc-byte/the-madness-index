@@ -6,10 +6,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outlin
 body :is(.cta,.solid,.compare,.yearTile.newest,.round[aria-pressed=true]):focus-visible{outline:2px solid var(--btntext);outline-offset:-5px}
 .top .tools .share:focus-visible{outline:2px solid var(--violet);outline-offset:-5px}
 nav button{gap:8px}nav svg,.tools svg{width:18px;height:18px}
-header .tools button{border:1px solid #d5baf04d;border-radius:8px}.top .tools .share{background:var(--champagne);color:var(--violet)}.top .tools .share:hover:not(:disabled){background:var(--lit);color:var(--violet)}
+header .tools button{border:1px solid #d5baf04d;border-radius:var(--button-radius)}.top .tools .share{background:var(--champagne);color:var(--violet)}.top .tools .share:hover:not(:disabled){background:var(--lit);color:var(--violet)}
 header .tools button:hover:not(:disabled){color:white;background:#432f60}
 .brand:focus-visible,nav button:focus-visible,.tools button:focus-visible{outline-color:var(--pool)}
-.context button,.path .cap button,.foot button,.mathTrigger{padding:0 10px;border-radius:8px}
+.context button,.path .cap button,.foot button,.mathTrigger{padding:0 10px;border-radius:var(--button-radius)}
 .context .crumb{margin-left:-10px}.actions{gap:10px}.actions [data-act=save],.actions [data-act=undo],.actions [data-act=reset]{padding:0 12px;background:var(--surface);border:1px solid var(--line)}
 .path .cap button,.channels .cap .mathTrigger{margin-right:-6px}.path .cap button:hover,.mathTrigger:hover,.context button:hover,.foot button:hover,.summary button:hover,.savedRow button:hover,.followChoice:hover,.teamOption:hover:not(:disabled),.gameCard:hover,.pickSide:hover{background:var(--subtle);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
 .team .seed{border:1px solid #ffffff55;background:#0c193654;padding:3px 8px;border-radius:5px;gap:7px}
@@ -21,19 +21,15 @@ header .tools button:hover:not(:disabled){color:white;background:#432f60}
 .pick{text-align:left;justify-content:start}.pick .label{display:flex;gap:5px;align-items:center}.pick .label svg{width:15px;height:15px}
 .pick small{display:block;color:var(--emph);margin-top:4px;font-weight:700;font-size:.84rem}
 .summary .pick strong{margin-top:1px}
-.channel .metricName small{display:block;font-weight:400;color:var(--muted);font-size:.83rem;line-height:1.3;margin-top:3px}
-.channel:hover .metricName,.channel[aria-expanded=true] .metricName{color:var(--emph)}
 .channel svg{background:var(--subtle);border-radius:50%;width:22px;height:22px;padding:3px}
 .channel[aria-expanded=true] svg,.route.selected svg{color:var(--route)}
-.channel[aria-expanded=true]{box-shadow:inset 3px 0 var(--route)}
-.channel+.detail{box-shadow:inset 3px 0 var(--route)}
-.metrics .metric{gap:3px}.metric .label{text-decoration:none}.metric .label:after{content:'›';font-size:1.05em;margin-left:5px}
+.channel[aria-expanded=true],.channel+.detail{box-shadow:inset 3px 0 var(--route)}.metric .label{text-decoration:none}.metric .label:after{content:'›';font-size:1.05em;margin-left:5px}
 .metric:hover .label{color:var(--emph)}
 body :is(.cta,.solid,.primary){background:var(--btn);color:var(--btntext)}
 body :is(.cta,.solid,.primary):hover:not(:disabled){background:var(--hover);color:var(--btntext)}
-.cta svg{width:21px;height:21px}.cta,.solid,.quiet,.danger{min-height:46px;border-radius:8px}
+.cta svg{width:21px;height:21px}.cta,.solid,.quiet,.danger{min-height:46px;border-radius:var(--button-radius)}
 #toast:not(:empty){display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;box-shadow:0 4px 18px #09152c26;font-size:.925rem;pointer-events:auto}
-#toast button{min-width:44px;color:inherit}
+#toast button{min-width:var(--tap);color:inherit}
 #toast>svg{color:var(--pool)}
 .dark #toast>svg{color:#006961}
 #hint{border-radius:6px}
@@ -44,13 +40,13 @@ dialog::backdrop{background:#090511ad;backdrop-filter:blur(4px)}
 dialog[data-kind=bracket]{width:min(740px,calc(100vw - 32px))}
 dialog[data-kind=picker],dialog[data-kind=calculation]{width:min(596px,calc(100vw - 32px))}
 #modal{display:flex;flex-direction:column;max-height:min(89dvh,855px)}
-.sheetHead,.sheetFoot{display:flex;align-items:center;flex:none;gap:12px}
-.sheetHead{padding:16px var(--pad);background:var(--scoreboard);color:white;border-bottom:2px solid var(--champagne);position:relative}
-.sheetHead>div{text-wrap:pretty;overflow-wrap:anywhere}
+.sheetHead,.sheetFoot{display:flex;align-items:center;flex:none}
+.sheetHead{gap:12px;padding:16px var(--pad);background:var(--scoreboard);color:white;border-bottom:2px solid var(--champagne);position:relative}
+.sheetHead>div{min-width:0;text-wrap:pretty;overflow-wrap:anywhere}
 .sheetHead h2{font-size:min(1.86rem,36px);letter-spacing:.01em;margin-top:2px;overflow-wrap:anywhere}
 .eyebrow,.listHead,#gamesTitle,.beforeAfter small,.miniBoard small,.gameCardHeader{font-weight:700;font-size:.75rem;line-height:1.4;letter-spacing:.085em;text-transform:uppercase;color:var(--muted)}
-.sheetHead .eyebrow{color:var(--champagne)}.sheetHead>div{min-width:0}
-.sheetHead .symbol,.circle{display:grid;place-items:center;width:44px;height:44px;min-width:44px;border-radius:10px}
+.sheetHead .eyebrow{color:var(--champagne)}
+.sheetHead .symbol,.circle{display:grid;place-items:center;width:var(--tap);height:var(--tap);min-width:var(--tap);border-radius:var(--tool-radius)}
 .sheetHead .symbol{background:#ffffff0e;border:1px solid #ffffff21;color:var(--pool)}
 .symbol svg{width:23px;height:23px}
 .sheetHead .circle{border:1px solid #ffffff36;color:#fff}.sheetHead .circle:last-child{margin-left:auto}.sheetHead .circle:hover:not(:disabled){background:#ffffff23;color:#fff}
@@ -68,7 +64,7 @@ dialog[data-kind=picker],dialog[data-kind=calculation]{width:min(596px,calc(100v
 .dialogBody .copy:not(:first-child){margin-top:16px}
 .dialogBody .copy:not(:last-child){margin-bottom:16px}
 .dialogBody small{color:var(--muted)}
-.dialogBody .gridline,.ledgerRow,.scoreList>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.dialogBody .gridline,.scoreList>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.94rem}
 .dialogBody .gridline b{text-align:right}
 .teamID{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;font-weight:400}
 .teamID b,.teamID small{display:block;line-height:1.35}.teamID b{font-size:1rem;overflow-wrap:anywhere}.teamID small{font-size:.86rem;margin-top:2px}
@@ -82,7 +78,7 @@ dialog[data-kind=picker],dialog[data-kind=calculation]{width:min(596px,calc(100v
 .rules .gridline{flex-wrap:wrap;gap:3px 12px}
 .rules .gridline b{margin-left:auto;flex-shrink:1;min-width:0;overflow-wrap:anywhere}
 .dialogBody :not(.folds)+.folds{margin-top:10px}
-.evidence .folds{margin-bottom:10px}.evidence .folds summary{font-size:.91rem;min-height:44px}
+.evidence .folds{margin-bottom:10px}.evidence .folds summary{font-size:.91rem;min-height:var(--tap)}
 .segments{padding:4px;background:var(--subtle);border:1px solid var(--line);display:flex;gap:3px;border-radius:11px;margin-bottom:16px}
 .segments button{flex:1;min-width:0;border-radius:7px;color:var(--soft);font-weight:700}
 .segments button[aria-pressed=true],.segments button[aria-pressed=true]:hover{background:var(--btn);color:var(--btntext);box-shadow:0 1px 4px #08132817}
@@ -95,14 +91,9 @@ dialog[data-kind=picker],dialog[data-kind=calculation]{width:min(596px,calc(100v
 .miniBoard strong,.volHero strong,.resultBox strong{font:700 1.64rem/1.15 Barlow;text-transform:uppercase;display:block;overflow-wrap:anywhere;margin:1px 0 3px}
 .miniBoard span span{font-size:.9rem;font-weight:700}
 .miniBoard img,.resultBox img{width:45px;height:45px}
-.miniBoard+.ledgerRow,.resultBox+.ledgerRow,.resultBox+.miniBoard{margin-top:12px}
+.resultBox+.miniBoard{margin-top:12px}
 .resultBox{align-items:flex-start}.resultBox p,.volHero p{color:var(--soft);font-size:.95rem;line-height:1.46}
 .resultBox img{margin-top:6px}
-.ledgerRow{display:grid;grid-template-columns:1fr 34% 74px;align-items:center}
-.ledgerRow b{text-align:right;white-space:nowrap}.ledgerRow .sideName{display:flex;align-items:center;gap:8px;font-size:.87rem;color:var(--muted)}
-.sideName img{width:22px;height:22px;object-fit:contain}
-.ledgerRow.total{font-weight:700;border-bottom:1px solid var(--border)}
-.ledgerRow.total b{color:var(--emph)}
 .volHero .gauge{width:128px;height:80px}
 .volScale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:24px 0 18px;text-align:center;font-size:.87rem}
 .volScale span{padding:9px 0;border-top:6px solid #5d819f}
@@ -183,9 +174,9 @@ dialog[data-kind=picker] .dialogBody{display:flex;flex-direction:column;overflow
  .summary .pick small{font-size:.78rem}.summary .pick .label{letter-spacing:.4px}
  .context .crumb{margin-left:0;padding:0}.context .actions button{padding:0 7px}.actions{gap:5px}
  .team .seed{font-size:.75rem;padding:2px 6px}
- .channel{min-height:76px;gap:7px}.channel .metricName small{font-size:.81rem}
+ .channel{min-height:76px;gap:7px}
  .channel svg{width:18px;height:18px;padding:2px}.tools .share span{display:none}
- header .tools button,header .tools .share{min-width:44px;background:none;border:0;color:white}
+ header .tools button,header .tools .share{min-width:var(--tap);background:none;border:0;color:white}
  header .tools{gap:0}
  .metric .label:after{display:none}
  .path .cap button,.channels .cap .mathTrigger{padding-inline:6px;margin-right:-4px}
@@ -210,11 +201,10 @@ dialog[data-kind=picker] .dialogBody{display:flex;flex-direction:column;overflow
  .teamSearch{gap:8px}
  .teamSearch .find{padding-inline:10px}
  .teamOption{padding-inline:4px}
- [data-kind=picker] .pickSide{min-height:44px;align-items:center;padding:6px 8px}
+ [data-kind=picker] .pickSide{min-height:var(--tap);align-items:center;padding:6px 8px}
  [data-kind=picker] .pickSide :is(img,small,svg){display:none}
  .miniBoard img{width:31px;height:31px}.miniBoard strong,.resultBox strong{font-size:1.35rem}
  .miniBoard span span{font-size:.81rem}
- .ledgerRow{grid-template-columns:1fr 30% 56px;gap:6px;font-size:.875rem}.ledgerRow .sideName{font-size:.8rem;gap:5px}
  .resultBox img{width:33px;height:33px}.resultBox{padding:12px}.resultBox .eyebrow{letter-spacing:.05em}
  .volHero .gauge{width:95px;height:65px}.volHero{gap:12px;padding:12px}
  .volScale,.volScale small{font-size:.76rem}
@@ -235,24 +225,17 @@ dialog[data-kind=picker] .dialogBody{display:flex;flex-direction:column;overflow
  .miniBoard,.selectPair,.beforeAfter{gap:7px}
  .selectPair .pickSide{justify-content:center}
  .miniBoard img{width:30px;height:30px}.miniBoard strong{font-size:1.35rem}
- .ledgerRow .sideName img{display:none}
  .summary .pick .label svg{display:none}
  .summary .pick strong{font-size:1.32rem}
  .summary .vol .gauge{width:57px}
  .summary{gap:3px;padding-inline:8px}
  .context .crumb{font-size:.79rem}
  nav button{font-size:.82rem}
- .channel .metricName small{font-size:.77rem}
  .channel .edge span{overflow-wrap:anywhere}
- .channel .metricName{overflow-wrap:anywhere}
 }
 @media(max-height:570px){#modal{max-height:96dvh}.sheetHead{padding-block:6px}.sheetHead h2{font-size:1.4rem}.sheetFoot{padding-block:6px}.dialogBody{padding-block:12px}}
-
-.keyline{display:flex;justify-content:space-between;gap:12px;font-size:.875rem;font-weight:700;line-height:1.3;margin:14px 0 0;color:var(--soft)}
-.keyline span{display:flex;align-items:center;gap:6px}
-.keyline b{font-size:1.12rem}
 @media(max-width:720px){.top{gap:0}.team .seed{padding:2px 5px}.channel{min-height:72px}}
-@media(max-width:420px){.ledgerRow{font-size:.84rem}.sheetFoot .solid{min-width:76px}.sheetFoot .quiet{padding-inline:10px}.keyline{font-size:.81rem}}
+@media(max-width:420px){.sheetFoot .solid{min-width:76px}.sheetFoot .quiet{padding-inline:10px}}
 @media(max-width:660px) and (min-height:560px){
   dialog[data-kind=bracket] .dialogBody{display:flex;flex-direction:column;overflow:hidden}
   dialog[data-kind=bracket] .dialogBody>*:not(#games){flex-shrink:0}
@@ -271,11 +254,6 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 .dialogBody .resultBox{align-items:center;padding:11px 14px}
 .resultBox img{margin:0}
 .resultBox strong{margin:0 0 2px}
-.keyline{margin:10px 0 4px}
-.segments+.keyline{margin-top:0}
-.ledgerRow{padding:6px 0;line-height:1.28}
-.ledgerRow .sideName{overflow-wrap:anywhere}
-.ledgerRow:last-of-type{border-bottom:0}
 .scoreList{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .scoreList>div{padding:14px 0}
 .scoreList>div>b{white-space:nowrap}
@@ -297,10 +275,9 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
  .dialogBody .segments{margin-bottom:9px;padding:3px}
  .dialogBody .segments button{min-height:38px}
  .dialogBody .folds summary{min-height:42px;padding-block:6px}
- .dialogBody :not(.folds)+.folds,.keyline,.resultBox+.miniBoard{margin-top:7px}
+ .dialogBody :not(.folds)+.folds,.resultBox+.miniBoard{margin-top:7px}
  .dialogBody .resultBox,.dialogBody .volHero{padding:8px 12px}
  .dialogBody .gridline,.changeStep{padding-block:6px}
- .ledgerRow{padding-block:4px}
  .beforeAfter>div,.miniBoard>div{padding:8px}
  .sharePreview,.caption,.listHead{margin-top:8px}
  .volScale{margin-block:12px}
@@ -312,12 +289,10 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
  #modal{max-height:calc(100dvh - 12px)}
  .scoreList{display:block}
  .scoreList>div{padding:8px 0}
- .ledgerRow{grid-template-columns:minmax(0,1fr) minmax(0,34%) 63px}
- .keyline{gap:8px;overflow-wrap:anywhere}
 
 
- .dialogBody .segments button{min-height:44px}
- .dialogBody .folds summary{min-height:44px}
+ .dialogBody .segments button{min-height:var(--tap)}
+ .dialogBody .folds summary{min-height:var(--tap)}
 }
 @media(max-width:390px){
  .volScale{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
@@ -328,58 +303,6 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 }
 /* Present the model result as the conclusion of the two inputs. */
 .channels{container-type:inline-size}
-.metrics{grid-template-columns:1fr 1fr minmax(296px,1.85fr);padding:14px var(--gutter) 10px;gap:0}
-.metrics .metric{min-width:0;justify-content:center}
-.metrics .metric:not(.finalPick){padding-block:7px}
-.metrics .metric.finalPick{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;min-height:78px;padding:10px 12px;border-radius:10px;border:1px solid #664786;border-left:5px solid var(--champagne);background:var(--scoreboard);color:white}
-.metrics .metric.finalPick:hover{background:#432f60}
-.metrics .metric.finalPick:focus-visible{outline-color:var(--pool)}
-.metric.finalPick img{width:42px;height:42px;padding:4px;object-fit:contain;border-radius:8px;background:white}
-.finalPick .verdict{min-width:0}
-.metrics .finalPick .label{display:block;min-height:0;color:var(--lit);letter-spacing:.08em;font-size:.75rem}
-.finalPick .label:after{display:none}
-.finalPick strong{display:block;font:700 1.6rem/1.04 Barlow;text-transform:uppercase;overflow-wrap:anywhere;margin-top:3px}
-.metrics .metric.finalPick b{margin:0 0 0 auto;color:white;white-space:nowrap;font:700 2.14rem/1 Barlow}
-.finalPick small{font:700 .79rem Inter;color:#e8dff2}
-.finalPick svg{width:16px;flex:none;color:var(--champagne)}
-.metrics .finalLead{margin-left:auto;text-align:right;flex:none}
-.metrics .metric.finalPick .finalLead b{font-size:1.88rem;line-height:1.04;margin-top:3px}
-.metrics .metric.finalPick .verdict strong{font-size:1.68rem;line-height:1.04}
-.metrics .shiftTile small{font-size:.76rem;color:var(--muted)}
-.metrics .metric.shiftTile{gap:4px}
-.channels .metrics{padding-block:12px}
-.scoreStory{display:flex;align-items:baseline;gap:9px;text-align:left;padding:11px var(--gutter) 12px;background:var(--subtle);border-top:1px solid var(--line);color:var(--soft);font-size:.9rem;line-height:1.45;text-wrap:pretty}
-.scoreStory strong{color:var(--text)}
-.scoreStory svg{width:18px;height:18px;flex-shrink:0;align-self:flex-start;color:var(--route)}
-@container(max-width:615px){
- .metrics .metric.finalPick .verdict strong{font-size:1.5rem}
- .metrics .finalPick .label{font-size:.71rem;letter-spacing:.055em}
- .metrics .metric.finalPick .finalLead b{font-size:1.65rem}
- .scoreStory{font-size:.875rem;padding-block:10px;gap:7px}
- .channels .metrics{padding-block:6px 10px}
-}
-@container(max-width:355px){
- .metrics .finalPick .label{font-size:.655rem;letter-spacing:.035em}
- .metrics .metric.finalPick .finalLead b{font-size:1.5rem}
- .metrics .metric.finalPick .verdict strong{font-size:1.32rem}
- .scoreStory svg{display:none}
-}
-.legend{line-height:1.38;gap:10px;padding-block:8px}
-.legend span:first-child:has(i){display:grid;grid-template-columns:auto 1fr;align-items:center}
-.legend span:last-child{white-space:nowrap}
-@container (max-width:615px){
- .metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:6px 10px;row-gap:6px}
- .metrics .metric.finalPick{grid-column:1/-1;min-height:68px;padding:9px 10px;gap:8px}
- .metrics .metric .label{min-height:0}
- .metrics .metric.finalPick b{font-size:1.96rem}
- .finalPick strong{font-size:1.44rem}
-}
-@container (max-width:355px){
- .metric.finalPick img{width:32px;height:32px}
- .metrics .metric.finalPick{gap:6px;padding-inline:8px}
- .metrics .metric.finalPick b{font-size:1.75rem}
- .finalPick svg{width:12px}
-}
 .scoreList>div:first-child{padding-right:16px;border-right:1px solid var(--line)}
 .dialogBody .resultBox:not(:has(p)) .eyebrow{display:block}
 .dialogBody .resultBox:not(:has(p)) strong{margin:0}
@@ -393,8 +316,6 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
  .scoreList>div:first-child{padding-right:0;border-right:0}
 }
 @media(max-width:390px) and (max-height:660px){
- .ledgerRow .sideName{font-size:.765rem}
- .ledgerRow{grid-template-columns:minmax(0,1fr) minmax(0,30%) 54px;gap:4px;padding-block:4px}
  .dialogBody .resultBox strong{font-size:1.22rem}
  .dialogBody .resultBox img{width:28px;height:28px}
  .changeStep .teamID{flex-direction:row}
@@ -405,11 +326,9 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 }
 
 /* Equal weight for the starting values. Only Delta names the model pick. */
-.metrics .metric.baselineTile{gap:6px}
 .starts{display:grid;gap:4px;width:min(94%,159px);text-align:left;font-size:.875rem;font-weight:400;color:var(--soft)}
 .starts>span{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .starts>span>span{overflow-wrap:anywhere}
-.metrics .starts b{margin:0;font-size:.95rem;color:var(--text)}
 .scoreList .teamID{flex-direction:row;align-items:center}
 .scoreList>div>b{font:700 1.66rem/1.1 Barlow}
 .deltaResult{display:flex;align-items:center;gap:14px;background:var(--scoreboard);border-left:5px solid var(--champagne);border-radius:10px;color:white;padding:16px 20px}
@@ -420,7 +339,6 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 .deltaResult b small{font:700 .938rem Inter;color:#e8dff2}
 @container(max-width:400px){
  .starts{font-size:.8rem;width:98%}
- .metrics .starts b{font-size:.84rem}
 }
 @media(max-width:480px){
  .deltaResult{gap:9px;padding:12px 10px}
@@ -438,7 +356,7 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 .menuLine>span{flex:1}
 .menuLine small{display:block;margin-top:3px;color:var(--muted);font-size:.82rem;line-height:1.35;font-weight:400}
 .yearGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.yearGrid button{border:1px solid var(--line);border-radius:6px;min-height:44px}
+.yearGrid button{border:1px solid var(--line);border-radius:6px;min-height:var(--tap)}
 .yearGrid button[aria-pressed=true]{background:var(--btn);color:var(--btntext)}
 .recover{padding:24px;margin-top:32px}
 .recover a{color:inherit;margin-left:10px}
@@ -447,7 +365,7 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
  .top nav button svg{display:none}
 }
 @media(max-width:720px){
- .top,.top nav{gap:0}.top nav button{width:24%;font-size:.84rem;min-height:44px}
+ .top,.top nav{gap:0}.top nav button{width:24%;font-size:.84rem;min-height:var(--tap)}
  .top .brand img{width:min(47vw,205px)}
 }
 @media(max-width:385px){
@@ -504,7 +422,7 @@ dialog:is([data-kind=volatility],[data-kind=calculation],[data-kind=share],[data
 header{container:siteHeader / inline-size}
 .top{min-height:62px;height:auto}
 .top nav{align-self:stretch;height:auto}
-.top nav button,.top .tools button{min-height:44px;min-width:44px}
+.top nav button,.top .tools button{min-height:var(--tap);min-width:var(--tap)}
 .top nav button{height:auto;align-self:stretch}
 @container siteHeader (max-width:65rem){
   .top{gap:16px}

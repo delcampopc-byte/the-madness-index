@@ -1,5 +1,6 @@
 /* Night Game. The scoreboard, masthead and app icon keep the same identity in both modes. */
 :root{
+  --tap:44px;--tool-radius:10px;--button-radius:8px;--panel-radius:12px;
   --violet:#120a22;
   --champagne:#cfba97;
   --espresso:#22190a;

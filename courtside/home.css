@@ -27,10 +27,10 @@ html[data-entry] #welcome{display:flex!important}
 .launchButtons svg{flex:none}
 
 .launchButtons{display:flex;justify-content:center;align-items:stretch;gap:14px}
-.launchButtons .install{min-height:54px;padding:0 23px;gap:10px;border:1px solid #cfba97a6;border-radius:8px;color:#ebdbc1;font-size:1rem;font-weight:700}
+.launchButtons .install{min-height:54px;padding:0 23px;gap:10px;border:1px solid #cfba97a6;border-radius:var(--button-radius);color:#ebdbc1;font-size:1rem;font-weight:700}
 .launchButtons .install svg{width:20px;height:20px;stroke-width:2;color:var(--pool)}
 .launchButtons .install:hover:not(:disabled){background:#392855;color:white;border-color:var(--lit)}
-#enter,.compare{background:var(--btn);color:var(--btntext);min-height:54px;border-radius:8px;font-size:1rem;gap:13px;padding:0 23px;font-weight:700}
+#enter,.compare{background:var(--btn);color:var(--btntext);min-height:54px;border-radius:var(--button-radius);font-size:1rem;gap:13px;padding:0 23px;font-weight:700}
 .compare:hover:not(:disabled){background:var(--hover);color:var(--btntext)}
 #enter{background:var(--champagne);color:var(--violet)}
 #enter:hover{background:var(--lit);color:var(--violet)}
@@ -59,7 +59,7 @@ html[data-entry] #welcome{display:flex!important}
 @media(max-height:430px){
   .introContent h1,.introContent h1 span{display:inline;font-size:min(10vw,13svh)}
   .introContent p{margin:7px 0 0}
-  .launchButtons #enter,.launchButtons .install{min-height:44px}
+  .launchButtons #enter,.launchButtons .install{min-height:var(--tap)}
   .introContent{padding-block:8px}
   .scoreLights{margin-bottom:10px}
   .introPitch{margin:8px auto 12px;max-width:62ch}
@@ -91,7 +91,7 @@ html[data-entry] #welcome{display:flex!important}
 .seasonPicker .impactComing{margin:20px 0 16px;text-wrap:pretty}
 .seasonPicker .foot{flex-wrap:wrap}
 .seasonPicker .findYears,.seasonPicker .resume,.draftHead button{
-  min-height:46px;padding:8px 16px;border:1px solid var(--border);border-radius:10px;
+  min-height:46px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--tool-radius);
   background:var(--surface);color:var(--text);line-height:1.35;overflow-wrap:anywhere
 }
 .seasonPicker .resume,.draftHead button{background:var(--subtle);color:var(--emph)}
@@ -129,7 +129,7 @@ html[data-entry] #welcome{display:flex!important}
 }
 .leadTeam:hover:not(:disabled),.leadLabel:hover:not(:disabled),.firstGame:hover:not(:disabled){background:var(--subtle);color:var(--emph)}
 .leadLabel svg,.yearButton svg{color:var(--muted);width:16px}
-body.dark .leadTeam img,body.dark .underBoard img{background:white;padding:3px;border-radius:5px}
+body.dark .leadTeam img{background:white;padding:3px;border-radius:5px}
 .setupContext{gap:15px;min-height:65px}
 .yearButton{font-size:1rem}.yearButton svg:first-child{width:19px}
 .fieldSize{font-size:.875rem;color:var(--muted);border-left:1px solid var(--border);padding-left:15px}
@@ -246,10 +246,10 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .roundContext{color:var(--soft);font-size:.94rem;line-height:1.42;margin:0 0 12px;text-wrap:pretty}
 .finalStep{align-items:flex-end}
 .roundTitle{min-height:52px}
-@media(max-width:1110px){.roundTitle{min-height:44px}}
+@media(max-width:1110px){.roundTitle{min-height:var(--tap)}}
 @media(min-width:961px){
  .setupContext .smallActions{gap:8px}
- .setupContext button{border:1px solid var(--border);background:var(--surface);padding-inline:12px;border-radius:8px}
+ .setupContext button{border:1px solid var(--border);background:var(--surface);padding-inline:12px;border-radius:var(--button-radius)}
  .setupContext button:hover{background:var(--choice);border-color:var(--route)}
  .setupContext .yearButton svg{color:var(--accent)}
 }
@@ -302,7 +302,7 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 @media(min-width:1111px){.roundTitle{flex:none}}
 @media(max-width:720px){
  .setupContext:has([data-act=undoHome]) .yearButton{font-size:.85rem}
- .smallActions button{white-space:nowrap;min-width:44px}
+ .smallActions button{white-space:nowrap;min-width:var(--tap)}
 }
 @media(max-width:380px){
  .yearButton .tournamentWord{display:none}
@@ -316,9 +316,9 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 
 /* Allow for device cutouts and system bars in either orientation. */
 #welcome{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100dvh}
-.launchButtons button,.introFoot button,.roundTitle button,.smallActions button,.draftHead button,.fold,.suggested button{min-height:44px}
+.launchButtons button,.introFoot button,.roundTitle button,.smallActions button,.draftHead button,.fold,.suggested button{min-height:var(--tap)}
 .sandboxStage{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.8rem;color:var(--soft);text-align:left}
-.sandboxStage select{flex:1;min-width:0;max-width:max(240px,50%);margin:0;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--surface);font:1rem Inter,sans-serif;min-height:44px;padding:0 8px}
+.sandboxStage select{flex:1;min-width:0;max-width:max(240px,50%);margin:0;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--surface);font:1rem Inter,sans-serif;min-height:var(--tap);padding:0 8px}
 
 
 /* The usable space depends on text size as well as device width. */
@@ -341,7 +341,7 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .build{container:setup / inline-size}
 @container setup (max-width:66rem){
  .finalStep{flex-wrap:wrap}
- .roundTitle{width:100%;min-height:44px}
+ .roundTitle{width:100%;min-height:var(--tap)}
 }
 @container setup (max-width:40rem){
  .finalStep{display:block}

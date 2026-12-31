@@ -6,25 +6,23 @@ body.dark .pick img,body.dark .route img,body.dark .path img,body.dark dialog im
 body.dark .gauge text{fill:var(--text)}
 body.dark .gauge tspan{fill:var(--muted)}
 .status{color:var(--emph);background:var(--choice)}
-body.dark .crumb svg,body.dark .listBtn svg,body.dark .route svg,body.dark .channel svg{color:var(--muted)}
-body.dark .listBtn:disabled{background:var(--subtle);color:var(--muted)}
-body.dark .evidence,body.dark .detail,body.dark .legend,body.dark .names{background:var(--subtle)}
-body.dark .legend i{background:var(--route)}
+body.dark .crumb svg,body.dark .route svg,body.dark .channel svg{color:var(--muted)}
+body.dark .evidence,body.dark .detail,body.dark .names{background:var(--subtle)}
 body.dark .board{border:1px solid var(--line)}
 .actions button.isSaved{color:var(--info)}
 body.dark .cap button:hover{color:var(--accent)}
 body.dark #toast{background:#f0e8ff;color:var(--violet)}
-.panel,dialog,.modalhead,input,textarea{background:var(--surface);color:var(--text)}
-.panel{border-radius:12px}
-button,.modalhead button,.tools button{min-height:44px}
-.tools{gap:6px}.tools button,.modalhead button{min-width:44px}
+.panel,dialog,input,textarea{background:var(--surface);color:var(--text)}
+
+button,.tools button{min-height:var(--tap)}
+.tools{gap:6px}.tools button{min-width:var(--tap)}
 .tools .share{margin-left:10px}
 .tools button:not(.share){border-radius:6px}
 .tools button:hover{background:#ffffff13;color:#fff}
 .top{height:62px}.brand{font-size:1.72rem}.brand img{width:43px}
 .context{min-height:56px}.crumb{gap:8px}
 .actions button{color:var(--text);padding:0 3px}
-.actions button[data-act=save]{min-width:44px}.actions button:hover{color:var(--accent)}
+.actions button[data-act=save]{min-width:var(--tap)}.actions button:hover{color:var(--accent)}
 .team,.team.b{min-height:164px;padding-block:20px}
 .crest{height:118px}
 .school{font-style:italic;letter-spacing:-.02em;margin:3px 0 6px}
@@ -39,14 +37,13 @@ button,.modalhead button,.tools button{min-height:44px}
 .grid{margin-top:16px;gap:16px;grid-template-columns:minmax(0,1.84fr) minmax(350px,1fr)}
 .cap,.path .cap{padding:6px var(--gutter);min-height:56px}.cap h2{font-size:1.66rem}.cap button{color:var(--soft)}
 .path .cap button{color:var(--text)}.cap button:hover{color:var(--accent)}
-.names,.legend{font-size:.875rem;font-weight:400;min-height:36px;height:auto;padding-block:6px;background:var(--subtle);color:var(--muted)}
+.names{font-size:.875rem;font-weight:400;min-height:36px;height:auto;padding-block:6px;background:var(--subtle);color:var(--muted)}
 .names,.channel{grid-template-columns: minmax(150px,25%) minmax(100px,1fr) minmax(104px,17%) 16px;gap:14px;padding-inline:var(--gutter)}
 .names>span:last-child{text-align:right}.names .row{justify-content:space-between;color:var(--soft)}
 .names b{font-size:.875rem;font-weight:700;overflow-wrap:anywhere}
 .names b:first-child:before{box-shadow:inset 0 0 0 1px var(--lstroke)}
 .names b:last-child:after{box-shadow:inset 0 0 0 1px var(--rstroke)}
 .channel{min-height:58px;padding-block:7px;border-bottom:1px solid var(--line);font-size:1rem;font-weight:400}
-.channel.major .metricName{font-weight:700}
 .channel .track{width:100%;height:11px;margin:0;border-radius:2px;background-color:var(--track)}
 .channel .track:after{height:23px;top:-6px;width:1px;background:#8998a9}
 .channel .bar{border-radius:2px;transition:width 220ms cubic-bezier(.2,.75,.25,1)}
@@ -56,8 +53,8 @@ button,.modalhead button,.tools button{min-height:44px}
 .channel .edge b{font-size:1rem;color:var(--text);font-weight:700}
 .channel svg{transition:transform .15s ease}
 .channel[aria-expanded=true]{background:var(--subtle);color:var(--emph);border-bottom-color:transparent}
-.channel:hover,.metric:hover,.route:not(.selected):hover,.listBtn:hover{background:var(--subtle)}
-.channel:focus-visible,.metric:focus-visible,.route:focus-visible,.listBtn:focus-visible{outline-offset:-3px}
+.channel:hover,.metric:hover,.route:not(.selected):hover{background:var(--subtle)}
+.channel:focus-visible,.metric:focus-visible,.route:focus-visible{outline-offset:-3px}
 .detail{padding:0;overflow:hidden;background:var(--subtle)}
 .evidence{padding:2px var(--gutter) 14px;border-bottom:1px solid var(--border);line-height:1.52}
 .evidence>p:first-child{max-width:71ch}.evidence .raw{font-size:.875rem;color:var(--muted)}
@@ -65,15 +62,10 @@ button,.modalhead button,.tools button{min-height:44px}
 .stats th,.stats td{border-top:1px solid var(--line);text-align:right;padding:7px 0 7px 6px;overflow-wrap:anywhere}
 .stats th[scope=row]{font-weight:400}.stats th:first-child{text-align:left;width:49%;padding-left:0}
 .stats thead{font-size:.875rem;color:var(--soft)}.stats tr:last-child td,.stats tr:last-child th{border-bottom:1px solid var(--line)}
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;padding:12px 0 9px}
-.metrics .metric{flex-direction:column;gap:3px;padding:2px 4px;justify-content:flex-start;line-height:1.18}
 .metric+.metric{border-left:1px solid var(--line)}
 .metric b{font-size:1.28rem;margin:0}.metric .label{font-size:.8125rem;letter-spacing:.4px}.metric .toward{font-size:.875rem;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
-.metrics .metric:last-child b{color:var(--emph)}
 .channels .center{font-size:.8125rem;font-weight:400;margin:0 6px 12px;letter-spacing:0}
-.legend{padding-left:var(--gutter);padding-right:calc(var(--gutter) + 23px)}
-.legend i{margin:0 10px 2px 2px;background:var(--route)}
-.route{min-height:44px;grid-template-columns:91px 24px minmax(0,1fr) auto 16px;gap:8px;padding:4px var(--gutter);font-size:.9375rem}
+.route{min-height:var(--tap);grid-template-columns:91px 24px minmax(0,1fr) auto 16px;gap:8px;padding:4px var(--gutter);font-size:.9375rem}
 .route b{font-weight:400;font-size:.875rem}
 .route.selected{color:var(--text);background:var(--choice);box-shadow:inset 3px 0 var(--route)}.route.selected b{font-weight:700}
 .route .stage{padding-left:20px;position:relative;font-size:.875rem;align-self:stretch;display:flex;align-items:center}
@@ -89,8 +81,6 @@ button,.modalhead button,.tools button{min-height:44px}
 #hint.visible{opacity:1}
 dialog{border:1px solid var(--border)}
 dialog::backdrop{background:#070f1fa3}
-.modalhead{padding-block:8px}
-.meterIntro{display:flex;align-items:center;gap:16px;font:700 1.75rem Barlow;text-transform:uppercase;margin-bottom:12px}
 .body details{border-top:1px solid var(--line);margin-top:12px}.body details+details{margin-top:0}
 .body summary{line-height:1.4;padding:12px 0;min-height:46px}
 #rounds{position:relative;display:grid;grid-template-columns:repeat(var(--round-count,6),1fr);border-radius:8px;isolation:isolate;background:var(--subtle);box-shadow:inset 0 0 0 1px var(--border);margin:16px 0 12px;touch-action:pan-y;user-select:none}
@@ -125,7 +115,7 @@ dialog::backdrop{background:#070f1fa3}
 @media(max-width:720px){
  body{--gutter:14px}
  .wrap{width:calc(100% - 28px)}.top{height:auto;gap:0}.brand{min-height:50px;font-size:1.48rem}.brand img{width:36px}
- nav button{min-height:44px}.tools button,.tools .share{min-width:44px;min-height:44px}
+ nav button{min-height:var(--tap)}.tools button,.tools .share{min-width:var(--tap);min-height:var(--tap)}
  .tools .share{border:0;font-size:0;gap:0;margin:0;padding:0}.tools .share svg{width:20px;height:20px}
  .context{min-height:50px;gap:2px}.context .crumb{gap:4px;font-size:.875rem;justify-content:flex-start}.actions{gap:8px}
  .arena .team{min-height:96px;padding:10px 6% 10px 4%;gap:4%}
@@ -137,7 +127,7 @@ dialog::backdrop{background:#070f1fa3}
  .summary p{grid-area:2/1/3/3;border:0;padding:0;font-size:1rem;line-height:1.4}
  .vol .label,.pick .label{font-size:.75rem;letter-spacing:.6px}
  .vol strong,.pick strong{font-size:1.5rem}
- .gauge{width:74px;height:49px}.vol{gap:8px}.meterIntro .gauge{width:100px;height:60px}
+ .gauge{width:74px;height:49px}.vol{gap:8px}
  .grid{margin-top:12px}.cap,.path .cap{min-height:52px;padding-block:4px;gap:8px}
  .cap h2,.path .cap h2{font-size:1.5rem}.cap button{font-size:.875rem}
  .names{display:none}
@@ -146,22 +136,22 @@ dialog::backdrop{background:#070f1fa3}
  .channel .edge{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;justify-content:flex-start;flex-wrap:wrap;font-size:.875rem}
  .channel .edge b{font-size:.9375rem}.track{grid-area:2/1/3/-1}.channel .track{height:9px}.channel .track:after{height:15px;top:-3px}
  .channel svg{grid-area:1/3/2/4}.metric .toward{font-size:.8125rem}.metric b{font-size:1.16rem}
- .channel .edge{max-width:42vw}.metricName{line-height:1.22}
+ .channel .edge{max-width:42vw}
  .channels .center{font-size:.75rem;line-height:1.4}
  .evidence{padding-top:4px}.stats{font-size:.875rem}.stats th:first-child{width:44%}
  .route{grid-template-columns:88px 22px minmax(0,1fr) auto 14px;gap:8px;font-size:.875rem}
- .route .stage{font-size:.8125rem}.legend{padding-right:calc(var(--gutter) + 22px)}
+ .route .stage{font-size:.8125rem}
  .body{padding:16px}
  .foot{gap:6px}.foot span{line-height:1.6}.foot button{white-space:nowrap}
  #hint{display:none}
 }
 @media(max-width:450px){
  .channel{font-size:.94rem}.channel .edge{max-width:40vw;gap:3px 7px}.channel .edge b{font-size:.875rem}
- .cap button svg{display:none}.cap .path button svg,.modalhead button svg,.path .cap button svg{display:block}
- .cap h2{font-size:1.4rem}.cap button{font-size:.826rem}.modalhead button{width:44px;height:44px}
+ .cap button svg{display:none}.cap .path button svg,.path .cap button svg{display:block}
+ .cap h2{font-size:1.4rem}.cap button{font-size:.826rem}
  .team .nameblock .school{overflow-wrap:anywhere}
  .metric .label{font-size:.75rem}.metric b{margin-left:0}.metric .toward{font-size:.8125rem}
- .body .row{gap:6px}.body .outline,.body .primary{padding:0 10px}
+ .body .row{gap:6px}.body .primary{padding:0 10px}
 }
 @media(max-width:370px){
  body{--gutter:11px}.wrap{width:calc(100% - 20px)}

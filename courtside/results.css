@@ -12,7 +12,7 @@ main{--left:var(--left-light);--right:var(--right-light)}
 .part .micro{display:flex;align-items:center}
 .part .micro svg{display:inline-block;vertical-align:middle;width:13px;height:13px;margin-left:3px;color:var(--emph)}
 [data-kind=calculation] .segments{display:flex;flex-wrap:wrap}
-[data-kind=calculation] .segments button{flex:1 0 auto;min-height:44px;min-width:44px;padding:4px 2px;max-width:100%}
+[data-kind=calculation] .segments button{flex:1 0 auto;min-height:var(--tap);min-width:var(--tap);padding:4px 2px;max-width:100%}
 [data-kind=calculation] .scoreList>div{gap:8px;flex-wrap:wrap}
 [data-kind=calculation] .scoreList .teamID{flex:1 1 50%}
 [data-kind=calculation] .stats{width:100%;table-layout:fixed}
@@ -94,7 +94,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .matchupBar .actions,.resultTools{flex:none}
 .resultTools{height:auto;gap:6px;align-items:center;justify-content:center}
 .resultTools button{
-  min-width:44px;min-height:44px;height:auto;width:auto;
+  min-width:var(--tap);min-height:var(--tap);height:auto;width:auto;
   padding:0 9px;gap:7px;color:var(--soft);font-size:.84rem;line-height:1.25;
   background:var(--surface);border:1px solid var(--line)
 }
@@ -110,7 +110,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
 .matchupBar button:focus-visible,.status button:focus-visible{outline-offset:-3px}
 .status{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;padding:5px 10px 5px 14px;line-height:1.4}
 .status .actions{flex:none;gap:6px}
-.status .actions button{border-radius:7px;min-height:44px}
+.status .actions button{border-radius:7px;min-height:var(--tap)}
 @media(max-width:1199px){
   .resultTools{gap:4px}
   .resultTools button{padding-inline:5px;gap:4px}
@@ -121,7 +121,7 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
   .matchupBar .crumb,.fieldLabel{gap:3px}
   .matchupBar .actions button{padding-inline:7px}
   .matchupBar .actions button[data-act=undo] span{display:none}
-  .matchupBar .actions button[data-act=undo]{min-width:44px}
+  .matchupBar .actions button[data-act=undo]{min-width:var(--tap)}
 }
 @media(max-width:960px){
   .resultTools{margin-left:auto;gap:5px}
@@ -130,14 +130,14 @@ body.dark .journey img,body.dark .mathTop img{filter:none}
   .resultTools .extraTools{padding:0}
   .resultTools .extraTools svg{width:21px;height:21px}
   .matchupBar .actions .saveText,.matchupBar .actions button[data-act=undo] span{display:none}
-  .matchupBar .actions button{padding-inline:6px;min-width:44px}
+  .matchupBar .actions button{padding-inline:6px;min-width:var(--tap)}
   .matchupBar:has(~ #quickGuide[data-step=pick]) .pathJump{display:none}
 }
 @media(max-width:800px){
   .matchupBar{container:matchup / inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px}
   .matchupBar .crumb{
     display:grid;justify-self:start;max-width:100%;grid-template-columns:minmax(0,auto) 15px;gap:1px 3px;
-    padding:0;margin:0;font-size:.83rem;min-height:44px;align-content:center
+    padding:0;margin:0;font-size:.83rem;min-height:var(--tap);align-content:center
   }
   .matchupBar .crumb>svg:not(:last-child){display:none}
   .matchupBar .crumb>svg:last-child{grid-area:1/2/3/3}
@@ -393,7 +393,7 @@ dialog[data-kind="upset"] .sheetHead h2,.upsetStory h3{text-wrap:balance}
 .upsetPick{display:grid;gap:2px;margin:15px 0 0;padding:10px 14px;border-left:3px solid var(--emph);background:var(--subtle)}
 .upsetPick span{color:var(--soft);font-size:.91rem}
 @media(max-width:960px),(pointer:coarse){
-  .forecastReason .upsetCue,.diagfoot .upsetCue{min-height:44px;margin-bottom:-10px}
+  .forecastReason .upsetCue,.diagfoot .upsetCue{min-height:var(--tap);margin-bottom:-10px}
 }
 .equalSide+.equalSide{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .equalSide p{font-size:.9375rem}
@@ -406,7 +406,7 @@ dialog[data-kind="upset"] .sheetHead h2,.upsetStory h3{text-wrap:balance}
 }
 @media(min-width:961px){
   .blockhead .mathTrigger,.blockhead [data-act=follow]{
-    padding-inline:10px;background:var(--subtle);border:1px solid var(--border);border-radius:8px
+    padding-inline:10px;background:var(--subtle);border:1px solid var(--border);border-radius:var(--button-radius)
   }
   .blockhead .mathTrigger:hover,.blockhead [data-act=follow]:hover{border-color:var(--route)}
   .resultTools{flex-wrap:wrap;max-width:100%}

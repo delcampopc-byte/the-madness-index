@@ -1,12 +1,12 @@
 /* Full scorecard uses the same Courtside palette, controls and page scroll. */
 .scView{overflow-wrap:anywhere;padding-bottom:24px}
-.scView button,.scFold summary{min-height:44px}
+.scView button,.scFold summary{min-height:var(--tap)}
 .scView :focus-visible{outline-offset:-3px}
 .scActions,.scTitle,.scDecision,.scProfile>div,.scMark,.scFold summary{
   display:flex;align-items:center;justify-content:space-between;gap:8px
 }
 .scActions{justify-content:flex-end;flex-wrap:wrap;gap:4px;min-height:56px}
-.scActions button,.scInspect{color:var(--soft);padding-inline:10px;border-radius:8px}
+.scActions button,.scInspect{color:var(--soft);padding-inline:10px;border-radius:var(--button-radius)}
 .scActions button:first-child{margin-right:auto;margin-left:-10px;color:var(--text)}
 .scActions button:last-child{border:1px solid var(--border);background:var(--surface)}
 .scActions button[aria-pressed=true]{color:var(--info)}
@@ -86,7 +86,7 @@
 }
 @media(max-width:600px){
   .scActions{min-height:50px;gap:0}
-  .scActions button{padding:0 6px;min-width:44px;gap:3px;font-size:.8rem}
+  .scActions button{padding:0 6px;min-width:var(--tap);gap:3px;font-size:.8rem}
   .scActions button:first-child{margin-left:-5px}
   .scActions button:not(:first-child):not(:last-child) svg,.scActions button:last-child span{display:none}
   .scSide{display:flex;flex-direction:column;align-items:center;padding:12px 6px;gap:6px;text-align:center}
@@ -96,7 +96,7 @@
   .scSide .scNumber,.scSide:last-child .scNumber{margin-top:auto;flex-wrap:wrap;justify-content:center}
   .scSide strong{font-size:1.42rem}
   .scDecision,.scTitle{font-size:.875rem;padding-inline:12px}
-  .scDecision{padding-block:10px 2px;min-height:44px;column-gap:6px}
+  .scDecision{padding-block:10px 2px;min-height:var(--tap);column-gap:6px}
   .scDecision .scInspect{font-size:.875rem;gap:3px;padding:0;margin:0}
   .scTable,.scPanel .stats{font-size:.875rem}
   .scTable :is(td,th),.scPanel .stats :is(th,td){padding:9px 7px}
@@ -109,7 +109,7 @@
   .scActions button[data-act=editSetup] span{display:none}
   .scView .scActions button[data-act=editSetup] svg{display:block}
 }
-.scDownload{width:100%;min-height:44px;border-radius:8px;background:var(--subtle);color:var(--text);border:1px solid var(--border)}
+.scDownload{width:100%;min-height:var(--tap);border-radius:8px;background:var(--subtle);color:var(--text);border:1px solid var(--border)}
 
 /* Numeric columns need enough room to keep signs, digits and units together. */
 .scPanel{container:scoreTable / inline-size}

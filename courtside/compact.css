@@ -10,10 +10,10 @@
   html[data-courtside] main.wrap{max-width:calc(100% - 2 * var(--inset));padding-bottom:env(safe-area-inset-bottom)}
   #games{grid-auto-rows:max-content}
   .gameCard{height:auto;min-height:max-content}
-  .top nav button{min-width:44px}
-  .channel .metricName,.channel .edge,.summary .pick,.path .cap button,.gameCard,.gameTeam>span,.teamID,.teamOption .optName,.metric .starts span{min-width:0;overflow-wrap:anywhere}
-  .summary .pick strong,.route span,.metrics .verdict,.starts b,.keyline span,.sideName,.ledgerRow>*{overflow-wrap:anywhere}
-  .summary .pick strong,.starts span,.route span,.path .cap button span,.metrics .verdict strong{white-space:normal}
+  .top nav button{min-width:var(--tap)}
+  .channel .edge,.summary .pick,.path .cap button,.gameCard,.gameTeam>span,.teamID,.teamOption .optName,.metric .starts span{min-width:0;overflow-wrap:anywhere}
+  .summary .pick strong,.route span,.starts b{overflow-wrap:anywhere}
+  .summary .pick strong,.starts span,.route span,.path .cap button span{white-space:normal}
   html[data-courtside] :is(input,textarea){font-size:1rem}
   #toast{bottom:max(18px,env(safe-area-inset-bottom))}
   html[data-courtside] dialog[open]{
@@ -29,7 +29,7 @@
   .short-view dialog[data-kind=picker] .sheetHead h2{font-size:1.34rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .short-view dialog[data-kind=picker] .dialogBody{padding-block:9px 0}
   .short-view dialog[data-kind=picker] .selectPair{margin-bottom:8px}
-  .short-view .pickSide{min-height:44px;padding-block:4px;justify-content:center}
+  .short-view .pickSide{min-height:var(--tap);padding-block:4px;justify-content:center}
   .short-view .pickSide :is(img,small,svg){display:none}
   .short-view .teamSearch{margin-bottom:8px}
   .short-view dialog[data-kind=picker] .listHead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -43,7 +43,7 @@
   .arena .team.long .school{font-size:clamp(1.3rem,6vw,2rem);line-height:1.06}
   .arena .team .score strong{font-size:clamp(1.7rem,8.3vw,2.25rem)}
   .summary{grid-template-columns:minmax(0,1fr) auto}
-  .summary .pick>span,.path .cap span,.metrics .verdict{min-width:0}
+  .summary .pick>span,.path .cap span{min-width:0}
   .summary .pick small{line-height:1.25}
   .channel{grid-template-columns:minmax(0,1fr) auto 18px}
   .path .cap h2{min-width:100px}
@@ -51,7 +51,6 @@
 }
 @media(max-width:360px){
   .channel .edge{max-width:32vw}
-  .channel .metricName{font-size:.875rem}
   .summary .vol{gap:3px}
   .summary .vol .gauge{width:50px}
   .top .tools{gap:0}
