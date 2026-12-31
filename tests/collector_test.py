@@ -50,3 +50,29 @@ class Collector(unittest.TestCase):
             db.commit()
         with closing(database()[0]) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM counts').fetchone()[0], 2)
+
+    def test_campaign_totals_are_bounded_and_separate(self):
+        from datetime import datetime, timezone
+        from decimal import Decimal
+        from ops.count import report
+        campaign = {'campaign': 'launch'}
+        for stage in ('visit', 'visit', 'comparison', 'copy_link'):
+            self.assertEqual(self.send(stage, campaign), 204)
+        self.assertEqual(self.send('visit', {'campaign': 'other'}), 204)
+        self.assertEqual(self.send('visit', {'campaign': 'my email'}), 400)
+        self.assertEqual(self.send('comparison', dict(campaign, user='someone')), 400)
+        self.assertEqual(self.send('comparison'), 400)
+        self.assertEqual(self.send('script_error', campaign), 400)
+        self.assertEqual(self.send('visit', campaign, HTTP_DNT='1'), 204)
+        today = datetime.now(timezone.utc).date()
+        with closing(database()[0]) as db:
+            row = report(db, 'launch', today, today, Decimal('8.90'))
+            self.assertEqual((row['visit'], row['comparison'], row['copy_link']), (2, 1, 1))
+            self.assertEqual(row['conversion_percent'], 50.0)
+            self.assertEqual(row['cost_per_converted_visit'], '8.90')
+            self.assertIsNone(report(db, 'other', today, today, Decimal(10))['cost_per_converted_visit'])
+            self.assertIsNone(report(db, 'bracket', today, today)['conversion_percent'])
+            db.execute("INSERT INTO conversions VALUES ('2000-01-01','1','launch','visit',1)")
+            db.commit()
+        with closing(database()[0]) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM conversions').fetchone()[0], 4)

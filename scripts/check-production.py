@@ -9,7 +9,8 @@ import re
 from statistics import median
 from time import perf_counter, sleep
 from urllib.request import Request, urlopen
-from browser_server import QuietHandler, serve
+from browser_server import ROOT, QuietHandler, serve
+from discovery import check_discovery
 
 PUBLIC = 'https://themadnessindex.com/'
 GAME = 'matchup.html?year=2026&a=Virginia&b=Iowa%20State&round=S16'
@@ -31,31 +32,43 @@ class CompressedAssets(QuietHandler):
         return super().send_head()
 
 
-def check_http(origin):
+def check_http(origin, expect_current):
+    headers = {}
+
     def get(path, token):
         start = perf_counter()
-        with urlopen(Request(origin + path, headers={'Cache-Control': 'no-cache'}), timeout=12) as res:
+        request = Request(origin + path, headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'gzip'})
+        with urlopen(request, timeout=12) as res:
             if res.status != 200 or not res.url.startswith(origin):
                 raise ValueError(f'Unexpected response on {path}')
+            headers[path] = res.headers
             content = res.read(2_000_000)
-            if res.headers.get('Content-Encoding') == 'gzip':
+            size = len(content)
+            encoding = res.headers.get('Content-Encoding', 'identity')
+            if encoding == 'gzip':
                 content = gzip.decompress(content)
             if token not in content:
                 raise ValueError(f'Incorrect content on {path}')
-        print(path or '/', round(1000 * (perf_counter() - start)), 'ms')
+        print(path or '/', round(1000 * (perf_counter() - start)), 'ms', size, 'bytes', encoding)
         return content
     home = get('', b'The Madness Index')
     build = re.search(rb'madness_index.js\?v=(\d+)', home)[1].decode()
+    if expect_current:
+        current = re.search(r"const MI_BUILD = '(\d+)'", (ROOT / 'service-worker.js').read_text())[1]
+        if current != build:
+            raise ValueError(f'Expected Build {current}, received Build {build}')
     matchup = get('matchup.html', b'madness_index.js?v=' + build.encode())
     assert b'courtside/app.js?v=' + build.encode() in matchup
     get('madness_index.js?v=' + build, f"const MI_BUILD = '{build}'".encode())
     get('service-worker.js', f"const MI_BUILD = '{build}'".encode())
     get('data/csvs/mi_2026_official.csv?v=' + build, b'Iowa State')
     if int(build) >= 72:
-        get('about.html', b'About &amp; privacy')
-        get('assets/img/mi-preview.png', b'\x89PNG')
-        get('sitemap.xml', b'<urlset')
-        get('robots.txt', b'Sitemap:')
+        pages = {'': home, 'matchup.html': matchup, 'about.html': get('about.html', b'About &amp; privacy')}
+        for name in ('detail.html', 'scorecard.html'):
+            pages[name] = get(name, b'courtside/bookmark.js?v=' + build.encode())
+        if int(build) >= 73:
+            assert b'issues/new?template=feedback.yml' in pages['about.html'], 'Missing feedback link'
+        check_discovery(PUBLIC, get, pages, headers)
     print('Serving Build', build)
 
 
@@ -141,6 +154,7 @@ if __name__ == '__main__':
     target = parser.add_mutually_exclusive_group()
     target.add_argument('--compressed', action='store_true', help='Simulate gzip for local web assets')
     target.add_argument('--live', action='store_true', help='Use the public production origin')
+    parser.add_argument('--expect-current', action='store_true', help='Require the checked-out build')
     parser.add_argument('--browser', action='store_true')
     parser.add_argument('--slow-runs', type=int, choices=range(1, 10))
     args = parser.parse_args()
@@ -148,7 +162,7 @@ if __name__ == '__main__':
     with (nullcontext(PUBLIC) if args.live else server) as origin:
         for attempt in range(3):
             try:
-                check_http(origin)
+                check_http(origin, args.expect_current or not args.live)
                 break
             except Exception as error:
                 if not args.live or attempt == 2:

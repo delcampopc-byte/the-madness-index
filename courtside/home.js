@@ -957,6 +957,7 @@ function createSetup(ctx) {
       q.set('round', current);
       if (current === 'First4') q.set('special', 'playin');
     }
+    window.miMonitor?.beginComparison();
     location.assign('matchup.html?' + q);
   }
   function setPair(x, y) {
@@ -1023,6 +1024,7 @@ function createSetup(ctx) {
     $('[data-act=copySetup]').onclick = async () => {
       try {
         await navigator.clipboard.writeText(ta.value);
+        window.miMonitor?.record('link_copied');
         $('#copied').textContent = 'Setup link copied.';
       } catch {
         ta.focus();

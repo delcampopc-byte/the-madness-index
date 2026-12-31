@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Device verification | The Madness Index</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:2rem auto; max-width:40rem; padding:0 1rem; font:1rem/1.55 system-ui,sans-serif; color:#12253a; background:#fff}
+  h1 {font-size:1.65rem; line-height:1.25}
+  a {color:#084195}
+  label, select, input, textarea {display:block; width:100%; margin:.4rem 0}
+  label {border-top:1px solid #bac5ca; padding-top:1rem; margin-top:1.25rem}
+  input, textarea, select, button {font:inherit; border:1px solid #435b6c; border-radius:.3rem; padding:.625rem; min-height:3rem; color:inherit; background:white}
+  button {background:#11386a; color:white; font-weight:bold; margin:.5rem .3rem 0 0}
+  :focus-visible {outline:3px solid #0960c6; outline-offset:3px}
+  @media print {button {display:none} label {break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Madness Index device check</h1>
+<p>Use a physical device with its screen reader on. Open the <a href="https://themadnessindex.com/?intro" target="_blank" rel="noopener">welcome screen</a> or <a href="https://themadnessindex.com/matchup.html?year=2026&amp;a=Virginia&amp;b=Iowa%20State&amp;round=S16" target="_blank" rel="noopener">reference matchup</a> in a new tab. If testing a preview, use its address instead.</p>
+<p>Check the build in the app before you begin. Save one report per device. Results stay in this tab until you download them. Leave out personal information and shared URLs.</p>
+<form autocomplete="off">
+<label>Build shown in the app<input name="build" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+<label>Device, OS and browser versions, and screen reader<input name="device" required maxlength="160"></label>
+<div id="steps"></div>
+<label>Notes and steps to reproduce any problems<textarea name="notes" rows="4" maxlength="1400"></textarea></label>
+<p role="status"></p>
+<button>Download JSON report</button>
+<button type="button" onclick="window.print()">Print</button>
+</form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const checks = {
+    search: 'Search for Virginia. Confirm the keyboard leaves the search results and close control reachable.',
+    prediction: 'Compare Virginia and Iowa State in the 2026 Sweet 16. Listen for Iowa State, 52.1% and the forecast explanation in reading order.',
+    focus: 'Open More, visit About & privacy, return and dismiss More. Check focus returns to the opener. Test Tab and Escape with a physical keyboard if available.',
+    layout: 'Open the bracket and scorecard. Rotate a phone or use split view on a tablet. At 200% text, verify you can read labels and reach every action.',
+    sharing: 'Pick Virginia, apply and save. Copy the link and open it in another tab. Check the pick, export the image and try the system Back action.',
+    offline: 'Let the offline download finish. Reopen the installed app where supported. Disconnect, reload the saved scenario, listen for offline status and reconnect.'
+  };
+  for (const [id, instruction] of Object.entries(checks)) {
+    const label = document.createElement('label');
+    label.textContent = instruction;
+    const select = document.createElement('select');
+    select.name = id;
+    for (const result of ['Pending','Pass','Fail','Blocked']) select.add(new Option(result, result));
+    label.append(select);
+    document.querySelector('#steps').append(label);
+  }
+  function summary() {
+    const count = [...form.querySelectorAll('select')].filter(s => s.value === 'Pass').length;
+    document.querySelector('[role=status]').textContent = count + ' of ' + Object.keys(checks).length + ' checks passed.';
+  }
+  form.addEventListener('change', summary);
+  summary();
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const report = Object.fromEntries(new FormData(form));
+    report.date = new Date().toISOString();
+    const link = document.createElement('a');
+    link.download = 'mi-device-' + report.build + '.json';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type:'application/json'}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  });
+</script>
+</body>
+</html>

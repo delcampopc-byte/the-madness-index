@@ -39,16 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.57 (Build 72)",
+    "badge": "Ver. 5.58 (Build 73)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 72",
+        "build": "Build 73",
         "date": "2026-12-31",
         "bullets": [
-          "If the site is temporarily unavailable, you can keep using a previously downloaded tournament.",
-          "Open More to read how forecasts, saved picks and shared links work.",
-          "Matchup calculations and predictions are unchanged."
+          "The offline download is smaller. Your saved picks and forecasts are unchanged.",
+          "Open More, then About & privacy, to report a problem or suggest an improvement."
         ]
       }
     ]
