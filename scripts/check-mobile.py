@@ -127,6 +127,8 @@ def team_search(page, origin):
         expect(page.locator(".teamOption")).to_have_count(16)
         touch_targets(page, ".teamOption, #teamRegion, dialog .circle")
         page.locator("#teamRegion").select_option("")
+    search.fill("st johns")
+    expect(page.locator(".teamOption").first).to_contain_text("St. John")
     search.fill("Gators")
     expect(page.locator(".teamOption").first).to_contain_text("Florida")
     search.press("Enter")
@@ -136,10 +138,13 @@ def team_search(page, origin):
 
 def setup(page):
     expect(page.locator("#welcome")).to_be_visible()
+    expect(page.get_by_role("main")).to_have_count(1)
     check_width(page)
     action(page, "enter")
     expect(page.locator(".yearTile")).to_have_count(page.evaluate("Courtside.years.length"))
     check_width(page)
+    assert page.locator(".findYears").evaluate("""button =>
+        button.getBoundingClientRect().bottom <= document.querySelector(".seasonList").getBoundingClientRect().top""")
     action(page, "findYears")
     query = page.locator("#schoolQuery")
     expect(page.locator(".schoolResult").first).to_be_visible()
@@ -190,9 +195,11 @@ def setup(page):
     expect(page.locator(".chosen")).to_have_count(0)
     action(page, "undoHome")
     expect(page.locator(".chosen")).to_have_count(2)
+    expect(page.locator(".roundContext")).to_contain_text("Elite Eight")
     compare = page.locator(".compare")
     expect(compare).to_be_disabled()
     action(page, "sandbox")
+    expect(page.locator(".roundContext")).to_contain_text("outside the bracket")
     expect(compare).to_be_enabled()
     action(page, "sandbox")
     expect(compare).to_be_disabled()
@@ -371,6 +378,10 @@ def scorecard(page):
         clear_search(page, search)
     else:
         expect(search).to_be_focused()
+    for term in ("Final Delta", "weighted baseline", "opponent effective FG%", "Free throws per 100 shots",
+                 "Turnovers forced", "Opponent free throws per 100 shots"):
+        search.fill(term)
+        expect(loc(".scEntries section").first).to_be_visible()
     search.fill("resume")
     expect(loc(".scEntries")).to_contain_text("Résumé")
     search.fill("no such stat")
@@ -413,7 +424,10 @@ def scorecard_links(page, origin):
     with page.expect_download() as download:
         loc(".scDownload").click()
     assert download.value.suggested_filename == "MI-2026-gonzaga-vs-duke.png"
-    assert download.value.path().read_bytes().startswith(b"\x89PNG")
+    png = download.value.path().read_bytes()
+    assert png.startswith(b"\x89PNG")
+    assert int.from_bytes(png[16:20], "big") == 1200
+    assert int.from_bytes(png[20:24], "big") == 630
     page.keyboard.press("Escape")
     loc(".scActions [data-act=returnMatch]").click()
     expect(loc(".forecast")).to_contain_text("59.7%")
@@ -506,8 +520,13 @@ def forecast(page, origin):
     expect(theme).to_have_attribute("aria-label", "Switch to light mode")
     expect(loc(".forecastWinner")).to_contain_text("Iowa State")
     expect(loc(".forecastGauge")).not_to_contain_text("Uncertainty about the winner")
-    assert "Uncertainty about the winner" in loc(".forecastGauge").get_attribute("aria-label")
+    expect(loc(".forecastGauge")).to_have_accessible_description("Uncertainty about the winner. Learn more")
     expect(loc(".forecastReason")).to_contain_text("Almost a toss-up")
+    expect(loc(".forecastGauge small")).to_have_text("Higher means a closer call")
+    expect(loc(".nonScore")).to_contain_text("No effect on the pick")
+    # Virginia's résumé narrows Iowa State's lead. Show one minus sign in
+    # either layout, next to the term on desktop or the value on phones.
+    assert loc(".parts .part").nth(2).inner_text().count("−") == 1
     expect(loc(".totalPart")).to_contain_text("8.5 MI")
     expect(loc(".alt p")).to_contain_text("MI still picks Michigan")
     expect(loc(".diagrow")).to_have_count(5)
@@ -548,7 +567,7 @@ def forecast(page, origin):
     expect(odds).to_have_text("65.9%")
     expect(loc(".forecastReason strong")).to_have_text("Narrow lean.")
     expect(loc(".forecastGauge")).to_have_accessible_name(
-        "Volatility 90 of 100, Extreme. Uncertainty about the winner. Learn more")
+        "Volatility Extreme 90 of 100. Higher means a closer call")
     expect(loc(".regionName")).to_have_text("Quick comparison")
     expect(loc(".matchupBar .actions > span")).to_have_count(0)
     expect(loc("main")).not_to_contain_text("Head-to-head")
@@ -583,6 +602,7 @@ def upset_paths(page, origin):
         "Upset watch for Fairleigh Dickinson")
     expect(loc(".forecastWinner")).to_contain_text("Purdue")
     expect(loc(".forecastPct b")).to_have_text("95.2%")
+    expect(loc(".forecastReason")).to_contain_text("résumé (145.0 MI)")
     expect(loc(".forecastGauge b")).to_have_text("Stable", ignore_case=True)
     expect(loc(".diagrow")).to_have_count(5)
     expect(loc("dialog")).not_to_be_visible()
@@ -757,7 +777,10 @@ def results(page):
     action(page, "undo")
     expect(page.locator(".status")).to_have_count(0)
     action(page, "saved")
-    expect(page.locator(".savedRow")).to_contain_text("Scenario")
+    expect(page.locator(".savedRow")).to_contain_text("Scenario champion")
+    expect(page.locator(".savedRow")).to_contain_text("MI pick · Duke")
+    expect(page.locator(".savedPick")).to_have_text("Your pick · Siena")
+    check_width(page)
     action(page, "load0")
     expect(page.locator(".status")).to_contain_text("You picked")
     check_width(page)

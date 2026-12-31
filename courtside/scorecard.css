@@ -17,7 +17,8 @@
 .scTitle{padding-block:9px;color:var(--soft);font-size:.875rem}
 .scTitle h1{color:var(--text)}
 .scTitle h1:focus{outline:none}
-.scDecision{font-size:.9375rem}
+.scDecision{font-size:1rem;background:var(--subtle)}
+.scDecision strong{color:var(--info)}
 .scDecision .scInspect{margin-right:-10px}
 .scTeams,.scGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .scTeams{background:#101a2b;color:white;gap:1px}
@@ -54,7 +55,7 @@
 .scFold[open] summary svg{transform:rotate(180deg)}
 .scMark{width:100%;border-top:1px solid var(--fine);text-align:left}
 .scMark strong{margin-left:auto;color:var(--emph);font-size:.8rem}
-.sheetNote,.scProfile p,.scDictionary p{margin:0;line-height:1.5;color:var(--soft);font-size:.875rem}
+.sheetNote,.scProfile p,.scDictionary p{margin:0;line-height:1.55;color:var(--soft);font-size:.94rem;text-wrap:pretty}
 .sheetNote{padding:14px 18px}
 .scProfile{padding:16px 20px;border-top:1px solid var(--fine)}
 .scProfile h3{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:0 0 9px}
@@ -94,13 +95,13 @@
   .scSide small{font-size:.68rem}
   .scSide .scNumber,.scSide:last-child .scNumber{margin-top:auto;flex-wrap:wrap;justify-content:center}
   .scSide strong{font-size:1.42rem}
-  .scDecision,.scTitle{font-size:.8rem;padding-inline:12px}
-  .scDecision{padding-top:6px;min-height:44px;column-gap:6px}
-  .scDecision .scInspect{font-size:.8rem;gap:3px;padding:0;margin:0}
-  .scTable,.scPanel .stats{font-size:.84rem}
+  .scDecision,.scTitle{font-size:.875rem;padding-inline:12px}
+  .scDecision{padding-block:10px 2px;min-height:44px;column-gap:6px}
+  .scDecision .scInspect{font-size:.875rem;gap:3px;padding:0;margin:0}
+  .scTable,.scPanel .stats{font-size:.875rem}
   .scTable :is(td,th),.scPanel .stats :is(th,td){padding:9px 7px}
-  .scTable small{font-size:.75rem}
-  .scSections button{padding:4px 5px;font-size:.82rem}
+  .scTable small{font-size:.8rem}
+  .scSections button{padding:4px 5px;font-size:.875rem}
   .scProfile,.sheetNote{padding:12px}
   .scPanel .blockhead{padding-inline:10px}
 }
@@ -109,3 +110,14 @@
   .scView .scActions button[data-act=editSetup] svg{display:block}
 }
 .scDownload{width:100%;min-height:44px;border-radius:8px;background:var(--subtle);color:var(--text);border:1px solid var(--border)}
+
+/* Numeric columns need enough room to keep signs, digits and units together. */
+.scPanel{container:scoreTable / inline-size}
+@container scoreTable (max-width:23rem){
+  .scTable th:first-child,.scPanel .stats th:first-child{width:38%}
+  .scTable,.scPanel .stats{font-size:min(.9rem,4.8cqw)}
+  .scTable :is(td,th),.scPanel .stats :is(td,th){padding-inline:6px}
+  .scTable small{font-size:min(.84rem,4.3cqw)}
+  .scPanel .blockhead{flex-wrap:wrap;padding-block:8px}
+  .scProfile,.sheetNote{padding:12px}
+}

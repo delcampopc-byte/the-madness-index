@@ -88,14 +88,14 @@ function createQuickGuide({button,icon,dlg}) {
     current={id:'year',step:1,anchor:'.seasonList',highlight:'.yearTile.newest',
       title:bracket?'Explore the bracket':'Who has the edge?',
       copy:bracket?'Choose a year, then open any game to see the model’s pick and test a different winner.':
-        'Choose a year to compare two teams, see who the Madness Index favors and test an upset.'};
+        'Pick a year to compare teams and try an upset. Search by school if you’re unsure of the year.'};
     show(document.documentElement.dataset.entry?null:current);
   }
   function setup({count,ready,round,expanded,invalid}){
     if(!count){
       current={id:'teams',step:2,anchor:'.board',highlight:'.startSearch',title:'Find your first team',
         copy:expanded?'Search by school or seed, or start with an Opening Round or Round of 64 game below.':
-          'Search either slot by school or seed. Use First-round matchups to fill in both teams and the round.'};
+          'Search by school, nickname or seed. Or choose a first-round matchup to set both teams and the round.'};
     }else if(count===1){
       current={id:'opponent',step:2,anchor:'.board',highlight:'.startSearch',title:'Choose an opponent',
         copy:main.querySelector('.suggested .impactNotice')?
@@ -103,10 +103,10 @@ function createQuickGuide({button,icon,dlg}) {
           'Use the suggested matchup or search the empty slot to look ahead to a later round.'};
     }else if(!ready){
       current={id:'round',step:3,anchor:'.finalStep',highlight:'.roundPick',title:'Where could they meet?',
-        copy:'Choose '+round+' for a matchup that fits this bracket. Use Sandbox to try a different round.'};
+        copy:'Choose '+round+' to follow the bracket. Sandbox lets you compare teams in any round.'};
     }else{
       current={id:'ready',step:3,anchor:'.finalStep',highlight:'.compare',title:'Ready to compare',
-        copy:'Select Compare teams to see the prediction and add this matchup to your log.'};
+        copy:'Select Compare teams to see the pick. You’ll find this game in your matchup log.'};
     }
     // Selecting the round already lights up Compare. Only explain a
     // ready-made pairing when a shortcut bypassed the round step.
@@ -132,10 +132,10 @@ function createQuickGuide({button,icon,dlg}) {
     }
     current={id:'pick',step:4,anchor:'.board',after:true,highlight:'.summary',title:'Read the pick',
       copy:push?'A Push means the scores are tied. MI makes no pick.':
-        'The MI gap shows how strongly the model favors a team. Higher volatility means the winner is harder to predict.'};
+        'The MI gap is the difference between the teams’ ratings. It doesn’t predict the point margin. Open the path to see projected opponents.'};
     if((changed && (was==='path'||was==='pick')) || (was==='undo' && main.querySelector('[data-act=undo]'))){
       show({id:'undo',step:5,anchor:'.context',after:true,highlight:'[data-act=undo]',title:'Your scenario',
-        copy:'Undo restores the previous picks. Save keeps your version in this browser.'});
+        copy:'Undo restores your previous picks. Use the bookmark to save this scenario in your browser.'});
     }else if(was==='path'){
       show(pathTip);
     }else show(current);

@@ -7,51 +7,63 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
   const {names,info,channelNames,game,round,rounds}=model;
   const label=text=>'<span class="micro">'+text+'</span>';
   const magnitude=value=>signed(Math.abs(value)*100,1).replace(/^\+/,'');
-  const join=list=>list.length===3?list.slice(0,2).join(', ')+' and '+list[2]:list.join(' and ');
   const probability=g=>g.pick===null?'50%':miFormatProbability(g.probabilities[g.pick===g.a?0:1]);
 
   function reason(g){
     if(g.pick===null)return '<strong>Push.</strong> The full scores are tied. MI makes no pick.';
     const w=g.pick,other=w===g.a?g.b:g.a;
     const terms=[g.gap,g.seedGap,g.resumeGap].map(v=>w===g.a?v:-v);
-    const factors=t=>['stronger baseline','No. '+info[t][0]+' seed','résumé edge'];
-    const pros=factors(w).filter((_,i)=>terms[i]>0);
-    const cons=factors(other).filter((_,i)=>terms[i]<0);
     const lead=g.vol===100?'Almost a toss-up':Readout.lean(g.delta);
-    const why=cons.length
-      ? names[w]+'’s '+join(pros)+' outweigh'+(pros.length===1?'s ':' ')+names[other]+'’s '+join(cons)
-      : names[w]+' leads on '+join(['weighted baseline','seed','résumé'].filter((_,i)=>terms[i]>0));
     const same=info[g.a][0]===info[g.b][0]?'Both teams are No. '+info[g.a][0]+' seeds. ':'';
-    return '<strong>'+lead+'.</strong> '+same+why+'.';
+    const largest=Math.max(...terms),first=terms.indexOf(largest);
+    const factors=['weighted baseline','seed','résumé'];
+    const advantages=factors.filter((_,i)=>terms[i]>0);
+    const list=items=>items.length===3?'weighted baseline, seed and résumé':items.join(' and ');
+    let why;
+    if(terms[0]<0){
+      why=names[w]+'’s '+list(advantages)+' '+(advantages.length>1?'overcome':'overcomes')+
+        ' '+names[other]+'’s baseline lead.';
+    }else if(advantages.length===1){
+      why=names[w]+' has the edge in '+advantages[0]+'.';
+    }else if(first!==terms.lastIndexOf(largest)){
+      why=names[w]+' has matching advantages in '+list(factors.filter((_,i)=>terms[i]===largest))+'.';
+    }else{
+      why=names[w]+'’s biggest edge comes from its '+factors[first]+
+        ' ('+Readout.amount(largest)+' MI).';
+    }
+    return '<strong>'+lead+'.</strong> '+same+why;
   }
 
   function forecast(g,cue=''){
     const pick=g.pick===null?'Push':names[g.pick];
+    const hint='Higher means a closer call';
     return '<div class="summary forecast">'+
-      button('metric3',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+'<b>'+pick+'</b></span>',
-        'forecastWinner','aria-label="MI pick '+pick+'. Inspect the final gap"')+
+      button('metric3',(g.pick===null?'':logo(g.pick))+'<span>'+label('MI pick')+' <b>'+pick+'</b></span>',
+        'forecastWinner','aria-description="Inspect the final gap"')+
       '<div class="forecastPct">'+label('Win probability')+'<b>'+probability(g)+'</b></div>'+
       '<div class="forecastReason">'+reason(g)+cue+'</div>'+
-      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b></span>'+icon('next'),
-        'forecastGauge','aria-label="Volatility '+g.vol+' of 100, '+g.tier+'. Uncertainty about the winner. Learn more"')+
+      button('vol',gauge(g.vol)+'<span>'+label('Volatility')+'<b>'+g.tier+'</b>'+
+        '<span class="sr">'+g.vol+' of 100.</span><small>'+hint+'</small></span>'+icon('next'),
+        'forecastGauge','aria-description="Uncertainty about the winner. Learn more"')+
       '</div>';
   }
 
   function breakdown(g){
     const heading=g.pick===null?'Why MI calls a push':'How MI picked '+names[g.pick];
-    const rows=[['Weighted baseline gap',g.gap,0],['Seed',g.seedGap,1],['Résumé',g.resumeGap,2],['Final Delta',g.delta,3]];
+    const rows=[['Weighted baseline',g.gap,0],['Seed',g.seedGap,1],['Résumé',g.resumeGap,2],['Final Delta',g.delta,3]];
     const parts=rows.map(([term,value,tab],i)=>{
       const t=value>0?g.a:value<0?g.b:null;
       const side=t===null?'Even':names[t];
       const negative=t!==null && t!==(g.pick??g.a);
       const symbol=i===3?'=':negative?'−':i===0?'':'+';
       const op=symbol&&i?'<span class="operator" aria-hidden="true">'+symbol+'</span>':'';
-      return button('metric'+tab,op+label(term+icon('next'))+'<b>'+(negative&&!i?'<span class="initialMinus">−</span>':'')+magnitude(value)+' <em>MI</em></b>'+
+      const minus=negative?'<span'+(i?' class="mobileMinus"':'')+'>−</span>':'';
+      return button('metric'+tab,op+label(term+icon('next'))+'<b>'+minus+magnitude(value)+' <em>MI</em></b>'+
         '<span class="towho">'+(t===null?'':logo(t))+side+'</span>','part'+(i===3?' totalPart':''),
-        'aria-label="'+term+', '+(t===null?'even':Readout.amount(value)+' MI for '+side)+'. Show details"');
+        'aria-description="'+(negative?'Reduces the lead. ':'')+'Show '+term+' details"');
     }).join('');
     return '<section class="panel how"><div class="blockhead"><h2>'+heading+'</h2>'+
-      button('math',icon('calc')+'<span class="wideText">Score math</span>','mathTrigger','aria-label="Score math" aria-haspopup="dialog"')+'</div><div class="parts">'+parts+'</div></section>';
+      button('math',icon('calc')+'<span class="wideText">Score math</span>','mathTrigger','aria-label="Score math" data-tip="Score math" aria-haspopup="dialog"')+'</div><div class="parts">'+parts+'</div></section>';
   }
 
   function scoreMath(g){
@@ -117,12 +129,12 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
         disclosures([['What MI compares','<p>'+channelMeanings[i]+'</p><p class="raw">'+Readout.edge(e)+' · <b>'+signed(e,3)+' raw diagnostic edge</b> from '+x+'’s perspective. The displayed reading equals this value × 100. It adds no points to either score.</p>']])+'</div>';
       return button('explain'+i,'<span>'+channelNames[i]+'</span><span class="diagbar" aria-hidden="true">'+bar('left',1)+bar('right',-1)+'</span>'+
         '<span class="diagside">'+who+'</span><b>'+magnitude(e)+'</b>'+icon('down'),'channel diagrow',
-        'aria-label="'+channelNames[i]+', '+who+', '+Readout.edge(e)+', '+Readout.amount(e)+' diagnostic units" aria-expanded="'+opened.has(i)+'" aria-controls="why'+i+'"')+
+        'aria-description="'+Readout.edge(e)+' in diagnostic units. Show comparison" aria-expanded="'+opened.has(i)+'" aria-controls="why'+i+'"')+
         '<div class="detail" id="why'+i+'" '+(opened.has(i)?'':'hidden')+'>'+proof+'</div>';
     }).join('');
-    return '<section class="panel diag"><div class="blockhead"><h2>Interaction channels</h2><span class="nonScore">'+
-      icon('info')+'Style only · No points</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
-      '</b></div><span>Style edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+cue+'</p></section>';
+    return '<section class="panel diag"><div class="blockhead"><h2>Style matchups</h2><span class="nonScore">'+
+      icon('info')+'No effect on the pick</span></div><div class="diaghead"><span>Playing style</span><div><b>'+x+'</b><b>'+y+
+      '</b></div><span>Edge</span><span>Units</span></div>'+items+'<p class="diagfoot">'+styleSummary(g)+cue+'</p></section>';
   }
 
   // Look one slot ahead without editing a scenario, or projecting over a user's pick.
@@ -159,7 +171,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
     if(flips.length===1){
       const m=flips[0].g;
       const factors=m.seedGap<=0?'résumé':m.resumeGap<=0?'seed':'seed and résumé';
-      notes.push(names[follow]+' gets past '+names[flips[0].other]+' on '+factors+'.');
+      notes.push(names[follow]+' overtakes '+names[flips[0].other]+' on '+factors+'.');
     }else if(flips.length>1){
       const larger=flips.filter(x=>x.g.seedGap>x.g.resumeGap).length;
       const smaller=flips.filter(x=>x.g.resumeGap>x.g.seedGap).length;
@@ -172,25 +184,25 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
       if(changes[last.i]!==undefined)notes.push('You picked '+opponent+' to advance.');
       else if(last.g.base===last.other)notes.push(opponent+' holds its baseline lead.');
       else notes.push('MI favors '+opponent+(last.g.seedGap===0?' on résumé.':' after seed and résumé.'));
-    }else notes.push(names[follow]+' wins all '+route.length+' games on this path.');
+    }else notes.push(names[follow]+' advances through all '+route.length+' rounds on this path.');
     const rows=route.map(x=>{
       const {i,other,win,g}=x;
       const picked=changes[i]!==undefined;
       const delta=signed(g.delta*100,1);
       const stage=round(i)===rounds.length-1?'Title game':rounds[round(i)];
       return button('route'+i,'<span class="routeRound">'+stage+'</span>'+
-        '<span class="routeTeam">'+logo(other)+'<span>'+names[other]+(reversal(x)?'<small>Baseline reversal</small>':'')+'</span></span>'+
+        '<span class="routeTeam">'+logo(other)+'<span>'+names[other]+(reversal(x)?'<small>Baseline lead flips</small>':'')+'</span></span>'+
         '<b>'+(picked?(win?'Picked':'Out'):delta)+'</b>'+icon('next'),'routeLine'+(slot===i?' selected':''),
-        (slot===i?'aria-current="step" ':'')+'aria-label="'+rounds[round(i)]+' versus '+names[other]+', '+(win?'advances':'eliminated')+
-        (picked?', your pick':'')+(reversal(x)?', '+names[other]+' led on Baseline MI but MI favors '+names[follow]+(g.seedGap===0?' on résumé':' after seed and résumé'):'')+', Delta '+delta+'"');
+        (slot===i?'aria-current="step" ':'')+'aria-description="'+names[follow]+(win?' advances':' is eliminated')+
+        (picked?' by your pick. MI gap '+delta:'')+(reversal(x)?'. '+names[other]+' led on Baseline MI before seed and résumé':'')+'"');
     }).join('');
     const alt=slot<0?null:tree[slot][0]===tree[slot][2]?tree[slot][1]:tree[slot][0];
     const next=alt===null?
-      '<p>'+(special?'This comparison is separate from the projected bracket.':'These teams do not meet on this path.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):
+      '<p>'+(special?'This comparison is separate from the projected bracket.':'These teams don’t meet on this path. Open a projected game to try a different winner.')+'</p>'+button('bracket',icon('bracket')+'View projected games','cta'):
       '<h3>What if '+names[alt]+' wins?</h3><p>'+alternative(tree,changes,slot,alt,warning)+'</p>'+button('try',icon('route')+'Try '+names[alt]+' instead','cta');
     return '<section class="panel path journey" id="titlePath" tabindex="-1" aria-label="Path to the title for '+names[follow]+'">'+
       '<div class="blockhead"><h2>Path to the title</h2>'+button('follow',logo(follow)+'<span>'+names[follow]+'</span>'+icon('down'),'','aria-label="Follow a team, currently '+names[follow]+'"')+
-      '</div><div class="pathCols"><span>Round</span><span>Opponent</span><span>Δ MI</span></div><div>'+rows+'</div>'+
+      '</div><div class="pathCols"><span>Round</span><span>Opponent</span><span>MI gap</span></div><div>'+rows+'</div>'+
       '<div class="whatNext"><div>'+label(last.win?'Projected champion':'Projected exit')+'<b>'+(last.win?names[follow]:rounds[round(last.i)])+
       '</b><p>'+notes.join(' ')+'</p></div><div class="alt">'+next+'</div></div></section>';
   }
@@ -208,14 +220,14 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
   }
 
   function tools(){
-    const action=([act,symbol,text])=>button(act,icon(symbol)+text,'secondaryTool',
+    const action=([act,symbol,text])=>button(act,icon(act==='editSetup'?'pencil':act==='log'?'history':symbol)+text,'secondaryTool',
       act==='log'?'aria-haspopup="dialog"':'');
     return '<nav class="resultTools" aria-label="Matchup tools">'+
       button('seePath',icon('route')+'<span class="longLabel">See the path</span><span class="shortLabel">Path</span>','pathJump',
-        'aria-label="See the path" aria-controls="titlePath"')+
+        'aria-label="See the path" data-tip="See the path" aria-controls="titlePath"')+
       action(secondary[0])+
       button('scorecard',icon('chart')+'<span class="longLabel">Full scorecard</span><span class="shortLabel">Scorecard</span>','scorecardTool',
-        'aria-label="Full scorecard"')+
+        'aria-label="Full scorecard" data-tip="Full scorecard"')+
       secondary.slice(1).map(action).join('')+
       button('extraTools','<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>',
         'extraTools','aria-label="More matchup tools" data-tip="More matchup tools" aria-haspopup="dialog"')+'</nav>';
@@ -224,9 +236,9 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
   function context({year,side,stage,special,mode,scenario,saved,canUndo}){
     const region=side==='Quick comparison'?'Quick<span class="comparisonLabel"> comparison</span>':side;
     const location=special?'':icon('next')+'<span class="regionName">'+region+'</span>';
-    const crumb=button('bracket',icon('bracket')+'<span class="fieldLabel">'+year+location+'</span>'+
+    const crumb=button('bracket',icon('bracket')+'<span class="fieldLabel">'+year+' '+location+'</span>'+
       icon('next')+'<span class="stageLabel">'+stage+'</span>'+icon('down'),'crumb',
-      'aria-label="Open bracket, '+[year,special?'':side,stage].filter(Boolean).join(', ')+'"');
+      'aria-description="Open the bracket"');
     const save=button('save',icon('save',saved)+'<span class="saveText">'+(saved?'Saved':'Save')+'</span>',saved?'isSaved':'',
       'data-tip="'+(saved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"');
     const undo=canUndo?button('undo',icon('undo',false,'returnArrow')+'<span>Undo</span>','','aria-label="Undo last bracket change"'):'';

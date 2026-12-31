@@ -176,7 +176,7 @@ select:focus-visible,.scDictionary input:focus-visible,textarea:focus-visible{
 .recover a{display:inline-flex;align-items:center;min-height:var(--tap)}
 #toast{max-width:calc(100% - 2 * var(--inset))}
 #toast button{flex:none}
-#quickGuide .tipsSkip{border:1px solid #ffffff54;margin-right:0}
+#quickGuide .tipsSkip{margin-right:0}
 #quickGuide button{white-space:normal}
 @media(hover:none){
   /* Tapping a choice must not leave it looking selected after release. */
@@ -194,7 +194,6 @@ body button:enabled:active,body summary:active{filter:brightness(.87);transition
 
 /* At larger type let the entire bracket sheet scroll, including the champion.
    Keep the drag track and the seven possible tap zones evenly aligned. */
-dialog[data-kind=bracket] #modal{container:bracket / inline-size}
 @container bracket (max-width:19rem){
   dialog[data-kind=bracket] .dialogBody{display:block;overflow:auto}
   #games{overflow:visible;max-height:none}
@@ -225,8 +224,17 @@ dialog[data-kind=bracket] #modal{container:bracket / inline-size}
 @media(max-width:720px){
   .arena{container:teams / inline-size}
 }
-@container teams (max-width:17rem){
+@container teams (max-width:18rem){
   .arena .team:not(.draftTeam){grid-template-columns:22% minmax(0,1fr);row-gap:4px}
   .arena .team .crest{grid-row:1/3}
   .arena .team .score{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;grid-column:2}
+}
+@container matchup (max-width:18rem){
+  .context.matchupBar .crumb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+  .matchupBar .stageLabel{grid-column:1}
+  .matchupBar .crumb>svg:last-child{grid-area:1/2/3/3}
+}
+@media(max-width:319px){
+  .top .brand .miBrand span{display:none}
+  #rounds{margin-inline:-9px}
 }
