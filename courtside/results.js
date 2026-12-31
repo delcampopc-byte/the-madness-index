@@ -51,7 +51,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
         'aria-label="'+term+', '+(t===null?'even':Readout.amount(value)+' MI for '+side)+'. Show details"');
     }).join('');
     return '<section class="panel how"><div class="blockhead"><h2>'+heading+'</h2>'+
-      button('math',icon('calc')+'Score math','mathTrigger')+'</div><div class="parts">'+parts+'</div></section>';
+      button('math',icon('calc')+'<span class="wideText">Score math</span>','mathTrigger','aria-label="Score math" aria-haspopup="dialog"')+'</div><div class="parts">'+parts+'</div></section>';
   }
 
   function scoreMath(g){
@@ -203,7 +203,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
   ];
   function toolsMenu(){
     return secondary.map(([act,symbol,text])=>
-      button(act,icon(symbol)+'<span>'+text+'</span>'+icon('next'),'menuLine',
+      button(act,icon(symbol,false,act==='editSetup'?'pencil':symbol)+'<span>'+text+'</span>'+icon('next'),'menuLine',
         act==='log'?'aria-haspopup="dialog"':'')).join('');
   }
 
@@ -229,7 +229,7 @@ function createResults({model,button,icon,logo,gauge,disclosures,signed,stats,up
       'aria-label="Open bracket, '+[year,special?'':side,stage].filter(Boolean).join(', ')+'"');
     const save=button('save',icon('save',saved)+'<span class="saveText">'+(saved?'Saved':'Save')+'</span>',saved?'isSaved':'',
       'data-tip="'+(saved?'Remove bookmark':'Save this matchup')+'" aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"');
-    const undo=canUndo?button('undo',icon('undo')+'<span>Undo</span>','','aria-label="Undo last bracket change"'):'';
+    const undo=canUndo?button('undo',icon('undo',false,'returnArrow')+'<span>Undo</span>','','aria-label="Undo last bracket change"'):'';
     const reset=button('reset',icon('lock')+'Restore MI','','aria-label="Restore MI forecast"');
     const state=scenario?'':undo+(mode?'<span>'+icon('lock')+mode+'</span>':'');
     return '<div class="context matchupBar">'+crumb+tools()+'<div class="actions">'+state+save+'</div></div>'+

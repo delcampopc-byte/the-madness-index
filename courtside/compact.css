@@ -68,3 +68,7 @@
   [data-kind=picker] .sheetHead :is(.symbol,div),[data-kind=picker] .selectPair{display:none}
   [data-kind=picker] .teamSearch{margin-right:54px}
 }
+
+/* A search opened on a phone can stay open across a resize to desktop. */
+.searchField{display:contents}
+.clearSearch{display:none}

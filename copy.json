@@ -39,16 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.53 (Build 68)",
+    "badge": "Ver. 5.54 (Build 69)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 68",
-        "date": "2026-12-30",
+        "build": "Build 69",
+        "date": "2026-12-31",
         "bullets": [
-          "Night Game brings a scoreboard-style welcome and new colors to matchups, brackets and scorecards.",
-          "The site starts in dark mode. Use the sun or moon in the header to switch. Your saved choice still applies.",
-          "Team colors, predictions and the volatility scale are unchanged."
+          "On mobile, use the history clock to open the matchup log, the curved arrow to undo and the pencil to edit a matchup.",
+          "Clear a search without losing your region. Browse the glossary before opening the keyboard.",
+          "Mobile dropdowns, round choices and scorecard controls have clearer tap targets. Predictions are unchanged."
         ]
       }
     ]

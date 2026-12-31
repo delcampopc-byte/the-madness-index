@@ -215,7 +215,7 @@ function createSetup(ctx){
    };
    const items=allowed().map(c=>option('choose'+c,title(c),!sandbox&&c===current,
      c===actual()?year+' bracket':c==='First4'?'Play-in test':'Hypothetical')).join('');
-   const guide=button('roundHelp','<span>'+icon('info')+'Guide</span>','roundHelp','aria-label="Guide to rounds and Sandbox" aria-haspopup="dialog"');
+   const guide=button('roundHelp','<span>'+icon('info')+'<span class="wideText">Guide</span></span>','roundHelp','aria-label="Guide to rounds and Sandbox" aria-haspopup="dialog"');
    return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+guide+'</div>'+
      '<div class="roundControls"><div class="roundOptions" role="group" aria-label="Choose a round">'+items+option('sandbox','Sandbox',sandbox,'Skips bracket restrictions.')+'</div>'+
      (sandbox?'<label class="sandboxStage">Optional round<select id="sandboxStage">'+sandboxRounds.map(c=>'<option value="'+c+'" '+(current===c?'selected':'')+'>'+title(c)+'</option>').join('')+'</select></label>':'')+'</div>'+
@@ -235,18 +235,22 @@ function createSetup(ctx){
    return '<div class="leaderLine'+(open?' expanded':'')+'">'+label+cells+'<p id="definition'+i+'" class="explanation" '+(open?'':'hidden')+'>'+desc+'</p></div>';
   }).join('');
   const note=groups.length<6?'<p class="missingFit">Some rankings are unavailable for this field. Seed Fit needs a benchmark from earlier tournaments.</p>':'';
-  const toggle=button('fold',icon('trophy')+'<span>'+year+' Field Leaders</span><span class="foldAction">'+(collapsed?'View':'Hide')+icon('down')+'</span>',
+  const toggle=button('fold',icon('trophy')+'<span>'+year+' Field Leaders</span><span class="foldAction"><span class="wideText">'+(collapsed?'View':'Hide')+'</span>'+icon('down')+'</span>',
     'fold','aria-expanded="'+(!collapsed)+'" aria-controls="rankings"');
   return '<section class="panel leaders" id="leaders"><h2>'+toggle+'</h2><div id="rankings" '+(collapsed?'hidden':'')+'><div class="leaderKey"><span>Category</span><span>Leader</span><span>2nd</span><span>3rd</span></div>'+grid+note+'<div class="howTo">'+icon('info')+'<span>Choose a category for details. Select a team to '+(both()?'change your matchup.':'add it to the matchup.')+'</span></div></div></section>';
  }
  function draw(focus){
    document.title=year+' matchup setup | The Madness Index';
    const active=document.activeElement?.dataset.act;
-   const left=button('switchYear',icon('calendar')+'<span>'+year+'<span class="tournamentWord"> tournament</span></span>'+icon('down'),'yearButton','aria-haspopup="dialog"');
-   const right=button('log',icon('history')+'Matchup log')+(historyStack.length?button('undoHome',icon('undo')+'Undo'):'')+(count()?button('clear',icon('close')+'Clear'):'');
+   const left=button('switchYear',icon('calendar')+'<span>'+year+'<span class="tournamentWord"> tournament</span></span>'+icon('down'),'yearButton','aria-label="'+year+' tournament" aria-haspopup="dialog"');
+   const right=button('log',icon('history')+'<span class="wideText">Matchup log</span>','',
+     'aria-label="Matchup log" aria-haspopup="dialog"')+
+     (historyStack.length?button('undoHome',icon('undo',false,'returnArrow')+'<span class="wideText">Undo</span>','',
+       'aria-label="Undo last change"'):'')+
+     (count()?button('clear',icon('close')+'Clear','','aria-label="Clear matchup"'):'');
    main.innerHTML='<div class="setupContext">'+left+'<span class="fieldSize">'+n.length+' teams</span><div class="smallActions">'+right+'</div></div>'+
    (warnings.length||alertText?'<p class="problem" role="alert">'+esc(alertText||warnings.join(' · '))+'</p>':'')+
-   '<section class="board panel build count'+count()+'">'+(!count()?'<div class="draftHead"><h1>Choose two teams</h1>'+(impact?'':button('opening',icon('bracket')+'First-round matchups'))+'</div>':'<h1 class="sr">'+(both()?'Set up your matchup':'Choose an opponent')+'</h1>')+
+   '<section class="board panel build count'+count()+'">'+(!count()?'<div class="draftHead"><h1>Choose two teams</h1>'+(impact?'':button('opening',icon('bracket')+'First-round matchups','','aria-haspopup="dialog"'))+'</div>':'<h1 class="sr">'+(both()?'Set up your matchup':'Choose an opponent')+'</h1>')+
    '<div class="arena">'+slot(0)+slot(1)+'<span class="versus" aria-hidden="true">VS</span></div>'+controls()+'</section>'+
    (impact&&both()&&!sandbox?impact.notice(...picks,meeting(...picks)):'')+
    (impact?impact.shortcuts():'')+table();

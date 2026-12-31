@@ -50,7 +50,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       '<details class="scFold"><summary>Field scores and baseline inputs'+icon('down')+'</summary>'+
       note('Zero is the tournament average. Positive values favor the team, including for stats where lower is better. Impact is the raw contribution before breadth and résumé trust.')+
       field+strength+'</details>')+'</div><div>'+
-      panel('How the scores add up',totals+note('MI uses full precision before rounding. The difference measures an advantage in MI units, separate from the basketball score.'),inspect('math','Score math','calc'))+
+      panel('How the scores add up',totals+note('MI uses full precision before rounding. The difference measures an advantage in MI units, separate from the basketball score.'),button('math','<span class="wideText">Score math</span>'+icon('calc'),'scInspect','aria-label="Score math" aria-haspopup="dialog"'))+
       panel('Shooting',shooting)+'</div></div>';
   }
   function profiles(teams,roles,ids){
@@ -123,9 +123,9 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       '<div><small>No. '+t.seed+' · '+t.region+'</small><strong>'+t.name+'</strong></div>'+
       '<div class="scNumber"><b>'+score(g.scores[i])+'</b><small>Final MI</small></div></div>').join('');
     const pick=g.pick===null?'Push · 50% each':'MI picks '+names[g.pick]+' · '+results.probability(g);
-    host.innerHTML='<div class="scActions">'+button('returnMatch',icon('back')+'Back to matchup')+
-      button('editSetup',icon('people')+'<span>Edit matchup</span>','','aria-label="Edit matchup"')+button('glossary',icon('book')+'Glossary','','aria-haspopup="dialog"')+
-      button('save',icon('save',saved)+'<span>'+(saved?'Saved':'Save')+'</span>','','aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"')+'</div>'+
+    host.innerHTML='<div class="scActions">'+button('returnMatch',icon('back')+'<span class="wideText">Back to matchup</span>','','aria-label="Back to matchup"')+
+      button('editSetup',icon('people',false,'pencil')+'<span class="wideText">Edit matchup</span>','','aria-label="Edit matchup"')+button('glossary',icon('book')+'Glossary','','aria-haspopup="dialog"')+
+      button('save',icon('save',saved)+'<span class="wideText">'+(saved?'Saved':'Save')+'</span>','','aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"')+'</div>'+
       '<section class="panel scHero"><div class="scTitle"><h1 tabindex="-1">Full scorecard</h1><span>'+context+'</span></div>'+
       '<div class="scTeams">'+sides+'</div><div class="scDecision"><strong>'+pick+'</strong>'+inspect('vol','Volatility '+g.vol+'/100 · '+g.tier)+'</div></section>'+
       (scenario?'<p class="scScenario">'+scenario+'</p>':'')+
