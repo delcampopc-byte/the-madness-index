@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /tests/
+Disallow: /scripts/
+Disallow: /calibration/
+Disallow: /docs/
+Sitemap: https://themadnessindex.com/sitemap.xml

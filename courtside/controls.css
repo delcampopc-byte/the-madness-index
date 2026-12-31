@@ -2198,3 +2198,14 @@ dialog[data-kind='bracket'] #modal {
     min-height: 48px;
   }
 }
+
+a.menuLine {
+  min-height: var(--tap);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+a.menuLine:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+}

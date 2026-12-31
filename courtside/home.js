@@ -341,7 +341,7 @@ function createEntry(ctx) {
           ctx.tips.menu() +
           tools('guide', 'book', 'Model guide') +
           tools('intro', 'ball', 'Replay intro'),
-        { kicker: 'The Madness Index', symbol: 'list' }
+        { about: true, kicker: 'The Madness Index', symbol: 'list' }
       ),
     intro: () => {
       dlg.close();
@@ -1044,7 +1044,7 @@ function createSetup(ctx) {
         item('notes', 'list', 'Patch notes') +
         item('install', 'download', 'Install app') +
         item('replay', 'ball', 'Replay intro'),
-      { symbol: 'list' }
+      { about: true, symbol: 'list' }
     );
   }
   Object.assign(actions, {

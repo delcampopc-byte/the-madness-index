@@ -24,6 +24,9 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: python3 scripts/check-selection-sunday.py
+      - run: python3 -m unittest discover -s tests -p '*_test.py'
+      - run: python3 scripts/check-assets.py
+      - run: python3 scripts/check-production.py
       - name: Check every comparison against the PR base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -54,6 +57,9 @@ jobs:
       - run: python3 -m playwright install --with-deps ${{ matrix.browser }}
       - name: Exercise both themes on mobile and desktop
         run: python3 scripts/check-browser.py --browser ${{ matrix.browser }}
+      - name: Test touch profiles and device rotation
+        if: matrix.browser != 'firefox'
+        run: python3 scripts/check-devices.py --browser ${{ matrix.browser }}
       - name: Audit accessibility, interactions, layout and offline recovery
         if: matrix.browser == 'chromium'
         run: |
@@ -67,6 +73,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/reference"
           git archive "$BASE_SHA" | tar -x -C "$RUNNER_TEMP/reference"
+          python3 scripts/check-upgrade.py "$RUNNER_TEMP/reference"
+          python3 scripts/check-production.py --compressed --slow-runs 3
           python3 scripts/benchmark.py --compare "$RUNNER_TEMP/reference" --runs 5
           python3 scripts/check-browser.py --compare "$RUNNER_TEMP/reference" --wide
       - name: Keep changed captures for review
@@ -77,3 +85,25 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # The live site is the currently deployed release. Its availability must not
+  # prevent merging a fix for an outage. Scheduled production probes fail hard.
+  existing-production:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install -r scripts/requirements-test.txt
+      - run: python3 -m playwright install --with-deps chromium
+      - name: Check the currently published site
+        continue-on-error: true
+        run: python3 scripts/check-production.py --live --slow-runs 3
+      - name: Check school image availability
+        continue-on-error: true
+        run: python3 scripts/check-assets.py --live
