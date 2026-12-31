@@ -23,6 +23,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm test
+      - run: python3 scripts/check-selection-sunday.py
       - name: Check every comparison against the PR base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
