@@ -11,7 +11,6 @@ async function loadTeamBranding() {
     }
 
     MI_TEAM_BRANDING = await res.json();
-
   } catch (err) {
     console.error('Failed to load team branding JSON:', err);
     MI_TEAM_BRANDING = {};
@@ -46,12 +45,7 @@ function getTeamBranding(teamName) {
   for (const key in MI_TEAM_BRANDING) {
     const branding = MI_TEAM_BRANDING[key];
 
-    if (
-      branding.aliases &&
-      branding.aliases.some(
-        alias => normalizeTeamKey(alias) === slug
-      )
-    ) {
+    if (branding.aliases && branding.aliases.some((alias) => normalizeTeamKey(alias) === slug)) {
       return branding;
     }
   }
@@ -61,11 +55,11 @@ function getTeamBranding(teamName) {
 
 function defaultBranding(teamName) {
   return {
-    team: teamName || "Unknown Team",
-    shortName: teamName || "Unknown Team",
-    primary: "#6b7280",
-    secondary: "#ffffff",
-    tertiary: "#6b7280",
-    logo: ""
+    team: teamName || 'Unknown Team',
+    shortName: teamName || 'Unknown Team',
+    primary: '#6b7280',
+    secondary: '#ffffff',
+    tertiary: '#6b7280',
+    logo: '',
   };
 }

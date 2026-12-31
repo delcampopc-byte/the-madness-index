@@ -1,0 +1,16 @@
+{
+  "name": "the-madness-index",
+  "private": true,
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs calibration/MI_CONTROL_2026/control.test.mjs && node scripts/check-startup.cjs && node scripts/fields-index.cjs && node scripts/check-upsets.cjs",
+    "test:browser": "python3 scripts/check-mobile.py && python3 scripts/check-impact.py && python3 scripts/check-presentation.py --all-widths",
+    "test:parity": "node scripts/check-courtside.cjs",
+    "format": "prettier --write 'courtside/*.{css,js}' 'scripts/*.cjs' service-worker.js",
+    "format:check": "prettier --check 'courtside/*.{css,js}' 'scripts/*.cjs' service-worker.js"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "prettier": "3.6.2"
+  }
+}

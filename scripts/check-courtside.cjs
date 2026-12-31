@@ -3,36 +3,57 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = path => fs.readFileSync(path,'utf8');
+const read = (path) => fs.readFileSync(path, 'utf8');
 const noop = () => {};
 const reference = process.argv[2] || 'madness_index.js';
 
-function runtime(year, engine, scorecardOnly=false) {
+function runtime(year, engine, scorecardOnly = false) {
   const ctx = vm.createContext({
-    navigator:{}, window:{addEventListener:noop}, location:{search:'?year='+year}, URLSearchParams,
-    document:{
-      readyState:'loading', getElementById:()=>null, querySelector:()=>null,
-      querySelectorAll:()=>[], addEventListener:noop,
-      createElement:()=>({set innerHTML(str){this.value=str.replaceAll('&amp;','&')}})
+    navigator: {},
+    window: { addEventListener: noop },
+    location: { search: '?year=' + year },
+    URLSearchParams,
+    document: {
+      readyState: 'loading',
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: noop,
+      createElement: () => ({
+        set innerHTML(str) {
+          this.value = str.replaceAll('&amp;', '&');
+        },
+      }),
     },
-    brand:JSON.parse(read('data/branding/team_branding.json')),
-    bench:JSON.parse(read('data/metadata/seed_displacement_benchmarks.json')),
-    csv:read('data/csvs/mi_'+year+'_official.csv')
+    brand: JSON.parse(read('data/branding/team_branding.json')),
+    bench: JSON.parse(read('data/metadata/seed_displacement_benchmarks.json')),
+    csv: read('data/csvs/mi_' + year + '_official.csv'),
   });
-  const run = code => vm.runInContext(code,ctx);
-  for (const file of scorecardOnly ? [engine] : [engine,'courtside/branding.js','courtside/format.js','courtside/model.js','courtside/field.js','courtside/language.js','courtside/results.js']) {
-    vm.runInContext(read(file),ctx,{filename:file});
+  const run = (code) => vm.runInContext(code, ctx);
+  for (const file of scorecardOnly
+    ? [engine]
+    : [
+        engine,
+        'courtside/branding.js',
+        'courtside/format.js',
+        'courtside/model.js',
+        'courtside/field.js',
+        'courtside/language.js',
+        'courtside/results.js',
+      ]) {
+    vm.runInContext(read(file), ctx, { filename: file });
   }
   if (!scorecardOnly || run("typeof compareTeams === 'function'")) run('MI_TEAM_BRANDING=brand');
   run('MI_SEED_DISPLACEMENT_BENCHMARKS=bench;');
   return run;
 }
 
-const years = runtime(2026,'madness_index.js')('Courtside.years');
-let pairs = 0, edits = 0;
+const years = runtime(2026, 'madness_index.js')('Courtside.years');
+let pairs = 0,
+  edits = 0;
 for (const year of years) {
-  const before = runtime(year,reference,true);
-  const after = runtime(year,'madness_index.js');
+  const before = runtime(year, reference, true);
+  const after = runtime(year, 'madness_index.js');
   // Exercise the original Compare path right up to its first UI write.
   const scorecard = before(`
     const fieldData=parseCSV(csv);
@@ -79,19 +100,25 @@ for (const year of years) {
         v.a.profileMarks,v.b.profileMarks])];
     }
   `);
-  const names=after('m.names'), rounds=after('Courtside.rounds');
-  assert.equal(names.length,year>=2027?76:64);
-  assert.equal(after('m.original.length'),names.length-1);
-  edits+=names.length-1;
-  const meeting=after('m.meeting');
-  for (let x=0;x<names.length;x++) for (let y=0;y<names.length;y++) {
-    if (x===y) continue;
-    const round=rounds[year>=2027?meeting(x,y):Math.floor(Math.log2(x^y))];
-    assert.deepEqual([...matchup(x,y)],[...scorecard(names[x],names[y],round)],
-      [year,names[x],names[y],round].join(' '));
-    pairs++;
-  }
-  assert.ok(after(`
+  const names = after('m.names'),
+    rounds = after('Courtside.rounds');
+  assert.equal(names.length, year >= 2027 ? 76 : 64);
+  assert.equal(after('m.original.length'), names.length - 1);
+  edits += names.length - 1;
+  const meeting = after('m.meeting');
+  for (let x = 0; x < names.length; x++)
+    for (let y = 0; y < names.length; y++) {
+      if (x === y) continue;
+      const round = rounds[year >= 2027 ? meeting(x, y) : Math.floor(Math.log2(x ^ y))];
+      assert.deepEqual(
+        [...matchup(x, y)],
+        [...scorecard(names[x], names[y], round)],
+        [year, names[x], names[y], round].join(' ')
+      );
+      pairs++;
+    }
+  assert.ok(
+    after(`
     m.original.every(([a,b,p],i)=>{
       const change={[i]:p===a?b:a};
       const next=m.branch(m.original,change);
@@ -99,13 +126,32 @@ for (const year of years) {
       return next.tree[i][2]!==p && next.tree.filter((v,j)=>v!==m.original[j]).length<=m.rounds.length-m.round(i)
         && JSON.stringify(reset.tree)===JSON.stringify(m.original);
     })
-  `));
-  console.log(year+' passed');
+  `)
+  );
+  console.log(year + ' passed');
 }
 const model = require('../courtside/model.js');
-const terms = {baseline:.5,seed:-.1,resume:.1,total:.5};
-const tie = model([{A:[],B:[]},[],{'0-1':[1,1,.5,.5,100,'Extreme',-1,0,0,0,0,
-  {a:terms,b:terms,probabilityA:.5,probabilityB:.5}]}]);
-assert.equal(tie.game(0,1).pick,null);
-assert.throws(()=>tie.game(0,2),/Unavailable/);
-console.log(pairs+' ordered comparisons and '+edits+' bracket edits verified.');
+const terms = { baseline: 0.5, seed: -0.1, resume: 0.1, total: 0.5 };
+const tie = model([
+  { A: [], B: [] },
+  [],
+  {
+    '0-1': [
+      1,
+      1,
+      0.5,
+      0.5,
+      100,
+      'Extreme',
+      -1,
+      0,
+      0,
+      0,
+      0,
+      { a: terms, b: terms, probabilityA: 0.5, probabilityB: 0.5 },
+    ],
+  },
+]);
+assert.equal(tie.game(0, 1).pick, null);
+assert.throws(() => tie.game(0, 2), /Unavailable/);
+console.log(pairs + ' ordered comparisons and ' + edits + ' bracket edits verified.');

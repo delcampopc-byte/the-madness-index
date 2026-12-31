@@ -31,7 +31,7 @@ function prepareCompactSearch(input, icon) {
   field.append(label, clear);
   clear.addEventListener('click', () => {
     input.value = '';
-    input.dispatchEvent(new Event('input', {bubbles: true}));
-    input.focus({preventScroll: true});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus({ preventScroll: true });
   });
 }

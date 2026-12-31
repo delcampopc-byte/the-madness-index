@@ -8,43 +8,43 @@ const MI_FIELD_LEADER_DEFS = [
     label: 'Best Baseline',
     note: 'Highest Baseline MI in the field',
     direction: 'max',
-    getValue: team => team?.mi_base
+    getValue: (team) => team?.mi_base,
   },
   {
     key: 'topCinderella',
     label: 'Top Cinderella',
     note: 'Best underdog identity score',
     direction: 'max',
-    getValue: team => team?.cisStatic
+    getValue: (team) => team?.cisStatic,
   },
   {
     key: 'topFavorite',
     label: 'Top Favorite',
     note: 'Best favorite identity score',
     direction: 'max',
-    getValue: team => team?.fasStatic
+    getValue: (team) => team?.fasStatic,
   },
   {
     key: 'mostVolatile',
     label: 'Style Volatility',
     note: 'Team style only, independent of the opponent',
     direction: 'max',
-    getValue: team => team?.teamVolatility?.score100
+    getValue: (team) => team?.teamVolatility?.score100,
   },
   {
     key: 'bestSeedFit',
     label: 'Most Above Seed',
     note: 'Most above seed expectation',
     direction: 'max',
-    getValue: team => team?.seedDisplacement?.displacement_z
+    getValue: (team) => team?.seedDisplacement?.displacement_z,
   },
   {
     key: 'worstSeedFit',
     label: 'Most Below Seed',
     note: 'Most below seed expectation',
     direction: 'min',
-    getValue: team => team?.seedDisplacement?.displacement_z
-  }
+    getValue: (team) => team?.seedDisplacement?.displacement_z,
+  },
 ];
 
 function miGetFiniteFieldLeaderValue(def, team) {
@@ -58,7 +58,7 @@ function miPickFieldLeadersForDef(def, teams, limit = MI_FIELD_LEADER_TOP_N) {
   if (!def || !Array.isArray(teams) || !teams.length) return [];
 
   const candidates = teams
-    .map(team => {
+    .map((team) => {
       const value = miGetFiniteFieldLeaderValue(def, team);
       if (!Number.isFinite(value)) return null;
 
@@ -68,7 +68,7 @@ function miPickFieldLeadersForDef(def, teams, limit = MI_FIELD_LEADER_TOP_N) {
         note: def.note,
         direction: def.direction,
         team,
-        value
+        value,
       };
     })
     .filter(Boolean);
@@ -93,21 +93,19 @@ function miComputeFieldLeaders() {
     return [];
   }
 
-  const leaderGroups = MI_FIELD_LEADER_DEFS
-    .map(def => {
-      const leaders = miPickFieldLeadersForDef(def, teams, MI_FIELD_LEADER_TOP_N);
+  const leaderGroups = MI_FIELD_LEADER_DEFS.map((def) => {
+    const leaders = miPickFieldLeadersForDef(def, teams, MI_FIELD_LEADER_TOP_N);
 
-      if (!leaders.length) return null;
+    if (!leaders.length) return null;
 
-      return {
-        key: def.key,
-        label: def.label,
-        note: def.note,
-        direction: def.direction,
-        leaders
-      };
-    })
-    .filter(Boolean);
+    return {
+      key: def.key,
+      label: def.label,
+      note: def.note,
+      direction: def.direction,
+      leaders,
+    };
+  }).filter(Boolean);
 
   return leaderGroups;
 }
@@ -148,10 +146,12 @@ function miFormatFieldLeaderValue(key, value, team = null) {
 
 // Both the matchup dialog and the setup table use the same ordering and text.
 function miBuildFieldLeaderViewModels() {
-  return miComputeFieldLeaders().map(({key, label, leaders}) => ({
-    key, label,
-    leaders: leaders.map(({team, value}) => ({
-      team, valueText: miFormatFieldLeaderValue(key, value, team)
-    }))
+  return miComputeFieldLeaders().map(({ key, label, leaders }) => ({
+    key,
+    label,
+    leaders: leaders.map(({ team, value }) => ({
+      team,
+      valueText: miFormatFieldLeaderValue(key, value, team),
+    })),
   }));
 }
