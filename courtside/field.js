@@ -26,15 +26,13 @@ const Courtside = (() => {
   }
   function initialize(csv, bracket = MI_EXPANDED_BRACKETS[year]) {
     const {headers,rows} = parseCSV(csv);
-    const {field,warnings,slots,bids} = validateOfficialField(headers,rows,year,bracket);
+    const {field,warnings,slots,bids} = validateOfficialField(headers,rows,year,bracket,decodeSchoolName);
     const order = format.expanded ? bracket?.regions : regions[year];
     if (!order) throw Error('Missing Final Four region order for '+year+'.');
     // Build the reference population once. Opening outcomes and scenario
     // overrides change only the sources of later games, never these statistics.
-    loadedFieldMeta = Object.freeze({season:year, key:'mi_'+year+'_official',
-      filename:'MadnessIndex_'+year+'_Official.csv', label:year+' Official Tournament Field'});
-    RAW_ROWS = field;
-    buildTeamsFromCSV(headers,field);
+    miSelectSeason(year);
+    buildTeamsFromCSV(headers, field, decodeSchoolName);
     const teams = Object.create(null), stats = Object.create(null), pairs = Object.create(null);
     const color = (s,fallback) => /^#[0-9a-f]{6}$/i.test(s) ? s.toUpperCase() : fallback;
     const positions = [...order].flatMap(region=>seeds.map(seed=>slots.get(region+seed)));
@@ -81,6 +79,29 @@ const Courtside = (() => {
     data[1] = Object.freeze(tree.map(Object.freeze));
     return result;
   }
+  function decodeSchoolName(name) {
+    if (typeof document === 'undefined' || !name.includes('&')) return miDecodeFieldName(name);
+    const decoder = document.createElement('textarea');
+    decoder.innerHTML = name;
+    return decoder.value;
+  }
+
+  async function loadSeedDisplacementBenchmarks() {
+  try {
+    const res = await fetch(`data/metadata/seed_displacement_benchmarks.json?v=${MI_BUILD}`, { cache: 'no-store' });
+
+    if (!res.ok) {
+      throw new Error(`Seed displacement benchmark load failed: ${res.status}`);
+    }
+
+    MI_SEED_DISPLACEMENT_BENCHMARKS = await res.json();
+
+  } catch (err) {
+    console.error('[MI] Failed to load seed displacement benchmarks JSON:', err);
+    MI_SEED_DISPLACEMENT_BENCHMARKS = null;
+  }
+}
+
   async function load() {
     if (!years.includes(year)) throw Error('Unknown season');
     const path='data/csvs/mi_'+year+'_official.csv?v='+MI_BUILD;

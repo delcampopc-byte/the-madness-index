@@ -4,22 +4,10 @@ import vm from 'node:vm';
 export const root = new URL('../', import.meta.url);
 export const read = path => readFileSync(new URL(path, root), 'utf8');
 const script = new vm.Script(read('madness_index.js'));
-const noop = () => {};
 export function fieldContext(year, benchmarks = null) {
-  const path = 'data/csvs/mi_' + year + '_official.csv';
-  const menu = { value: path, selectedIndex: 0, options: [
-    { textContent: String(year), getAttribute: () => path }
-  ] };
-  const document = {
-    readyState: 'loading', addEventListener: noop,
-    getElementById: id => id === 'datasetSelect' ? menu : null,
-    querySelector: () => null, querySelectorAll: () => [],
-    createElement: () => ({ set innerHTML(s) { this.value = s.replaceAll('&amp;', '&'); } })
-  };
-  const app = vm.createContext({ document, window: { addEventListener: noop },
-    navigator: {}, benchmarks, season: Number(year), location: {search: '?year=' + year}, URLSearchParams });
+  const app = vm.createContext({ benchmarks, season: Number(year) });
   script.runInContext(app);
-  vm.runInContext('MI_SEED_DISPLACEMENT_BENCHMARKS = benchmarks', app);
+  vm.runInContext('MI_SEED_DISPLACEMENT_BENCHMARKS = benchmarks; miSelectSeason(season)', app);
   return app;
 }
 

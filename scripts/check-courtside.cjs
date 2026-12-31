@@ -20,10 +20,11 @@ function runtime(year, engine, scorecardOnly=false) {
     csv:read('data/csvs/mi_'+year+'_official.csv')
   });
   const run = code => vm.runInContext(code,ctx);
-  for (const file of scorecardOnly ? [engine] : [engine,'courtside/model.js','courtside/field.js','courtside/language.js','courtside/results.js']) {
+  for (const file of scorecardOnly ? [engine] : [engine,'courtside/branding.js','courtside/format.js','courtside/model.js','courtside/field.js','courtside/language.js','courtside/results.js']) {
     vm.runInContext(read(file),ctx,{filename:file});
   }
-  run('MI_TEAM_BRANDING=brand; MI_SEED_DISPLACEMENT_BENCHMARKS=bench;');
+  if (!scorecardOnly || run("typeof compareTeams === 'function'")) run('MI_TEAM_BRANDING=brand');
+  run('MI_SEED_DISPLACEMENT_BENCHMARKS=bench;');
   return run;
 }
 
@@ -40,9 +41,14 @@ for (const year of years) {
     const stop=Symbol('ready');
     renderTeamCards=()=>{throw stop};
     (a,b,round)=>{
-      CURRENT_ROUND=round;
-      try {compareTeams(a,b)} catch(err) {if(err!==stop)throw err}
-      const v=window.LAST_RESULT;
+      let v;
+      if (typeof compareTeams === 'function') {
+        CURRENT_ROUND=round;
+        try {compareTeams(a,b)} catch(err) {if(err!==stop)throw err}
+        v=window.LAST_RESULT;
+      } else {
+        v=miEvaluatePair({...TEAMS[a]}, {...TEAMS[b]}, round);
+      }
       const edges=['perimeter_variance','rim_access','rebounding','turnover','foul'].map(id=>{
         const c=v.interactions.channels[id+'_pressure'];
         return c.aAdj*v.a.mi_int_rFact-c.bAdj*v.b.mi_int_rFact;

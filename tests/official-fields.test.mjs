@@ -6,14 +6,7 @@ import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const noop = () => {};
-const app = vm.createContext({
-  window: { addEventListener: noop }, navigator: {},
-  document: {
-    readyState: 'loading', addEventListener: noop,
-    getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
-    createElement: () => ({ set innerHTML(text) { this.value = text.replaceAll('&amp;', '&'); } })
-  }
-});
+const app = vm.createContext({});
 vm.runInContext(read('madness_index.js'), app);
 const parse = path => app.parseCSV(read(path));
 const files = readdirSync(new URL('data/csvs/', root))

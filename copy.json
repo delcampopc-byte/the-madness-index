@@ -39,16 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.55 (Build 70)",
+    "badge": "Ver. 5.56 (Build 71)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 70",
+        "build": "Build 71",
         "date": "2026-12-31",
         "bullets": [
-          "Find a tournament by school or year. The round picker now shows where two teams can meet in the bracket.",
-          "See what gives a team the edge, how to read volatility and which picks belong to your scenario. Predictions are unchanged.",
-          "The solid MI logo returns. Larger text, clearer controls and more room for long names make the site easier to use on phones and desktops."
+          "This maintenance release keeps the same matchups, predictions and bracket controls.",
+          "The app now loads less code when you open a tournament.",
+          "New checks compare scores, layouts and saved scenarios with earlier releases."
         ]
       }
     ]

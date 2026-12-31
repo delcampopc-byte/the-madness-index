@@ -143,13 +143,10 @@ const permitted=(kind,x,y,z)=>{
  return !kind && eligible(x,y,z);
 };
 function recordPair(x,y,z,kind){
- const previous=window.SANDBOX_MODE;
- try{
-   window.SANDBOX_MODE=kind==='sandbox';
-   miPushLogFromResult(kind==='playin'
-     ? miEvaluatePair({...TEAMS[n[x]]},{...TEAMS[n[y]]},'First4')
-     : Courtside.evaluate(n[x],n[y],z));
- }finally{window.SANDBOX_MODE=previous}
+ const result=kind==='playin'
+   ? miEvaluatePair({...TEAMS[n[x]]},{...TEAMS[n[y]]},'First4')
+   : Courtside.evaluate(n[x],n[y],z);
+ miPushLogFromResult(result,kind==='sandbox');
 }
 function valid(s){
  if(!s||s.year!==year||s.build!==fixtureBuild||!validTeam(s.a)||!validTeam(s.b)||s.a===s.b||!permitted(s.special,s.a,s.b,s.round??meeting(s.a,s.b))||(s.special==='playin'&&s.round!==undefined)||![s.a,s.b].includes(s.follow)||!s.changes||Object.getPrototypeOf(s.changes)!==Object.prototype)return false;
@@ -689,3 +686,15 @@ if(building&&!new URLSearchParams(location.search).has('year')){
  $('#main p').textContent=err.message.startsWith('An exact tie')?err.message:'The field could not load. Saved picks are unchanged.';
 });
 })();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        if (registration) console.log('[MI] Service worker registered:', registration.scope);
+      })
+      .catch((error) => {
+        console.error('[MI] Service worker registration failed:', error);
+      });
+  });
+}
