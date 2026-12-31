@@ -29,10 +29,21 @@ def walkthrough(browser, origin, width, height, theme, capture, axe):
 
     def check(name):
         page.mouse.move(1, 1)
+        if name == 'findYears':
+            expect(loc('.schoolResult').first).to_be_visible()
         page.evaluate('document.fonts.ready')
         page.evaluate("""async () => {
-          const visible = [...document.images].filter(i => i.loading !== 'lazy' && i.offsetWidth);
-          await Promise.all(visible.map(i => i.decode().catch(() => {})));
+          // Wait for visible lazy artwork too. Failed remote marks are replaced
+          // asynchronously by the app's inline SVGs, including in the archive.
+          const visible = [...document.images].filter(i => {
+            const box = i.getBoundingClientRect();
+            return i.offsetWidth && (i.loading !== 'lazy' || (box.bottom > 0 && box.top < innerHeight));
+          });
+          await Promise.all(visible.map(async i => {
+            const source = i.src;
+            await i.decode().catch(() => {});
+            if (source !== i.src) await i.decode().catch(() => {});
+          }));
           await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
         }""")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), name
@@ -169,7 +180,13 @@ if __name__ == '__main__':
     args = parser.parse_args()
     with sync_playwright() as pw:
         path = os.getenv('CHROMIUM_PATH') if args.browser == 'chromium' else None
-        browser = getattr(pw, args.browser).launch(executable_path=path)
+        # Partial tile redraws can give the same inline SVG different edge
+        # colors. Use consistent software rendering only for Chromium diffs.
+        flags = []
+        if args.compare and args.browser == 'chromium':
+            flags = ['--disable-gpu', '--disable-partial-raster', '--force-color-profile=srgb',
+                     '--disable-skia-runtime-opts']
+        browser = getattr(pw, args.browser).launch(executable_path=path, args=flags)
         try:
             run(browser, args)
         finally:
