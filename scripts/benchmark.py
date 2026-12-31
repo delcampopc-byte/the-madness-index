@@ -54,7 +54,7 @@ def sample(browser, root):
         context = browser.new_context(viewport={'width': 390, 'height': 844},
                                       service_workers='block', reduced_motion='reduce')
         try:
-            context.route('https://**', lambda route: route.abort())
+            context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
             context.add_init_script(OBSERVER)
             page = context.new_page()
             cdp = context.new_cdp_session(page)

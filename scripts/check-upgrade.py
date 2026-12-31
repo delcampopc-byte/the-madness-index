@@ -51,7 +51,7 @@ def check(base, rollback):
     with serve(handler_type=Release) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         context = browser.new_context()
-        context.route('https://**', lambda route: route.abort())
+        context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
         page = context.new_page()
         page.goto(origin + 'matchup.html?year=2026&a=Virginia&b=Iowa%20State&round=S16')
         for action in ('try', 'apply', 'save'):

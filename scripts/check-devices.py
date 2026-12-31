@@ -1,6 +1,7 @@
 """Exercise emulated device profiles and keyboard-only navigation in Playwright."""
 import argparse
 import os
+import re
 from browser_server import ROOT, serve
 from playwright.sync_api import sync_playwright, expect
 
@@ -9,7 +10,8 @@ GAME = 'matchup.html?year=2026&a=Virginia&b=Iowa%20State&round=S16'
 
 def prepare(browser, profile):
     context = browser.new_context(**profile, service_workers='block', reduced_motion='reduce')
-    context.route('https://**', lambda route: route.abort())
+    context.route('**/*', lambda route: route.continue_()
+                  if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     context.add_init_script("localStorage.setItem('mi.quickGuide','done')")
     return context
 
@@ -38,10 +40,15 @@ def phone(browser, origin, profile, name):
         page.goto(origin + GAME)
         expect(page.locator('.forecastPct b')).to_have_text('52.1%')
         # A blocked logo host must still leave two decoded, local crests.
-        for mark in page.locator('.arena img[data-school]').all():
-            expect(mark).to_have_js_property('complete', True)
-            assert mark.evaluate("async i => {await i.decode();return i.src.startsWith('data:') && i.naturalWidth>0}")
-        assert page.locator('.arena img[data-school]').count() >= 2
+        marks = page.locator('.arena img[data-school]:visible')
+        expect(marks).to_have_count(2)
+        for mark in marks.all():
+            # A failed remote image can already be complete before its error
+            # handler sets the fallback. Wait for the replacement itself.
+            expect(mark).to_have_attribute('src', re.compile(r'^data:image/svg\+xml,'))
+            mark.evaluate('i => i.decode()')
+            box = mark.bounding_box()
+            assert box and box['width'] > 0 and box['height'] > 0, box
         tap('try')
         tap('apply')
         tap('save')

@@ -28,14 +28,18 @@ def inventory():
     return marks
 
 
-def probe(url):
+def probe(url, method='HEAD'):
     time.sleep(0.25)
     try:
-        with urlopen(Request(url, method='HEAD'), timeout=8) as response:
+        with urlopen(Request(url, method=method), timeout=8) as response:
             if response.status == 200 and response.headers.get_content_type() == 'image/png':
                 return None
             return f'{response.status} {response.headers.get_content_type()}'
     except HTTPError as error:
+        # Some CDNs reject HEAD while serving GET. Check the response headers
+        # for a normal image request before declaring it unavailable.
+        if method == 'HEAD' and error.code in (403, 404, 405):
+            return probe(url, 'GET')
         return f'HTTP {error.code}'
     except (OSError, HTTPException) as error:
         return type(error).__name__

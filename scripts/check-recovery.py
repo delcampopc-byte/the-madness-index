@@ -18,7 +18,7 @@ class Outage(QuietHandler):
 
 def check(browser, origin):
     page = browser.new_page(viewport={'width': 320, 'height': 568}, service_workers='block')
-    page.route('https://**', lambda r: r.abort())
+    page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
     page.route('**/mi_2026_official.csv*', lambda r: r.abort(), times=1)
     page.goto(origin + '?year=2026')
     page.locator('.recover button').click()
@@ -27,7 +27,7 @@ def check(browser, origin):
 
     context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True,
                                   permissions=['clipboard-read', 'clipboard-write'])
-    context.route('https://**', lambda r: r.abort())
+    context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

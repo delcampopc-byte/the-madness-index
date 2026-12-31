@@ -87,7 +87,7 @@ def journey(browser, origin, slow):
     try:
         context.add_init_script(OBSERVER)
         if origin != PUBLIC:
-            context.route('https://**', lambda route: route.abort())
+            context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
         page = context.new_page()
         page.set_default_timeout(25000)
         errors = []
