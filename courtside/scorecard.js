@@ -19,7 +19,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
   const traitRows=[
     ['Offensive rebounding','orb'],['Effective FG%','efg'],['Turnover rate','to'],
     ['Free throws per 100 shots','ftr'],['Opponent effective FG%','def_efg'],
-    ['Defensive rebounding','drb'],['Turnovers forced','otpp'],['Opponent FT per 100 shots','opp_ftr']
+    ['Defensive rebounding','drb'],['Turnovers forced','otpp'],['Opponent free throws per 100 shots','opp_ftr']
   ];
   function overview(teams,g){
     const core=table(teams,'Season rates',traitRows.map(([label,key],i)=>[label,t=>{
@@ -50,7 +50,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       '<details class="scFold"><summary>Field scores and baseline inputs'+icon('down')+'</summary>'+
       note('Zero is the tournament average. Positive values favor the team, including for stats where lower is better. Impact is the raw contribution before breadth and résumé trust.')+
       field+strength+'</details>')+'</div><div>'+
-      panel('How the scores add up',totals+note('MI uses full precision before rounding. The difference measures an advantage in MI units, separate from the basketball score.'),button('math','<span class="wideText">Score math</span>'+icon('calc'),'scInspect','aria-label="Score math" aria-haspopup="dialog"'))+
+      panel('How the scores add up',totals+note('MI calculates the gap before rounding each score. The gap measures the model’s advantage in MI units. It doesn’t predict the point margin.'),button('math','<span class="wideText">Score math</span>'+icon('calc'),'scInspect','aria-label="Score math" aria-haspopup="dialog"'))+
       panel('Shooting',shooting)+'</div></div>';
   }
   function profiles(teams,roles,ids){
@@ -64,12 +64,12 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
         return button('mark','<span>'+miEscapeHtml(label)+'</span><strong>'+miEscapeHtml(level||'')+'</strong>'+icon('next'),'scMark','aria-haspopup="dialog"');
       }).join('');
       return '<article class="panel scPanel"><div class="blockhead">'+logo(ids[i])+'<h2>'+t.name+'</h2></div>'+
-        '<div class="scProfile"><h3>Tournament Identity</h3><div><b>'+(sameSeed?'Shared measure · '+metric:identities[metric])+'</b><strong>'+fmt(roles['value'+side],1)+' / 100</strong></div>'+
-        '<p>'+(sameSeed?'Both No. '+t.seed+' seeds use the same identity measure.':mirrors[roles.mode]||'The higher seed takes the favorite role. The lower seed takes the Cinderella role.')+
+        '<div class="scProfile"><h3>Tournament Identity</h3><div><b>'+(sameSeed?identities[metric]+' · '+metric:identities[metric])+'</b><strong>'+fmt(roles['value'+side],1)+' / 100</strong></div>'+
+        '<p>'+(sameSeed?'Both No. '+t.seed+' seeds use the same identity measure.':mirrors[roles.mode]||'The team with the smaller seed number gets the favorite profile. Its opponent gets the Cinderella profile.')+
         (metric.startsWith('L')?' This reading accounts for the round and opponent.':' This reading uses the team’s starting profile.')+'</p></div>'+
         '<div class="scProfile"><h3>Seed Fit</h3>'+fitText(t)+'</div>'+
-        '<div class="scProfile"><h3>Profile Marks</h3>'+(marks||'<p>No profile marks triggered.</p>')+'</div></article>';
-    }).join('')+'</div>'+note('These diagnostics describe the teams. They add no MI points and do not set win probabilities.');
+        '<div class="scProfile"><h3>Profile Marks</h3>'+(marks||'<p>No risk flags for this team.</p>')+'</div></article>';
+    }).join('')+'</div>'+note('These profiles describe each team’s strengths and risks. They don’t change the pick or win probability.');
   }
   function fitText(team){
     const fit=team.seedDisplacement;
@@ -95,7 +95,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
 
   let entries;
   async function glossary(term=''){
-    modal(term||'Stat glossary','<div class="scDictionary">'+(term?'':'<label>Find a term<input type="search" placeholder="Search stats and definitions" autofocus></label>')+
+    modal(term||'Stat glossary','<div class="scDictionary">'+(term?'':'<label>Find a term<input type="search" placeholder="Search the glossary" autofocus></label>')+
       '<p role="status">Loading definitions…</p><div class="scEntries"></div></div>',{symbol:'book',kicker:'Full scorecard',kind:'glossary'});
     const root=document.querySelector('.scDictionary'),status=root.querySelector('[role=status]'),field=root.querySelector('input');
     const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -107,11 +107,15 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       }
       function search(){
         const q=normalize(term||field.value.trim());
-        const items=entries.filter(e=>term?normalize(e.term)===q:normalize([e.term,e.abbr,e.definition].join(' ')).includes(q));
+        const items=entries.filter(e=>term?normalize(e.term)===q:normalize([e.term,e.abbr,e.category,e.definition].join(' ')).includes(q));
         status.textContent=term?(items.length?'':'Definition unavailable.'):(items.length?items.length+(items.length===1?' term':' terms'):'No terms found. Try another word.');
         root.querySelector('.scEntries').innerHTML=items.map(e=>'<section>'+(term?'':'<h3>'+miEscapeHtml(e.term)+(e.abbr?' · '+miEscapeHtml(e.abbr):'')+'</h3>')+'<p>'+miEscapeHtml(e.definition)+'</p></section>').join('');
       }
-      field?.addEventListener('input',search);
+      field?.addEventListener('input',()=>{
+        search();
+        root.closest('.dialogBody').scrollTop=0;
+        root.closest('#modal').scrollTop=0;
+      });
       search();
     }catch{status.textContent='Definitions could not load. Close the glossary and try again.'}
   }
@@ -124,7 +128,7 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
       '<div class="scNumber"><b>'+score(g.scores[i])+'</b><small>Final MI</small></div></div>').join('');
     const pick=g.pick===null?'Push · 50% each':'MI picks '+names[g.pick]+' · '+results.probability(g);
     host.innerHTML='<div class="scActions">'+button('returnMatch',icon('back')+'<span class="wideText">Back to matchup</span>','','aria-label="Back to matchup"')+
-      button('editSetup',icon('people',false,'pencil')+'<span class="wideText">Edit matchup</span>','','aria-label="Edit matchup"')+button('glossary',icon('book')+'Glossary','','aria-haspopup="dialog"')+
+      button('editSetup',icon('pencil')+'<span class="wideText">Edit matchup</span>','','aria-label="Edit matchup"')+button('glossary',icon('book')+'Glossary','','aria-haspopup="dialog"')+
       button('save',icon('save',saved)+'<span class="wideText">'+(saved?'Saved':'Save')+'</span>','','aria-label="'+(saved?'Remove saved matchup':'Save matchup')+'" aria-pressed="'+saved+'"')+'</div>'+
       '<section class="panel scHero"><div class="scTitle"><h1 tabindex="-1">Full scorecard</h1><span>'+context+'</span></div>'+
       '<div class="scTeams">'+sides+'</div><div class="scDecision"><strong>'+pick+'</strong>'+inspect('vol','Volatility '+g.vol+'/100 · '+g.tier)+'</div></section>'+
@@ -167,7 +171,10 @@ function createScorecard({names,modelInfo,logo,button,icon,score,signed,modal,re
     fill(color('surface'),0,0,1200,630);
     fill(color('violet'),0,0,1200,84);
     fill(color('champagne'),0,0,14,84);
-    text('THE MADNESS INDEX',44,56,480,'italic 700 42px Barlow','#fff');
+    const mark=document.querySelector('header .miMark');
+    const loaded=mark?.complete&&mark.naturalWidth>0;
+    if(loaded)ctx.drawImage(mark,42,23,90,38);
+    text('THE MADNESS INDEX',loaded?151:44,56,450,'italic 700 42px Barlow','#fff');
     text(Courtside.year+'  /  '+round,1156,54,580,'700 26px Inter','#fff','right');
     [g.a,g.b].forEach((id,i)=>{
       const t=TEAMS[names[id]],x=600*i;

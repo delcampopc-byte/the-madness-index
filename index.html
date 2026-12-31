@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-courtside><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Compare men’s college basketball tournament teams, explore estimated win probabilities and try your own bracket picks with The Madness Index.">
 <title>The Madness Index | Choose a tournament</title>
 <script>
  const query=new URLSearchParams(location.search);
@@ -10,56 +11,57 @@
  if(query.has('intro')&&!query.has('year'))entry=true;
  if(entry)document.documentElement.dataset.entry='true';
 </script>
-<link rel="stylesheet" href="courtside/style.css?v=69">
-<link rel="stylesheet" href="courtside/night-game.css?v=69">
-<link rel="stylesheet" href="courtside/matchup.css?v=69">
-<link rel="stylesheet" href="courtside/controls.css?v=69">
+<link rel="stylesheet" href="courtside/style.css?v=70">
+<link rel="stylesheet" href="courtside/night-game.css?v=70">
+<link rel="stylesheet" href="courtside/matchup.css?v=70">
+<link rel="stylesheet" href="courtside/controls.css?v=70">
 <link rel="icon" type="image/svg+xml" href="assets/img/logos/favicon.svg">
 <link rel="apple-touch-icon" sizes="192x192" href="assets/img/logos/mi-app-icon-192.png?rev=fbe7d00e412b">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#120a22">
-<link rel="stylesheet" href="courtside/compact.css?v=69">
-<link rel="stylesheet" href="courtside/home.css?v=69">
+<link rel="stylesheet" href="courtside/compact.css?v=70">
+<link rel="stylesheet" href="courtside/home.css?v=70">
 <script>
  let installIntent=null;
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installIntent=event});
  window.addEventListener('appinstalled',()=>{installIntent=null;document.body.classList.add('installed')});
-</script><link rel="stylesheet" href="courtside/impact.css?v=69">
-<link rel="stylesheet" href="courtside/tips.css?v=69">
-<link rel="stylesheet" href="courtside/touch.css?v=69" media="(max-width: 960px)">
+</script><link rel="stylesheet" href="courtside/impact.css?v=70">
+<link rel="stylesheet" href="courtside/tips.css?v=70">
+<link rel="stylesheet" href="courtside/touch.css?v=70" media="(max-width: 960px)">
 </head>
 <body data-home>
-<script src="courtside/theme.js?v=69"></script>
-<section id="welcome" aria-label="The Madness Index">
+<script src="courtside/theme.js?v=70"></script>
+<section role="main" id="welcome" aria-label="The Madness Index">
  <div class="introContent">
   <div class="scoreLights" aria-hidden="true">
-   <img class="litMark" src="assets/img/logos/mi.svg?v=69" alt="" width="238" height="100">
+   <img class="litMark" src="assets/img/logos/mi.svg?v=70" alt="" width="238" height="100">
   </div>
   <h1>The Madness <span>Index</span></h1>
   <p><strong>Where March gets measured</strong></p>
+  <div class="introPitch">Compare tournament teams, see who’s favored and try your own bracket picks.</div>
   <div class="launchButtons">
    <button id="enter" data-act="enter">Choose a tournament</button>
    <button data-act="install" class="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Install app</button>
   </div>
-  <div class="introFoot"><button data-act="notes" class="introNotes">Build 69 <span></span> Patch notes</button></div>
+  <div class="introFoot"><button data-act="notes" class="introNotes">Build 70 <span></span> Patch notes</button></div>
  </div>
 </section>
 <header><div class="wrap top">
-<button data-act="home" class="brand" aria-label="New matchup"><span class="miBrand"><img class="miMark" src="assets/img/logos/mi.svg?v=69" width="238" height="100" alt=""><span>The Madness Index</span></span></button>
+<button data-act="home" class="brand" aria-label="The Madness Index — New matchup"><span class="miBrand"><img class="miMark" src="assets/img/logos/mi.svg?v=70" width="238" height="100" alt=""><span>The Madness Index</span></span></button>
 <nav aria-label="Primary"><button data-act="match" class="active" aria-current="page">Matchup</button><button data-act="bracket">Bracket</button><button data-act="saved">Saved</button><button data-act="more" aria-haspopup="dialog">More</button></nav>
 <div class="tools"><button data-act="guide" aria-label="Model guide" data-tip="Model guide"></button><button data-act="theme" aria-label="Switch to light mode"></button><button data-tip="Share matchup" data-act="share" class="share" aria-label="Share matchup"></button></div>
 </div></header>
 <main class="wrap" id="main"><p>Loading the tournament field…</p></main>
 <dialog aria-labelledby="title"><div id="modal"></div></dialog>
 <div id="hint" aria-hidden="true"></div><div id="toast" role="status"></div><div class="sr" id="announce" aria-live="polite"></div>
-<script src="madness_index.js?v=69"></script>
-<script src="courtside/field.js?v=69"></script>
-<script src="courtside/model.js?v=69"></script>
-<script src="courtside/display.js?v=69"></script>
-<script src="courtside/language.js?v=69"></script>
-<script src="courtside/compact.js?v=69"></script>
-<script src="courtside/home.js?v=69"></script>
-<script src="courtside/impact.js?v=69"></script>
-<script src="courtside/impact-ui.js?v=69"></script>
-<script src="courtside/tips.js?v=69"></script>
-<script src="courtside/app.js?v=69"></script>
+<script src="madness_index.js?v=70"></script>
+<script src="courtside/field.js?v=70"></script>
+<script src="courtside/model.js?v=70"></script>
+<script src="courtside/display.js?v=70"></script>
+<script src="courtside/language.js?v=70"></script>
+<script src="courtside/compact.js?v=70"></script>
+<script src="courtside/home.js?v=70"></script>
+<script src="courtside/impact.js?v=70"></script>
+<script src="courtside/impact-ui.js?v=70"></script>
+<script src="courtside/tips.js?v=70"></script>
+<script src="courtside/app.js?v=70"></script>
 </body></html>

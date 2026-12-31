@@ -8,30 +8,24 @@ html[data-entry] #welcome{display:flex!important}
              radial-gradient(ellipse at bottom right,#12324066,transparent 55%),var(--violet);
   color:var(--champagne);
 }
-.introContent{width:100%;padding:clamp(22px,4svh,46px) 0}
+/* Keep the SVG's original white and champagne fills in both themes. */
+.introContent{width:100%;padding:clamp(18px,4svh,46px) 0;overflow-wrap:anywhere}
 .scoreLights{
-  display:flex;justify-content:center;align-items:center;gap:clamp(22px,4vw,65px);
-  margin-bottom:clamp(30px,5svh,48px);padding-block:clamp(18px,3svh,26px);
-  background:linear-gradient(90deg,#23124055,#302032,var(--espresso),#302032,#23124055);
-  box-shadow:inset 0 1px #cfba9724,inset 0 -1px #cfba9724;
+  display:flex;justify-content:center;align-items:center;gap:clamp(22px,4vw,58px);
+  margin:0 auto clamp(28px,5svh,48px);max-width:1100px;
 }
 .scoreLights:before,.scoreLights:after{
-  content:"";flex:1;height:42px;
-  background:linear-gradient(90deg,transparent,#b08aff 54%,var(--lit));
-  -webkit-mask:radial-gradient(circle,#000 1.3px,transparent 1.7px) 0 0/6px 6px;
-  mask:radial-gradient(circle,#000 1.3px,transparent 1.7px) 0 0/6px 6px;
+  content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#cfba97a6)
 }
 .scoreLights:after{transform:rotate(180deg)}
-/* Use the same silhouette at every size. Keep the solid mark as a fallback. */
-.litMark{
-  width:clamp(168px,min(22vw,36svh),280px);height:auto;
-  filter:sepia(.5) brightness(.96);
-  -webkit-mask:radial-gradient(circle,#000 53%,transparent 63%) 0 0 / calc(100% / 57) calc(100% / 24);
-  mask:radial-gradient(circle,#000 53%,transparent 63%) 0 0 / calc(100% / 57) calc(100% / 24);
-}
+.litMark{width:clamp(168px,min(22vw,33svh),266px);height:auto}
 .introContent h1{font:700 clamp(40px,min(9vw,14svh),108px)/.98 Barlow,sans-serif;letter-spacing:.003em;text-transform:uppercase;margin:0}
-.introContent p{font:700 clamp(16px,1.68vw,22px)/1.22 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.26em;color:#ebd7b3;margin:22px 0 clamp(30px,6svh,48px)}
+.introContent p{font:700 clamp(16px,1.68vw,22px)/1.22 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.26em;color:#ebd7b3;margin:18px 0 0}
 .introContent p strong{font-weight:inherit}
+.introPitch{max-width:44ch;width:87%;margin:22px auto 32px;color:#eee7fa;font-size:1.075rem;line-height:1.5;text-wrap:balance}
+.launchButtons button{line-height:1.3;padding-block:10px}
+.launchButtons svg{flex:none}
+
 .launchButtons{display:flex;justify-content:center;align-items:stretch;gap:14px}
 .launchButtons .install{min-height:54px;padding:0 23px;gap:10px;border:1px solid #cfba97a6;border-radius:8px;color:#ebdbc1;font-size:1rem;font-weight:700}
 .launchButtons .install svg{width:20px;height:20px;stroke-width:2;color:var(--pool)}
@@ -48,26 +42,32 @@ html[data-entry] #welcome{display:flex!important}
 @media(max-width:560px){
   .introContent h1{font-size:15vw;line-height:1}
   .introContent h1 span{display:block;font-size:21vw}
-  .introContent p{font-size:4.05vw;letter-spacing:.19em;margin:21px auto 36px}
+  .introContent p{font-size:4.05vw;letter-spacing:.19em;margin:16px auto 0}
   .litMark{width:44vw}
-  .scoreLights:before,.scoreLights:after{height:30px}
+  .introPitch{font-size:1rem;margin:18px auto 26px}
   .launchButtons{flex-direction:column;max-width:min(86%,270px);margin-inline:auto;gap:12px}
   .launchButtons .install,.launchButtons #enter{min-height:51px;padding-inline:14px}
 }
 @media(max-height:640px){
   .introContent{padding-block:14px}
-  .scoreLights{margin-bottom:16px;padding-block:12px}
+  .scoreLights{margin-bottom:16px}
   .litMark{width:min(35vw,28svh)}
-  .introContent p{margin:12px 0 18px}
+  .introContent p{margin:12px 0 0}
+  .introPitch{font-size:.94rem;margin:12px auto 18px}
   .introFoot{margin-top:6px}
 }
 @media(max-height:430px){
   .introContent h1,.introContent h1 span{display:inline;font-size:min(10vw,13svh)}
-  .introContent p{margin:7px 0 15px}
+  .introContent p{margin:7px 0 0}
   .launchButtons #enter,.launchButtons .install{min-height:44px}
-  .scoreLights{margin-bottom:10px;padding-block:7px}
+  .introContent{padding-block:8px}
+  .scoreLights{margin-bottom:10px}
+  .introPitch{margin:8px auto 12px;max-width:62ch}
+  .launchButtons{flex-direction:row;max-width:96%;margin-inline:auto}
+  .introFoot{margin-top:0}
+
 }
-.seasonPicker{max-width:888px;margin:clamp(28px,7svh,92px) auto 0;text-align:center}
+.seasonPicker{max-width:888px;margin:clamp(24px,5svh,64px) auto 0;text-align:center}
 .seasonPicker h1{margin:0;font:700 clamp(2rem,4.2vw,3.45rem)/1.05 Barlow;text-transform:uppercase;outline:none}
 @media(min-width:900px){
   .seasonPicker h1{display:flex;justify-content:center;align-items:center;gap:24px}
@@ -77,9 +77,9 @@ html[data-entry] #welcome{display:flex!important}
   }
   .seasonPicker h1:after{transform:rotate(180deg)}
 }
-.seasonPicker p{font-size:1.035rem;line-height:1.5;color:var(--soft);margin:12px auto clamp(20px,4svh,42px)}
+.seasonPicker p{font-size:1.035rem;line-height:1.5;color:var(--soft);margin:10px auto 18px}
 .seasonList{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
-.yearTile{padding:0 15px;gap:8px;position:relative;min-height:clamp(71px,11svh,104px);border-radius:9px;border:1px solid var(--border);border-bottom-width:3px;background:var(--surface);color:var(--text);justify-content:space-between}
+.yearTile{padding:0 15px;gap:8px;position:relative;min-height:clamp(68px,10svh,96px);border-radius:9px;border:1px solid var(--border);border-bottom-width:3px;background:var(--surface);color:var(--text);justify-content:space-between}
 .yearTile strong,.schoolYear b{font:italic 700 2.45rem/1 Barlow}
 .yearTile svg{color:var(--route)}
 .yearTile.newest{color:var(--btntext);background:var(--btn);border-color:var(--btn)}
@@ -87,7 +87,17 @@ html[data-entry] #welcome{display:flex!important}
 .yearTile.newest small{color:inherit;font-size:.83rem}
 .seasonList button:hover,.startSearch:hover{border-color:var(--route);background:var(--choice);color:var(--emph)}
 .yearTile.newest:hover small{color:var(--emph)}
-.seasonExtras{margin:22px auto 28px;display:flex;justify-content:center;align-items:center;gap:25px;flex-wrap:wrap}
+.seasonExtras{margin:18px auto;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.seasonPicker .impactComing{margin:20px 0 16px;text-wrap:pretty}
+.seasonPicker .foot{flex-wrap:wrap}
+.seasonPicker .findYears,.seasonPicker .resume,.draftHead button{
+  min-height:46px;padding:8px 16px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);color:var(--text);line-height:1.35;overflow-wrap:anywhere
+}
+.seasonPicker .resume,.draftHead button{background:var(--subtle);color:var(--emph)}
+.seasonExtras button:hover,.draftHead button:hover{background:var(--choice);border-color:var(--route)}
+.seasonExtras svg,.draftHead button svg{color:var(--accent);flex:none}
+
 .findYears,.resume{font-size:.97rem;color:var(--soft);gap:9px}
 .seasonPicker .foot{border-top:1px solid var(--border);margin-top:0;padding:8px 0 12px}
 .schools{max-height:49svh;overflow:auto}
@@ -96,31 +106,18 @@ html[data-entry] #welcome{display:flex!important}
 .schoolResult:focus-visible,.schoolYear:focus-visible{outline-offset:-3px}
 .schoolResult img{width:33px;height:33px}.schoolResult small,.schoolYear span{margin-left:auto;font-weight:400;color:var(--muted)}
 .schoolYear b{font-size:1.64rem}.schoolResult svg,.schoolYear svg{width:15px}
-@media(max-height:640px){.seasonPicker{margin-top:22px}.seasonPicker h1{font-size:2.5rem}@media(min-width:900px){
-  .seasonPicker h1{display:flex;justify-content:center;align-items:center;gap:24px}
-  .seasonPicker h1:before,.seasonPicker h1:after{
-    content:"";height:30px;flex:1 1 0;color:var(--route);background:var(--lights);
-    mask-image:linear-gradient(90deg,transparent,black);
-  }
-  .seasonPicker h1:after{transform:rotate(180deg)}
+@media(max-height:640px){
+  .seasonPicker{margin-top:22px}.seasonPicker h1{font-size:2.5rem}
+  .seasonPicker p{margin:6px 0 16px}.seasonExtras{margin:12px 0}
 }
-.seasonPicker p{margin:6px 0 20px}.seasonExtras{margin:11px 0}}
 @media(max-width:870px){.yearTile{padding-inline:12px}.yearTile strong{font-size:2rem}}
 @media(max-width:720px){
- .seasonPicker{margin-top:24px}.seasonPicker h1{font-size:clamp(1.8rem,8vw,2.3rem)}
- @media(min-width:900px){
-  .seasonPicker h1{display:flex;justify-content:center;align-items:center;gap:24px}
-  .seasonPicker h1:before,.seasonPicker h1:after{
-    content:"";height:30px;flex:1 1 0;color:var(--route);background:var(--lights);
-    mask-image:linear-gradient(90deg,transparent,black);
-  }
-  .seasonPicker h1:after{transform:rotate(180deg)}
-}
-.seasonPicker p{font-size:.95rem;max-width:305px;margin:10px auto 20px}
- .seasonList{grid-template-columns:repeat(3,1fr);gap:8px}
+ .seasonPicker{margin-top:20px}.seasonPicker h1{font-size:clamp(1.8rem,8vw,2.3rem);text-wrap:balance}
+ .seasonPicker p{font-size:.95rem;max-width:305px;margin:10px auto 20px}
+ .seasonList{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .yearTile{min-height:clamp(60px,8.7svh,78px);gap:6px;justify-content:center;padding:0}
  .yearTile svg{width:12px}.yearTile.newest{flex-direction:column;gap:1px}.yearTile.newest svg{display:none}.yearTile.newest small{font-size:.72rem}
- .seasonExtras{margin:12px auto;gap:2px;flex-direction:column}.resume{font-size:.83rem}
+ .seasonExtras{margin:12px auto;gap:8px;flex-direction:column}.resume{font-size:.83rem}
  .seasonPicker .foot{justify-content:center;flex-direction:column}
 }
 @media(display-mode:standalone){.install,[data-act=install]{display:none!important}}
@@ -246,6 +243,16 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .finalStep:not(.complete) h2{color:var(--emph)}
 /* Size the row to the space left beside Compare, including on tablets. */
 .roundControls{container:rounds / inline-size;flex:1;min-width:0}
+.roundContext{color:var(--soft);font-size:.94rem;line-height:1.42;margin:0 0 12px;text-wrap:pretty}
+.finalStep{align-items:flex-end}
+.roundTitle{min-height:52px}
+@media(max-width:1110px){.roundTitle{min-height:44px}}
+@media(min-width:961px){
+ .setupContext .smallActions{gap:8px}
+ .setupContext button{border:1px solid var(--border);background:var(--surface);padding-inline:12px;border-radius:8px}
+ .setupContext button:hover{background:var(--choice);border-color:var(--route)}
+ .setupContext .yearButton svg{color:var(--accent)}
+}
 .roundOptions{gap:10px;padding:6px;margin:-6px;overflow-x:auto}
 .roundShort{display:none}
 .roundPick{flex:1 0 auto;max-width:220px;white-space:nowrap;min-height:52px;gap:9px;border-radius:7px;padding:7px 14px;text-align:left;line-height:1.3;font-size:.96rem;border:1px solid var(--stroke);color:var(--text)}
@@ -269,7 +276,7 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
  .roundOptions{gap:4px}
  .roundPick{font-size:.78rem;padding-inline:2px}
 }
-.compare{min-width:187px;min-height:57px}
+.compare{min-width:187px;min-height:52px;line-height:1.3;padding-block:6px}
 .compare:disabled{background:var(--subtle);border:1px solid var(--border);color:var(--muted);cursor:not-allowed;text-align:left;font-size:.93rem;gap:10px;opacity:1}
 @media(max-width:1110px){
  .finalStep{flex-wrap:wrap;gap:8px 14px;padding:10px 16px 15px}
@@ -285,7 +292,6 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
  .suggested button{font-size:.8rem}.suggested img{width:22px;height:22px}
  .finalStep{display:block;padding:5px 13px 14px}
  .compare{margin-top:12px;min-height:49px;width:100%}
- .compare:disabled span{display:flex;align-items:center;gap:7px}.compare small{margin:0;font-size:.76rem}
 }
 @media(max-width:430px){
  .setupContext:has([data-act=undoHome]) .smallActions svg{display:none}
@@ -302,7 +308,6 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
  .yearButton .tournamentWord{display:none}
  .startSearch{padding-inline:10px;gap:7px;font-size:.96rem}
  .introFoot button{font-size:.8rem}
- .compare:disabled span{display:block}
  .draftHead{flex-direction:column;align-items:flex-start;margin-bottom:5px}
 }
 @media(min-width:721px) and (max-width:820px){
@@ -314,3 +319,41 @@ body.dark .schoolResult img,body.dark .suggested img{background:white;border-rad
 .launchButtons button,.introFoot button,.roundTitle button,.smallActions button,.draftHead button,.fold,.suggested button{min-height:44px}
 .sandboxStage{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.8rem;color:var(--soft);text-align:left}
 .sandboxStage select{flex:1;min-width:0;max-width:max(240px,50%);margin:0;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--surface);font:1rem Inter,sans-serif;min-height:44px;padding:0 8px}
+
+
+/* The usable space depends on text size as well as device width. */
+.seasonPicker{container:archive / inline-size;overflow-wrap:anywhere}
+@container archive (max-width:52rem){
+ .yearTile:not(.expandedYear){flex-direction:column;justify-content:center;gap:2px;padding:6px}
+ .yearTile:not(.expandedYear) svg{display:none}
+}
+@container archive (max-width:36rem){
+ .seasonList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .yearTile strong{font-size:min(2rem,12cqw)}
+ .seasonPicker .foot{justify-content:center;flex-direction:column;gap:4px}
+}
+@container archive (max-width:16rem){
+ .seasonList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seasonList .yearTile.expandedYear{flex-direction:column;gap:4px;text-align:center}
+ .yearTile strong{font-size:17cqw}
+ .seasonExtras button,.seasonPicker .foot button{white-space:normal}
+}
+.build{container:setup / inline-size}
+@container setup (max-width:66rem){
+ .finalStep{flex-wrap:wrap}
+ .roundTitle{width:100%;min-height:44px}
+}
+@container setup (max-width:40rem){
+ .finalStep{display:block}
+ .roundTitle h2{white-space:normal}
+ .finalStep .compare{width:100%;margin-top:12px}
+}
+@container setup (max-width:17rem){
+ .roundTitle h2{flex:1;overflow-wrap:anywhere}
+ .startSearch,.compare{min-width:0;overflow-wrap:anywhere}
+ .startSearch svg:first-child{display:none}
+}
+@container rounds (max-width:16rem){
+ .roundOptions .roundPick{white-space:normal;overflow-wrap:anywhere}
+ .roundOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+}

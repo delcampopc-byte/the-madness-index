@@ -22,14 +22,14 @@
 }
 #quickGuide .tipsLabel span {margin-left:.45em;border-left:1px solid #92829c;padding-left:.85em}
 #quickGuideTitle {grid-area:heading;font:italic 700 1.5rem/1.1 Barlow,sans-serif;text-transform:uppercase}
-#quickGuideCopy {grid-area:copy;color:#eee7fa;font:400 .91rem/1.45 Inter,sans-serif;text-wrap:pretty}
+#quickGuideCopy {grid-area:copy;color:#eee7fa;font:400 .96rem/1.5 Inter,sans-serif;text-wrap:pretty}
 #quickGuide .tipsActions {grid-area:actions;display:flex;gap:6px;align-items:center}
 #quickGuide button {
   min-height:44px;min-width:44px;border-radius:7px;
   font:700 .85rem/1.2 Inter,sans-serif;padding:6px 12px;white-space:nowrap;
 }
 #quickGuide button:focus-visible {outline:3px solid white;outline-offset:2px}
-#quickGuide .tipsSkip {color:white}
+#quickGuide .tipsSkip {color:white;border:1px solid #ffffff54}
 #quickGuide .tipsNext {background:var(--champagne);color:var(--violet)}
 #quickGuide .tipsNext svg {height:16px;width:16px}
 @media(hover:hover){
@@ -37,8 +37,8 @@
   #quickGuide .tipsNext:hover {background:var(--lit)}
 }
 button[data-guided]:not(:focus-visible) {outline:2px solid var(--info);outline-offset:2px}
-.seasonPicker:has(#quickGuide)>p {display:none}
-.seasonPicker:has(#quickGuide) .impactComing {margin-block:10px 16px}
+.seasonPicker:has(#quickGuide)>p,
+#quickGuide[data-step=round] + .finalStep .roundContext {display:none}
 .seasonPicker #quickGuide {margin:18px 0}
 .board #quickGuide,.path #quickGuide {margin:12px 14px}
 #quickGuide[data-step=pick] {margin:12px 0}
@@ -52,7 +52,7 @@ button[data-guided]:not(:focus-visible) {outline:2px solid var(--info);outline-o
     padding:4px 12px 13px;gap:2px 4px;margin-bottom:12px;
   }
   #quickGuideTitle {font-size:1.3rem}
-  #quickGuideCopy {font-size:.875rem}
+  #quickGuideCopy {font-size:.94rem}
   #quickGuide button {font-size:.8125rem;padding-inline:9px}
   #quickGuide .tipsSkip {margin-right:-6px}
   #quickGuide[data-step=pick] {grid-template-areas:"label actions" "heading heading" "copy copy" "next next"}

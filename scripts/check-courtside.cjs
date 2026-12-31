@@ -20,7 +20,7 @@ function runtime(year, engine, scorecardOnly=false) {
     csv:read('data/csvs/mi_'+year+'_official.csv')
   });
   const run = code => vm.runInContext(code,ctx);
-  for (const file of scorecardOnly ? [engine] : [engine,'courtside/model.js','courtside/field.js','courtside/language.js']) {
+  for (const file of scorecardOnly ? [engine] : [engine,'courtside/model.js','courtside/field.js','courtside/language.js','courtside/results.js']) {
     vm.runInContext(read(file),ctx,{filename:file});
   }
   run('MI_TEAM_BRANDING=brand; MI_SEED_DISPLACEMENT_BENCHMARKS=bench;');
@@ -57,12 +57,14 @@ for (const year of years) {
   `);
   const matchup = after(`
     const [data,stats]=Courtside.prepare(csv), m=buildModel(data);
+    // Exercise the displayed explanation in both team orders for every game.
+    const results=createResults({model:m,stats,button:(_,body)=>body,logo:()=>'',gauge:()=>'',icon:()=>''});
     (x,y)=>{
       const g=m.game(x,y), pair=data[2][Math.min(x,y)+'-'+Math.max(x,y)];
       const v=Courtside.evaluate(m.names[x],m.names[y],m.meeting(x,y));
       if (g.edges.length!==5 || Math.abs(g.gap+g.shift-g.delta)>1e-12 ||
           Math.abs(g.probabilities[0]+g.probabilities[1]-1)>1e-12) throw Error('Invalid forecast breakdown');
-      const copy=[Readout.summary(g,m.names),...Readout.scoringStory(g,m.names),
+      const copy=[results.forecast(g),Readout.summary(g,m.names),...Readout.scoringStory(g,m.names),
         ...g.edges.map((_,i)=>Readout.evidence(g,i,m.names,stats))];
       if (/undefined|NaN|Infinity|Equal (higher|lower)/.test(copy.join(' '))) throw Error(copy);
       return [pair[+(x>y)],pair[+(x<y)],...g.scores,g.delta,g.vol,g.tier,

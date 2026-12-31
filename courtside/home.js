@@ -39,7 +39,7 @@ function createEntry(ctx){
   }
  };
  $('.tools .share').remove();
- $('.brand').setAttribute('aria-label','Return to intro');
+ $('.brand').setAttribute('aria-label','The Madness Index — Return to intro');
  for(const [id,k] of [['match','chart'],['bracket','bracket'],['saved','save'],['more','down']]){
   const el=$('nav [data-act='+id+']');el.innerHTML=icon(k)+el.textContent;
  }
@@ -48,19 +48,20 @@ function createEntry(ctx){
  const seasons=Courtside.years,latest=seasons[0],esc=miEscapeHtml;
  function render(){
    const selector=y=>miTournamentFormat(y).expanded?
-     button('field'+y,'<strong>'+y+'</strong><span>76 teams · Expanded field<small>12 Opening Round games</small></span>'+icon('next'),'yearTile expandedYear'+(y===latest?' newest':''),'aria-label="Select '+y+' tournament, 76 teams, 12 Opening Round games"'):
-     button('field'+y,'<strong>'+y+'</strong>'+(y===latest?'<small>Latest</small>':'')+icon('next'),'yearTile'+(y===latest?' newest':''),'aria-label="Select '+y+' tournament'+(y===latest?', latest field':'')+'"');
+     button('field'+y,'<strong>'+y+'</strong><span>76 teams · Expanded field<small>12 Opening Round games</small></span>'+icon('next'),'yearTile expandedYear'+(y===latest?' newest':''),'aria-description="Select tournament"'):
+     button('field'+y,'<strong>'+y+'</strong>'+(y===latest?'<small>Latest</small>':'')+icon('next'),'yearTile'+(y===latest?' newest':''),'aria-description="Select tournament"');
    const last=prev&&intent==='match'?button('resume',icon('undo')+'<span>Resume '+prev.year+' · <b>'+esc([prev.a,prev.b].filter(Boolean).join(' vs '))+'</b></span>','resume'):'';
    main.innerHTML='<section class="seasonPicker"><h1 tabindex="-1">Choose a tournament year</h1><p>'+(intent==='bracket'?'Select a year to explore its projected bracket.':'Select a year to compare two teams from that tournament.')+'</p>'+
-    (miTournamentFormat(latest).expanded?'':'<div class="impactComing"><b>New in 2027</b> 76 teams · 12 Opening Round games. Available after the field is announced.</div>')+
-    '<div class="seasonList">'+seasons.map(selector).join('')+'</div><div class="seasonExtras">'+(intent==='match'?button('findYears',icon('search')+'Find years by team','findYears','aria-haspopup="dialog"'):'')+last+'</div>'+
+    (intent==='match'?'<div class="seasonExtras">'+button('findYears',icon('search')+'Find years by team','findYears','aria-haspopup="dialog"')+last+'</div>':'')+
+    '<div class="seasonList">'+seasons.map(selector).join('')+'</div>'+
+    (miTournamentFormat(latest).expanded?'':'<div class="impactComing"><b>Coming in 2027</b> The 76-team bracket opens after the field is announced, with 12 Opening Round games.</div>')+
     '<div class="foot"><span>No tournament was held in 2020.</span>'+button('notes','Build '+MI_BUILD+' · Patch notes')+'</div></section>';
    ctx.tips.year(intent==='bracket');
  }
  render();
  let archive;
  async function findYears(){
-   modal('Find years by team','<label class="find">'+icon('search')+'<input id="schoolQuery" type="search" placeholder="Search schools" aria-label="Search schools" autocomplete="off"'+(navigator.maxTouchPoints?'':' autofocus')+'></label><div class="schools" id="schools"><p role="status">Loading schools…</p></div>',{kicker:'Tournament archive',symbol:'search',push:!dlg.open});
+   modal('Find years by team','<label class="find">'+icon('search')+'<input id="schoolQuery" type="search" placeholder="Search by school" aria-label="Search by school" autocomplete="off"'+(navigator.maxTouchPoints?'':' autofocus')+'></label><div class="schools" id="schools"><p role="status">Loading schools…</p></div>',{kicker:'Tournament archive',symbol:'search',push:!dlg.open});
    const search=$('#schoolQuery'),box=$('#schools');
    const normal=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
    if(!archive)try{
@@ -97,14 +98,14 @@ function createEntry(ctx){
   intro:()=>{dlg.close();actions.home()},
   log:()=>modal('Matchup log',miLoadLog().map((v,i)=>button('history'+i,'<span>'+miEscapeHtml(v.teamA)+' vs '+miEscapeHtml(v.teamB)+'<small>'+Number(v.season)+' · '+(v.sandbox?'Sandbox':miEscapeHtml(getRoundLabelFromCode(v.round)||'Comparison'))+'</small></span>'+icon('next'),'menuLine')).join('')||'<p>Compare two teams to start your log.</p>',{kicker:'This browser',symbol:'undo'}),
   guide:()=>modal('Model guide',disclosures([
-   ['How do I start?','<p>Pick a tournament, choose two schools and select a round. Compare teams opens the prediction. Select Bracket to start with projected games instead.</p>',true],
+   ['How do I start?','<p>Choose a year and two schools. Pick a round, then select <strong>Compare teams</strong> to see the forecast. To explore projected games, start with <strong>Bracket</strong>.</p>',true],
    ['How does MI pick a team?','<p>Baseline MI, seed and résumé determine the final scores. MI picks the team with the higher score. Exact ties stay unresolved. The five channels explain how the teams play and carry no scoring weight.</p>'],
    ['What do the numbers mean?','<p>Delta is the final difference in MI units. It does not predict the scoring margin. Matchup volatility measures uncertainty about the winner. It peaks at 100 when the teams have equal win probabilities.</p>'],
    ['Which season am I viewing?',MI_EXPANDED_BRACKETS[latest]?'<p>Through 2026, fields start at the Round of 64. Beginning in 2027, the 76-team field starts with the Opening Round.</p>':'<p>Each year uses its own 64-team field. These are historical comparisons. The exact dates of all statistical inputs have yet to be verified.</p>']
   ]),{kicker:'The Madness Index',symbol:'book'}),
   saved:()=>{
    const entries=seasons.map(y=>[y,UiHome.read('mi-matchup.v2.'+y+'.51',[])]).filter(([,s])=>Array.isArray(s)&&s.length);
-   modal('Saved matchups',entries.map(([y,s])=>tools('saved'+y,'save',y+' · '+s.length+' saved')).join('')||'<div class="empty">'+icon('save')+'<b>No saved matchups yet</b><p>After comparing two teams, select Save to keep the matchup and any bracket changes in this browser.</p></div>',{symbol:'save',kicker:'This browser'});
+   modal('Saved matchups',entries.map(([y,s])=>tools('saved'+y,'save',y+' · '+s.length+' saved')).join('')||'<div class="empty">'+icon('save')+'<b>No saved matchups yet</b><p>Open a prediction and select the bookmark to save that matchup and your bracket picks in this browser.</p></div>',{symbol:'save',kicker:'This browser'});
   }
  };
  document.addEventListener('click',e=>{
@@ -204,28 +205,33 @@ function createSetup(ctx){
    const text='<span class="seed">Seed '+seed(t)+icon('down')+'</span><span class="school">'+esc(name)+'</span><span class="nick">'+esc(region(t))+' Region</span>';
    return button('pick'+i,logo(t,'crest')+'<span class="nameblock">'+text+'</span>',
      'team draftTeam '+(i?'b ':'')+(name.length>13?'long ':'')+'chosen',
-     'style="--ink:'+palette(info[t],stats[name].third).ink+';--team:'+color(t)+'" aria-haspopup="dialog" aria-label="Change '+esc(name)+', seed '+seed(t)+', '+region(t)+'"');
+     'style="--ink:'+palette(info[t],stats[name].third).ink+';--team:'+color(t)+'" aria-haspopup="dialog" aria-description="Change team"');
  }
  function controls(){
    if(!both())return '';
    const option=(action,name,on,description)=>{
      const text=action==='chooseChamp'?'<span class="roundFull">'+name+'</span><span class="roundShort">Title</span>':name;
      return button(action,'<span class="radioMark">'+(on?icon('check'):'')+'</span>'+text,'roundPick',
-       'aria-pressed="'+on+'" aria-label="'+name+'" aria-description="'+description+'"');
+       'aria-pressed="'+on+'" aria-description="'+description+'"');
    };
    const items=allowed().map(c=>option('choose'+c,title(c),!sandbox&&c===current,
      c===actual()?year+' bracket':c==='First4'?'Play-in test':'Hypothetical')).join('');
+   const stage=actual()==='Champ'?'championship game':title(actual());
+   const context=sandbox?'Sandbox keeps this game outside the bracket.':
+     current&&current!==actual()?'Hypothetical game. The '+year+' bracket pairs these teams only in the '+stage+'.':
+     'In '+year+', these teams could meet in the '+stage+'.';
    const guide=button('roundHelp','<span>'+icon('info')+'<span class="wideText">Guide</span></span>','roundHelp','aria-label="Guide to rounds and Sandbox" aria-haspopup="dialog"');
    return '<div class="finalStep'+(ready()?' complete':'')+'"><div class="roundTitle"><h2>'+(ready()?'Round selected':'Choose a round')+'</h2>'+guide+'</div>'+
-     '<div class="roundControls"><div class="roundOptions" role="group" aria-label="Choose a round">'+items+option('sandbox','Sandbox',sandbox,'Skips bracket restrictions.')+'</div>'+
-     (sandbox?'<label class="sandboxStage">Optional round<select id="sandboxStage">'+sandboxRounds.map(c=>'<option value="'+c+'" '+(current===c?'selected':'')+'>'+title(c)+'</option>').join('')+'</select></label>':'')+'</div>'+
-     button('compare',ready()?'Compare teams'+icon('next'):icon('lock')+'<span>Compare teams<small>Select a round first</small></span>','compare',ready()?'':'disabled')+'</div>';
+     '<div class="roundControls"><p class="roundContext" id="roundContext">'+context+'</p>'+
+     '<div class="roundOptions" role="group" aria-label="Choose a round" aria-describedby="roundContext">'+items+option('sandbox','Sandbox',sandbox,'Skips bracket restrictions.')+'</div>'+
+     (sandbox?'<label class="sandboxStage">Sandbox round<select id="sandboxStage">'+sandboxRounds.map(c=>'<option value="'+c+'" '+(current===c?'selected':'')+'>'+title(c)+'</option>').join('')+'</select></label>':'')+'</div>'+
+     button('compare',ready()?'Compare teams'+icon('next'):icon('lock')+'<span>Compare teams<small>Choose a round to continue</small></span>','compare',ready()?'':'disabled')+'</div>';
  }
  function leader(t,i,l){
    if(!isT(t))return '';
    const used=picks.includes(t),amount=esc(l.valueText),school=esc(n[t]);
    return button('add'+t,logo(t)+'<span class="schoolCell"><b>'+school+'</b><small>'+ (used?'Selected':'Seed '+seed(t))+'</small></span><strong>'+amount+'</strong>','leadTeam pos'+i,
-     'aria-label="'+(used?'Selected':both()?'Use':'Add')+' '+school+', seed '+seed(t)+', '+amount+'" '+(used?'disabled':'data-tip="'+(both()?'Choose a team to replace':'Add '+school)+'"'));
+     'aria-description="'+(used?'Already in this matchup':both()?'Choose a team to replace':'Add to matchup')+'" '+(used?'disabled':'data-tip="'+(both()?'Choose a team to replace':'Add '+school)+'"'));
  }
  function table(){
   const grid=groups.map((g,i)=>{
@@ -299,7 +305,7 @@ function createSetup(ctx){
   if(impact)return impact.browse(0);
   const games=original.filter((_,i)=>round(i)===0);
   const rows=games.map(([a,b])=>button('openPair'+a,'<span class="optMeta">'+region(a)+'</span><span>'+logo(a)+seed(a)+' '+esc(n[a])+'</span><span>'+logo(b)+seed(b)+' '+esc(n[b])+'</span>','firstGame'));
-  modal('First-round matchups','<p class="copy">Choose a game to fill both team slots and the round. Review it before comparing.</p>'+rows.join(''),{kicker:year+' · '+title(codes[0]),kind:'bracket',symbol:'bracket'});
+  modal('First-round matchups','<p class="copy">Choose a game to set both teams and the round. You can make changes before comparing.</p>'+rows.join(''),{kicker:year+' · '+title(codes[0]),kind:'bracket',symbol:'bracket'});
   for(const [a,b] of games)$('[data-act=openPair'+a+']').onclick=()=>setPair(a,b);
  }
  function showLeaders(){dlg.close();collapsed=false;draw();$('#leaders').scrollIntoView({block:'start'});$('[data-act=explainLeader0]')?.focus({preventScroll:true})}
@@ -332,7 +338,7 @@ function createSetup(ctx){
    },
    fold:()=>{collapsed=!collapsed;draw('fold')}
  });
- $('.brand').setAttribute('aria-label','Choose a tournament');
+ $('.brand').setAttribute('aria-label','The Madness Index — Choose a tournament');
  $('.share').setAttribute('aria-label','Share setup');$('.share').dataset.tip='Share setup';
  document.addEventListener('keydown',e=>{if(!dlg.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&historyStack.length){e.preventDefault();revert()}});
  document.addEventListener('click',e=>{

@@ -39,16 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.54 (Build 69)",
+    "badge": "Ver. 5.55 (Build 70)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 69",
+        "build": "Build 70",
         "date": "2026-12-31",
         "bullets": [
-          "On mobile, use the history clock to open the matchup log, the curved arrow to undo and the pencil to edit a matchup.",
-          "Clear a search without losing your region. Browse the glossary before opening the keyboard.",
-          "Mobile dropdowns, round choices and scorecard controls have clearer tap targets. Predictions are unchanged."
+          "Find a tournament by school or year. The round picker now shows where two teams can meet in the bracket.",
+          "See what gives a team the edge, how to read volatility and which picks belong to your scenario. Predictions are unchanged.",
+          "The solid MI logo returns. Larger text, clearer controls and more room for long names make the site easier to use on phones and desktops."
         ]
       }
     ]
@@ -361,13 +361,13 @@
       "term": "The Madness Index",
       "abbr": "",
       "category": "Overview",
-      "definition": "The model scores teams using Baseline MI, tournament seed and the continuous résumé index. The higher unrounded score wins the pick. A tie is a Push. The five interaction channels describe playing style only."
+      "definition": "MI estimates which team is more likely to win. It combines Baseline MI, tournament seed and résumé. The higher unrounded score earns the pick. An exact tie is a Push. The five style matchups describe how the teams play."
     },
     {
       "term": "Matchup Log",
       "abbr": "",
       "category": "Overview",
-      "definition": "Recent comparisons saved on this device. Open a pairing to evaluate it using the current model. The tournament field and round identify the matchup."
+      "definition": "A list of recent comparisons in this browser. Reopen a game to see the current forecast for that year and round. Use the bookmark to keep your own bracket picks with a matchup."
     },
     {
       "term": "Sandbox Mode",
@@ -379,85 +379,85 @@
       "term": "Baseline MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "The baseline combines offense, defense and their separate breadth adjustments. Résumé trust scales the difference from the field mean. This score is the first of three inputs to Matchup MI."
+      "definition": "A team’s starting score relative to its tournament field. It combines offense, defense and the balance of each. Résumé trust adjusts the distance from the field average. The weighted baseline is the part of that score used in the final calculation."
     },
     {
       "term": "Matchup MI",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "The raw score is approximately 0.209463 × raw Baseline MI + 0.312808 × résumé index − 0.350569 × seed / 5. A lower seed number helps. Scores on screen equal raw values × 100. The model uses full precision before rounding."
+      "definition": "Final MI combines weighted baseline, seed and résumé. A lower seed number helps. The raw score is approximately 0.209463 × raw Baseline MI + 0.312808 × résumé index − 0.350569 × seed / 5. MI multiplies raw scores by 100 for display and rounds last."
     },
     {
       "term": "Madness Delta",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "Subtract the second team’s final score from the first team’s score. The sign determines the pick. The displayed lead is the absolute difference in MI units. Divide the signed difference by 100 to recover the raw gap."
+      "definition": "Final Delta is the gap between the teams’ MI scores. It measures the model’s advantage in index units. It doesn’t predict the point margin. For the signed gap, subtract the second team’s score from the first. Divide by 100 to get the raw gap."
     },
     {
       "term": "Win Probability",
       "abbr": "",
       "category": "Score Synthesis",
-      "definition": "Let L be the first team’s raw final score minus the second team’s. Its estimated chance to win is 1 / (1 + exp(−L)). The other team receives the remaining probability. The model uses unrounded scores."
+      "definition": "The model’s estimate of each team’s chance to win. If one team has a 60% chance, its opponent has a 40% chance. For a raw score difference L, the first team’s chance is 1 / (1 + exp(−L)). MI uses unrounded scores."
     },
     {
       "term": "Offensive Rebounding",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A field-normalized offensive rebounding driver in MI Offensive Efficiency. It measures how much a team creates second-chance value relative to the field, and it carries a 0.35 weight inside the offensive efficiency base."
+      "definition": "How often a team rebounds its own misses. An offensive rebound gives it another chance to score. MI compares this rate with the field and gives it a weight of 0.35 in offensive efficiency."
     },
     {
       "term": "Effective FG%",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A field-normalized shot-efficiency driver in MI Offensive Efficiency. It reflects shooting efficiency relative to the field and carries a 0.30 weight inside the offensive efficiency base."
+      "definition": "Effective field goal percentage accounts for the extra point a made three earns. MI compares shooting efficiency with the field and gives it a weight of 0.30 in offensive efficiency."
     },
     {
       "term": "Turnover Avoidance",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "Not raw turnover rate by itself, but the inverted, field-normalized turnover signal used offensively so that lower turnover rate becomes better. It carries a 0.25 weight in MI Offensive Efficiency."
+      "definition": "How well a team protects the ball. A lower turnover rate than the rest of the field helps the offense. MI gives turnover avoidance a weight of 0.25 in offensive efficiency."
     },
     {
       "term": "Free Throw Rate",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A field-normalized foul-pressure / line-access driver in MI Offensive Efficiency. It is the offensive ability to generate free-throw opportunities relative to the field, weighted 0.10."
+      "definition": "How often the offense gets to the line, shown as free throws per 100 shots from the field. MI compares this rate with the field and gives it a weight of 0.10 in offensive efficiency."
     },
     {
       "term": "Offensive Breadth",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A structural balance adjustment built from the spread of the team’s four offensive driver z-scores: offensive rebounding, eFG, turnover avoidance, and free-throw rate. Lower dispersion means a more balanced offensive profile and earns a stronger offensive breadth bonus; higher dispersion reduces it. This bonus is then added directly to MI Offensive Efficiency."
+      "definition": "How balanced a team is across offensive rebounding, shooting, ball security and getting to the line. A smaller spread between the four standardized scores earns a larger bonus to offensive efficiency."
     },
     {
       "term": "Opponent eFG%",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "The opponent shooting efficiency a team allows, adjusted for the added value of three-point shots. Def eFG% reflects how well a defense limits quality shot conversion."
+      "definition": "Opponent effective FG% measures how efficiently opponents shoot, accounting for the extra point on a made three. A lower percentage favors the defense."
     },
     {
       "term": "Defensive Rebounding",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A field-normalized defensive rebounding driver in MI Defensive Efficiency. It reflects how well a team ends possessions."
+      "definition": "How often a team rebounds an opponent’s miss. A defensive rebound ends that scoring opportunity. MI compares this rate with the tournament field."
     },
     {
       "term": "Forcing Turnovers",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A field-normalized defensive pressure driver built from opponent turnover creation proxy data. In the core traits layer, it is the defensive turnover-generation component inside MI Defensive Efficiency."
+      "definition": "Turnovers forced show how often the defense wins the ball back by making the other team lose possession. MI compares that rate with the rest of the field."
     },
     {
       "term": "Free Throw Prevention",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "An orientation-adjusted defensive discipline driver. It is based on opponent free-throw rate allowed, inverted so that allowing fewer free throws is better. It carries a 0.10 weight inside MI Defensive Efficiency."
+      "definition": "This rate counts opponent free throws per 100 shots from the field. A lower rate helps the defense. MI gives this a weight of 0.10 in defensive efficiency."
     },
     {
       "term": "Defensive Breadth",
       "abbr": "",
       "category": "Core Traits",
-      "definition": "A structural balance adjustment built from the spread of the team’s four defensive driver z-scores: opponent eFG suppression, defensive rebounding, turnover creation, and free-throw prevention. Lower dispersion means the defense is more evenly supported across battlefields, so the defensive breadth bonus is stronger. That bonus is then added directly to MI Defensive Efficiency."
+      "definition": "How balanced the defense is across limiting shooting efficiency, rebounding misses, forcing turnovers and keeping opponents off the line. A smaller spread between those standardized scores earns a larger bonus to defensive efficiency."
     },
     {
       "term": "Volatility Meter",
@@ -499,25 +499,25 @@
       "term": "Cinderella Credibility",
       "abbr": "CIS",
       "category": "Tournament Identities",
-      "definition": "A static identity score that measures how strongly a team’s profile supports a Cinderella-style upset narrative. CIS reflects underdog viability as an identity signal, not a prediction."
+      "definition": "How closely the team’s starting profile fits the underdog role. A high rating suggests a team worth a closer look. It doesn’t measure the chance of an upset."
     },
     {
       "term": "Favorite Authenticity",
       "abbr": "FAS",
       "category": "Tournament Identities",
-      "definition": "A static identity score that measures how strongly a team’s profile supports favorite-level stability and control. FAS reflects chalk reliability as an identity signal, not a prediction."
+      "definition": "How closely a team’s starting profile fits the favorite role. A high rating suggests a team with the strengths to control a game. The win probability is calculated separately."
     },
     {
       "term": "Live Cinderella Profile",
       "abbr": "LCI",
       "category": "Tournament Identities",
-      "definition": "A round-aware identity score that updates Cinderella alignment based on opponent seed and current round. LCI reflects the Cinderella signal in the present matchup context."
+      "definition": "How well the team fits the underdog role for this opponent and round. The rating can change as the team advances."
     },
     {
       "term": "Live Favorite Profile",
       "abbr": "LFI",
       "category": "Tournament Identities",
-      "definition": "A round-aware identity score that updates favorite alignment based on opponent seed and current round. LFI reflects the favorite signal in the present matchup context."
+      "definition": "How well the team fits the favorite role for this opponent and round. The rating can change as the team advances."
     },
     {
       "term": "Seed Fit",
@@ -541,19 +541,19 @@
       "term": "Résumé Tier",
       "abbr": "",
       "category": "Résumé Context",
-      "definition": "The résumé classification band assigned to a team based on its résumé context strength. Tiers provide a compact summary of résumé quality without describing specific results."
+      "definition": "A summary of the quality of a team’s results. The tier sets how far its baseline can move from the tournament average."
     },
     {
       "term": "Profile Marks",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A set of named flags that tag notable profile patterns that can matter in tournament play. Marks are descriptive signals, not standalone ratings or guarantees."
+      "definition": "Flags for patterns worth watching, such as poor three-point shooting. Moderate and severe describe the strength of the pattern. These flags don’t add or subtract MI points."
     },
     {
       "term": "Offensive Rigidity",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating a team’s offense is built around a narrow scoring shape or limited scoring pathways. It describes an offense that can be easier to map if its primary option is contained."
+      "definition": "The team relies on one way to score and has weaker alternatives. It may struggle if the opponent takes away its first option."
     },
     {
       "term": "Unstable Perimeter",
@@ -565,7 +565,7 @@
       "term": "Cold Arc Team",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating low or inconsistent three-point shot conversion relative to peer baselines. It describes a profile that does not reliably generate scoring from the arc."
+      "definition": "This team makes a smaller share of its three-point attempts than the tournament average."
     },
     {
       "term": "Undisciplined Defense",
@@ -577,13 +577,13 @@
       "term": "Soft Interior",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating the interior defense yields efficiency or access near the rim relative to baseline expectations. It describes a profile that can struggle to consistently protect the paint."
+      "definition": "Shot blocking and opponent shooting efficiency suggest that this team may struggle to protect the basket."
     },
     {
       "term": "Perimeter Leakage",
       "abbr": "",
       "category": "Profile Marks",
-      "definition": "A profile mark indicating the defense allows elevated perimeter shot quality or volume compared to baseline. It flags an outside-containment vulnerability rather than shooting variance."
+      "definition": "Opponents take a high share of their shots from three, shoot well from deep, or both. This can give a good outside shooting team an opening."
     },
     {
       "term": "Tempo Strain",
@@ -595,7 +595,7 @@
       "term": "Channels Overview",
       "abbr": "",
       "category": "Interaction Channels",
-      "definition": "Perimeter variance, rim access, rebounding, turnover pressure and foul pressure compare strengths and vulnerabilities. The baseline gap and résumé trust scale the readings. Channel values never enter the final score, win probabilities or matchup volatility."
+      "definition": "The five style matchups compare perimeter play, rim access, rebounding, turnover pressure and foul pressure. The baseline gap and résumé trust scale the readings. They don’t change the score, win probability or matchup volatility."
     },
     {
       "term": "Perimeter Variance",
