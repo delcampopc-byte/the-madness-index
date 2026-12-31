@@ -26,9 +26,36 @@ def check_width(page):
     })"""), page.url
 
 
+def touch_targets(page, selector):
+    """Measure actual buttons, including targets with a smaller painted icon."""
+    if page.viewport_size["width"] > 960:
+        return
+    targets = page.locator(selector)
+    assert targets.count(), selector
+    failures = targets.evaluate_all("""els => els.filter(el => {
+        const box = el.getBoundingClientRect();
+        if (!box.width && !box.height) return false;
+        return box.width < 44 || box.height < 44 || el.scrollWidth > el.clientWidth + 1 ||
+          (el.tagName === 'BUTTON' && !el.innerText.trim() && !el.getAttribute('aria-label')) ||
+          (el.matches('input, select') && parseFloat(getComputedStyle(el).fontSize) < 16);
+    }).map(el => [el.dataset.act || el.id || el.className, el.offsetWidth, el.offsetHeight])""")
+    assert not failures, (page.viewport_size, page.url, failures)
+
+
+def clear_search(page, search):
+    clear = page.get_by_role("button", name="Clear search", exact=True)
+    expect(clear).to_be_visible()
+    touch_targets(page, ".searchField button, .searchField input")
+    clear.tap()
+    expect(search).to_have_value("")
+    expect(search).to_be_focused()
+    expect(clear).to_be_hidden()
+
+
 def round_picker(page, origin):
     def check_row(count):
         expect(page.locator(".roundPick")).to_have_count(count)
+        touch_targets(page, ".setupContext button, .roundPick, .roundHelp, #sandboxStage, .compare")
         expect(page.locator(".roundPick small")).to_have_count(0)
         page.evaluate("document.fonts.ready")
         assert page.locator(".roundOptions").evaluate("""row => {
@@ -92,6 +119,14 @@ def team_search(page, origin):
       return list.clientHeight >= 3 * 52 && list.scrollTop > 0 &&
              bar.getBoundingClientRect().top === top && list.scrollWidth <= list.clientWidth + 1;
     }"""), page.viewport_size
+    if page.viewport_size["width"] <= 960:
+        page.locator("#teamRegion").select_option("Midwest")
+        search.fill("no matches")
+        clear_search(page, search)
+        expect(page.locator("#teamRegion")).to_have_value("Midwest")
+        expect(page.locator(".teamOption")).to_have_count(16)
+        touch_targets(page, ".teamOption, #teamRegion, dialog .circle")
+        page.locator("#teamRegion").select_option("")
     search.fill("Gators")
     expect(page.locator(".teamOption").first).to_contain_text("Florida")
     search.press("Enter")
@@ -105,6 +140,12 @@ def setup(page):
     action(page, "enter")
     expect(page.locator(".yearTile")).to_have_count(page.evaluate("Courtside.years.length"))
     check_width(page)
+    action(page, "findYears")
+    query = page.locator("#schoolQuery")
+    expect(page.locator(".schoolResult").first).to_be_visible()
+    query.fill("Kansas")
+    clear_search(page, query)
+    action(page, "close")
     action(page, "field2026")
     expect(page.locator("main .foot")).to_have_count(0)
     expect(page.locator(".fold")).to_have_attribute("aria-expanded", "false")
@@ -142,6 +183,13 @@ def setup(page):
         else:
             page.locator("#options button").first.tap()
         expect(page.locator(f'[data-act="pick{side}"]')).to_contain_text(school)
+    touch_targets(page, ".setupContext button, .leadTeam, .leadLabel, .fold")
+    expect(page.locator('.smallActions [data-act="log"]')).to_have_accessible_name("Matchup log")
+    expect(page.locator('.smallActions [data-act="undoHome"]')).to_have_accessible_name("Undo last change")
+    action(page, "clear")
+    expect(page.locator(".chosen")).to_have_count(0)
+    action(page, "undoHome")
+    expect(page.locator(".chosen")).to_have_count(2)
     compare = page.locator(".compare")
     expect(compare).to_be_disabled()
     action(page, "sandbox")
@@ -303,6 +351,8 @@ def scorecard(page):
     loc(".scFold summary").press("Enter")
     expect(loc(".scFold table").first).to_be_visible()
     check_width(page)
+    touch_targets(page, ".scActions button, .scSections button, .blockhead [data-act=math]")
+    expect(loc('.scActions [data-act="editSetup"]')).to_have_accessible_name("Edit matchup")
     tabs = loc(".scSections button")
     tabs.nth(1).click()
     for term in ("Tournament Identity", "Seed Fit", "Profile Marks"):
@@ -314,7 +364,13 @@ def scorecard(page):
     expect(loc(".scMark").first).to_be_focused()
     loc('[data-act="glossary"]').press("Enter")
     search = loc(".scDictionary input")
-    expect(search).to_be_focused()
+    if page.viewport_size["width"] <= 960:
+        expect(search).not_to_be_focused()
+        expect(loc('dialog [data-act="close"]')).to_be_focused()
+        search.fill("seed")
+        clear_search(page, search)
+    else:
+        expect(search).to_be_focused()
     search.fill("resume")
     expect(loc(".scEntries")).to_contain_text("Résumé")
     search.fill("no such stat")
@@ -386,7 +442,7 @@ def check_header(page):
                 const rects = visible.map(el => el.getBoundingClientRect());
                 return visible.every((el,i) => {
                     const a = rects[i];
-                    return el.scrollWidth <= el.clientWidth + 1 && a.height >= 44 &&
+                    return el.scrollWidth <= el.clientWidth + 1 && a.width >= 44 && a.height >= 44 &&
                         a.left >= -1 && a.right <= innerWidth + 1 && rects.slice(i+1).every(b =>
                             a.right <= b.left+1 || b.right <= a.left+1 || a.bottom <= b.top+1 || b.bottom <= a.top+1);
                 });
@@ -399,6 +455,7 @@ def matchup_bar(page):
     """One row above the scoreboard, with the same keyboard and visual order."""
     compact = page.viewport_size["width"] <= 960
     bar = page.locator(".matchupBar")
+    touch_targets(page, ".matchupBar button, .blockhead button, .diagrow, .upsetCue")
     expect(page.locator(".resultTools")).to_have_count(1)
     tools = bar.locator(".resultTools button:visible")
     expected = (["seePath", "scorecard", "extraTools"] if compact else

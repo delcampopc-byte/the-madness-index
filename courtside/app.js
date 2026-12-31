@@ -27,7 +27,15 @@ const icons={
  save:'M6 3h12v18l-6-4-6 4Z', undo:'M4 6v6h6M4 12a8 8 0 1 1 3 7',
  calc:'M3 7h8M7 3v8M14 7h7M4 15l6 6M4 21l6-6M14 16h7M14 20h7',
  check:'M4 12l5 5L20 6',copy:'M8 8h13v13H8ZM4 16H3V3h13v1'};
-const icon=(id,fill=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>';
+// The narrow toolbars use an undo arrow distinct from the history clock.
+const touchPaths={
+ undo:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+ returnArrow:'M9 5l-6 6 6 6M3 11h11a7 7 0 0 1 7 7v1',
+ pencil:'M4 15 16 3l5 5-12 12-6 1zM13 6l5 5',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'
+};
+const icon=(id,fill=false,touch=id)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/>'+
+ (touchPaths[touch]?'<path class="touchPath" display="none" d="'+touchPaths[touch]+'"/>':'')+'</svg>';
 
 const button=(act,title,cl='',other='')=>'<button class="'+cl+'" data-act="'+act+'" '+other+'>'+title+'</button>';
 const signed=(n,d=3)=>Math.abs(n)<.5*10**-d&&n!==0?(n>0?'+':'−')+'<'+(10**-d).toFixed(d):(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
@@ -66,6 +74,8 @@ function modal(title,body,{kicker=year+' tournament',kind='standard',symbol='cha
  dlg.getAnimations().forEach(x=>x.cancel());dlg.dataset.kind=kind;
  const left=stack.length?button('back',icon('back'),'circle','aria-label="Back"'):'<span class="symbol">'+icon(symbol)+'</span>';
  host.innerHTML='<div class="sheetHead">'+left+'<div><span class="eyebrow">'+kicker+'</span><h2 id="title">'+title+'</h2></div>'+button('close',icon('close'),'circle','aria-label="Close"')+'</div><div class="dialogBody">'+body+'</div>'+(foot?'<div class="sheetFoot">'+foot+'</div>':'');
+ const search=host.querySelector('input[type=search]');
+ if(search)prepareCompactSearch(search,icon);
  if(!transition)dlg.showModal();
  if(!reduced.matches)host.animate([{opacity:.25,transform:transition?'translateX(9px)':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:155,easing:'ease-out'});
  const target=(focus&&host.querySelector(focus))||host.querySelector('[autofocus]')||host.querySelector('[data-act=close]');
@@ -470,7 +480,7 @@ function savedSheet(){
 function share(){
  const text=n[a]+' '+score(g.scores[0])+' vs '+n[b]+' '+score(g.scores[1])+' MI\nModel pick · '+pickLabel(g)+' · '+Readout.lean(g.delta)+'\n'+explanation()+'\nVolatility · '+g.tier+' ('+g.vol+'/100)\n'+mode()+' · Projected champion '+n[tree.at(-1)[2]]+(slot>=0&&changes[slot]!==undefined?'\nYour pick · '+n[tree[slot][2]]:'')+'\n'+release;
  const url=link();
- modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree.at(-1)[2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p>'+button('image',icon('chart')+'Save matchup image','scDownload')+'<div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
+ modal('Share matchup',boardlet()+'<div class="sharePreview"><b>'+pickLabel(g)+' · '+Readout.lean(g.delta)+'</b><p>'+explanation()+'</p>'+line('Volatility',g.tier+' · '+g.vol+'/100')+line('Projected champion',n[tree.at(-1)[2]])+(slot>=0&&changes[slot]!==undefined?line('Your pick',n[tree[slot][2]]):'')+'</div><p class="caption">'+icon('lock')+'Anyone with this link can open the matchup and see your scenario.</p>'+button('image',icon('chart',false,'download')+'<span>Save <span class="wideText">matchup </span>image</span>','scDownload')+'<div id="copied" role="status"></div>',{kind:'share',symbol:'share',kicker:mode(),foot:button('copy',icon('copy')+'Copy summary','quiet')+button('link',icon('link')+'Copy link','solid')});
  const status=$('#copied');
  $('#modal [data-act=image]').onclick=async()=>{
    const caption=slot>=0&&changes[slot]!==undefined?'Your pick · '+n[tree[slot][2]]:mode();

@@ -118,6 +118,13 @@ def run(browser, origin, w, h):
             assert sum(row['Round']=='Opening Round' for row in picks)==size-63
         click('recordResults')
         check('results')
+        if w <= 960:
+            selectors = loc('.impactResult select')
+            expect(selectors).to_have_count(12)
+            assert selectors.evaluate_all('''els => els.every(el =>
+                el.getBoundingClientRect().height >= 48 &&
+                parseFloat(getComputedStyle(el).fontSize) >= 16 &&
+                getComputedStyle(el).appearance !== "none")'''), (w, 'result selectors')
         loc('[data-slot="1"]').select_option(index=2)
         loc('[data-slot="0"]').select_option(index=2)
         click('storeResults')
@@ -154,6 +161,14 @@ def run(browser, origin, w, h):
         click('round0')
         expect(loc('.gameCard')).to_have_count(12)
         check('bracket')
+        if w <= 960:
+            rounds = loc('#rounds .round')
+            expect(rounds).to_have_count(7)
+            sizes = rounds.evaluate_all('''els => els.map(el => {
+                const {width, height} = el.getBoundingClientRect();
+                return [width, height];
+            })''')
+            assert all(width >= 44 and height >= 44 for width, height in sizes), (w, sizes)
         click('round1')
         expect(loc('.gameCard')).to_have_count(32)
         click('game16')

@@ -1,0 +1,232 @@
+/* Loaded last, only through the existing compact breakpoint (960px).
+   Keep the navigation and actions that change picks readable at a glance. */
+.wideText, svg:has(>.touchPath)>path:first-child{display:none}
+svg>.touchPath{display:inline}
+:root{--tap:44px;--tool-radius:10px}
+.top .tools button:not(.share){
+  background:#ffffff09;border:1px solid #d5baf038;border-radius:var(--tool-radius);
+}
+.top .tools button svg,.sheetHead button svg{width:20px;height:20px}
+.top .tools .share{border-radius:var(--tool-radius)}
+.top .tools{gap:5px}
+@media(max-width:365px){.top .tools{gap:2px}}
+
+/* Setup, matchup and full scorecard use the same spacing and chrome. */
+.setupContext,.context.matchupBar,.scActions{min-height:58px;gap:6px}
+.setupContext,.scActions{flex-wrap:wrap;padding-block:7px}
+.setupContext .smallActions,.matchupBar .actions,.matchupBar .resultTools{gap:6px}
+.setupContext button,.matchupBar .resultTools button,.matchupBar .actions button,
+.scActions button,.scActions button:last-child,.blockhead [data-act=math],
+.blockhead [data-act=follow],.suggested button[data-act=opponent],.draftHead button,.findYears{
+  border:1px solid var(--border);border-radius:var(--tool-radius);
+  background:var(--surface);color:var(--soft);padding:0 10px;
+  min-width:var(--tap);min-height:var(--tap);line-height:1.25;
+}
+.setupContext .smallActions button:not([data-act=clear]),.matchupBar .resultTools .extraTools,
+.matchupBar .actions button,.scActions button:not([data-act=glossary]),.blockhead [data-act=math]{
+  width:var(--tap);flex:none;padding:0;margin:0;
+}
+.setupContext .smallActions button:not([data-act=clear]) svg,
+.scView .scActions button:not([data-act=glossary]) svg,
+.matchupBar .actions svg,.how .blockhead .mathTrigger svg,.scPanel .blockhead [data-act=math] svg{
+  display:block;width:21px;height:21px;
+}
+.setupContext [data-act=clear] svg,.setupContext .tournamentWord,.setupContext .fieldSize,
+.scActions button[data-act=glossary] svg{display:none}
+.setupContext .yearButton{gap:8px;color:var(--text)}
+.setupContext .yearButton svg:first-child,
+.setupContext:has([data-act=undoHome]) .yearButton svg:first-child{
+  display:block;width:18px;height:18px;color:var(--accent)
+}
+.setupContext .yearButton svg:last-child,.blockhead [data-act=follow] svg{color:var(--accent)}
+.scActions button[data-act=returnMatch]:first-child{margin:0 auto 0 0}
+.scView .scActions [aria-pressed=true],.matchupBar .actions .isSaved{
+  color:var(--info);background:var(--infoBg);border-color:var(--info)
+}
+.context.matchupBar .crumb{margin:0;padding:0;min-width:var(--tap)}
+.matchupBar .resultTools :is(.longLabel,.pathJump svg,.scorecardTool svg){display:none}
+.matchupBar .resultTools .shortLabel{display:inline}
+.matchupBar .resultTools button{font-size:.8125rem;padding-inline:8px}
+.matchupBar .resultTools .scorecardTool{color:var(--text)}
+.blockhead [data-act=math]{color:var(--accent);background:var(--subtle)}
+.blockhead [data-act=follow]{max-width:55%;background:var(--subtle);overflow-wrap:anywhere}
+.blockhead [data-act=follow] span{min-width:0}
+.scView .scSections{gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:3px;margin:10px 0 12px}
+.scView .scSections button{flex:1 0 auto;min-width:var(--tap);border-radius:8px;padding:4px 6px}
+.scView .scSections button[aria-pressed=true]{box-shadow:none;background:var(--choice);color:var(--emph);font-weight:700}
+.scView .scSections button[aria-pressed=true]::after{
+  content:"";position:absolute;bottom:3px;left:36%;right:36%;height:3px;border-radius:3px;background:currentColor
+}
+@media(max-width:390px){
+  .context.matchupBar,.matchupBar .resultTools,.matchupBar .actions{gap:4px}
+  .matchupBar .resultTools button{padding-inline:5px;font-size:.78rem}
+  .scView .scSections{gap:2px}
+  .scView .scSections button{padding-inline:3px}
+}
+@container matchup (max-width:22rem){
+  .matchupBar:has([data-act=undo]) .resultTools .scorecardTool{width:var(--tap);padding:0}
+  .matchupBar:has([data-act=undo]) .resultTools .scorecardTool svg{display:block;width:21px;height:21px}
+  .matchupBar:has([data-act=undo]) .resultTools .scorecardTool .shortLabel{display:none}
+}
+
+/* Put each choice on a clear surface. Preserve the single row of rounds. */
+.findYears{background:var(--subtle);padding-inline:16px}
+.seasonPicker .yearTile:not(.expandedYear) svg{display:none}
+.draftHead button,.suggested button[data-act=opponent]{background:var(--subtle);gap:6px}
+.draftHead button{color:var(--emph)}
+.draftHead button svg{display:block;width:18px;height:18px}
+.suggested{margin-top:8px;gap:6px}
+.count1 .vacancy{padding-block-end:12px}
+.roundTitle{gap:5px;margin-bottom:4px}
+.roundTitle h2{white-space:normal}
+.roundTitle .roundHelp{width:var(--tap);height:var(--tap);border-radius:50%}
+.roundHelp>span{width:34px;height:34px;justify-content:center;padding:0;border-radius:50%}
+.roundHelp svg,.foldAction svg{width:21px;height:21px}
+.roundOptions .roundPick{min-width:var(--tap);min-height:48px;border-radius:9px}
+.roundPick[aria-pressed=true] .radioMark{right:3px;top:-5px}
+.leaders .foldAction{color:var(--emph);background:var(--choice);border-radius:50%;padding:5px}
+.fold[aria-expanded=true] .foldAction{background:var(--subtle)}
+@media(max-width:720px){
+  .draftHead{align-items:stretch;flex-direction:column;gap:12px;margin-bottom:10px}
+  .draftHead button{font-size:.875rem}
+  .finalStep .compare{margin-top:10px}
+}
+@container rounds (max-width:19rem){
+  .roundOptions:has(>:nth-child(4)){gap:4px}
+  .roundOptions:has(>:nth-child(4)) .roundPick{padding-inline:1px}
+}
+/* Preserve a single row until enlarged text would split a word. */
+@container rounds (max-width:16rem){
+  .roundOptions .roundPick{flex:1 1 0;white-space:normal;overflow-wrap:anywhere;align-self:stretch}
+  .roundOptions:has(>:nth-child(4)){display:grid;grid-template-columns:.9fr 1fr 1fr 1.4fr}
+}
+@container rounds (max-width:13rem){
+  .roundOptions:has(>:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  .roundOptions .roundPick{max-width:none}
+}
+
+/* Keep native pickers and keyboard semantics, including a visible affordance
+   for Sandbox and the expanded field's manual result selectors. */
+html[data-courtside] :is(input,select,textarea){font-size:max(16px,1rem)}
+.sandboxStage select,.impactResult select,.regionFilter select{
+  min-height:48px;border-radius:10px;padding-inline:12px 34px;
+  color:var(--text);border-color:var(--stroke);background-color:var(--subtle)
+}
+.sandboxStage select,.impactResult select{
+  appearance:auto;padding-inline:10px;cursor:pointer;
+}
+.sandboxStage{flex-wrap:wrap;gap:5px 10px;font-size:.875rem}
+.sandboxStage select{flex:1 1 10rem;max-width:100%}
+.regionFilter select{height:auto;width:auto}
+.regionFilter svg{width:19px;height:19px;right:9px}
+.regionFilter:has(option:not(:first-child):checked) select{font-weight:700}
+select:focus-visible,.scDictionary input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--focus);outline-offset:1px
+}
+.searchField{display:block;position:relative;min-width:0;flex:1}
+.searchField .find{min-height:48px;border-radius:10px;border-color:var(--stroke)}
+.searchField .find input{height:46px;padding-block:0}
+.searchField input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.searchField:has(input:not(:placeholder-shown)) .clearSearch{
+  display:grid;place-items:center;position:absolute;right:2px;bottom:2px;
+  width:var(--tap);height:var(--tap);color:var(--muted);border-radius:9px
+}
+.searchField .clearSearch svg{height:24px;width:24px;border-radius:50%;padding:3px;background:var(--choice);color:var(--text)}
+.searchField input:not(:placeholder-shown){padding-right:44px}
+.scDictionary .searchField input{margin-bottom:0;min-height:48px}
+.scDictionary .searchField{position:sticky;top:-1px;background:var(--surface);padding-top:4px;margin-bottom:10px;box-shadow:0 -18px var(--surface),0 6px var(--surface)}
+.dialogBody:has(>.schools){display:flex;flex-direction:column;overflow:hidden}
+.dialogBody>.schools{overscroll-behavior:contain;min-height:0}
+.dialogBody:has(>.schools) .searchField{flex:none;margin:2px 0 10px}
+.dialogBody:has(>.schools) .find{margin:0}
+.teamOption .optName{line-height:1.35}
+.teamOption:disabled{opacity:1}
+.teamOption.current,.pickSide[aria-pressed=true]{background:var(--choice)}
+.teamOption:not(.current):disabled .optName{color:var(--muted)}
+@container teamPicker (max-width:20rem){
+  .teamSearch .find{padding-inline:8px}
+  .teamSearch .regionFilter select{padding-inline:8px 27px}
+  .teamSearch .regionFilter svg{right:6px}
+}
+
+@container teamPicker (max-width:15rem){
+  .teamSearch{flex-direction:column;align-items:stretch;gap:6px}
+  .teamSearch .searchField{flex:none}
+  .teamSearch .regionFilter select{width:100%}
+  [data-kind=picker] .sheetHead .eyebrow{display:none}
+  [data-kind=picker] .sheetHead h2{font-size:1.1rem}
+  [data-kind=picker] .listHead{margin-top:6px}
+}
+@container teamPicker (max-width:15rem) and (max-height:410px){
+  [data-kind=picker] .selectPair{display:none}
+}
+
+/* Keep bottom sheet actions reachable above the home indicator. */
+#modal .sheetFoot{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#modal .sheetFoot button,.dialogBody .folds summary,.dialogBody .segments button{min-height:var(--tap)}
+#modal .sheetFoot button{line-height:1.25;white-space:normal;padding-block:6px}
+#modal .sheetFoot:has([data-act=copy]) button{flex:1;padding-inline:6px}
+#modal .scDownload{margin-block:12px 4px}
+#modal .menuLine{min-height:52px}
+#modal .menuLine>svg:first-child{color:var(--accent)}
+#modal .menuLine>svg:last-child{color:var(--muted)}
+#modal .dialogBody .menuLine>span{min-width:0}
+#modal .savedRow .circle{border:1px solid var(--border)}
+#modal .dialogBody .yearGrid button{border-color:var(--border);min-height:48px}
+.recover a{display:inline-flex;align-items:center;min-height:var(--tap)}
+#toast{max-width:calc(100% - 2 * var(--inset))}
+#toast button{flex:none}
+#quickGuide .tipsSkip{border:1px solid #ffffff54;margin-right:0}
+#quickGuide button{white-space:normal}
+@media(hover:none){
+  /* Tapping a choice must not leave it looking selected after release. */
+  .roundPick[aria-pressed=false]:hover:not(:active){background:transparent;color:var(--text);border-color:var(--stroke)}
+  .arena .team:hover:not(:active) .seed{background:#0c193654;color:white}
+  .teamOption:enabled:hover:not(:active),.schoolResult:hover:not(:active){background:transparent;color:var(--text);box-shadow:none}
+}
+body button:enabled:active,body summary:active{filter:brightness(.87);transition:none}
+@media(prefers-reduced-motion:reduce){
+  button,#rounds::before{transition:none}
+}
+@media(forced-colors:active){
+  button:focus-visible,summary:focus-visible,select:focus-visible{outline-color:Highlight}
+}
+
+/* At larger type let the entire bracket sheet scroll, including the champion.
+   Keep the drag track and the seven possible tap zones evenly aligned. */
+dialog[data-kind=bracket] #modal{container:bracket / inline-size}
+@container bracket (max-width:19rem){
+  dialog[data-kind=bracket] .dialogBody{display:block;overflow:auto}
+  #games{overflow:visible;max-height:none}
+  #rounds .round{font-size:min(.9rem,5.4cqw)}
+  #rounds:has(>:nth-child(7)) .round{font-size:min(.9rem,4.8cqw)}
+}
+
+/* Preserve the context and team names on small displays and at large type. */
+.top .brand{min-width:var(--tap)}
+.scPanel .blockhead button[data-act=math]{margin:0}
+.scDictionary input::placeholder{color:var(--muted);opacity:1}
+@media(max-width:350px){
+  .top .brand .miMark{width:34px}
+  .miBrand{gap:5px}
+  #rounds:has(>:nth-child(7)){margin-inline:-7px}
+}
+@container matchup (max-width:20rem){
+  .matchupBar .resultTools .scorecardTool{width:var(--tap);padding:0}
+  .matchupBar .resultTools .scorecardTool svg{display:block;width:21px;height:21px}
+  .matchupBar .resultTools .scorecardTool .shortLabel{display:none}
+}
+@container matchup (max-width:18rem){
+  .matchupBar .fieldLabel{gap:6px}
+  .matchupBar .resultTools .pathJump{width:var(--tap);padding:0}
+  .matchupBar .resultTools .pathJump svg{display:block;width:21px;height:21px}
+  .matchupBar .resultTools .pathJump .shortLabel{display:none}
+}
+@media(max-width:720px){
+  .arena{container:teams / inline-size}
+}
+@container teams (max-width:17rem){
+  .arena .team:not(.draftTeam){grid-template-columns:22% minmax(0,1fr);row-gap:4px}
+  .arena .team .crest{grid-row:1/3}
+  .arena .team .score{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;grid-column:2}
+}

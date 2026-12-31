@@ -1523,7 +1523,7 @@ function miRenderPatchNotesFromCopy(copyObj) {
 
   // Drive the badge line from copy.json when available,
   // otherwise fall back to the live technical build.
-  let currentBadge = `Ver. 5.53 (Build ${MI_BUILD})`;
+  let currentBadge = `Ver. 5.54 (Build ${MI_BUILD})`;
   if (typeof pn.badge === 'string' && pn.badge.trim()) {
     currentBadge = pn.badge.trim();
   }
@@ -12979,7 +12979,7 @@ function miInitInstallPromptUI() {
 // Build Version — must match service-worker.js and index.html
 // =========================================================
 
-const MI_BUILD = '68';
+const MI_BUILD = '69';
 
 function bootMadnessIndex() {
   console.log("[MI] bootMadnessIndex fired");
