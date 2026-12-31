@@ -38,7 +38,11 @@ test('each active module is referenced, ordered once and cached by the app', () 
     before('courtside/field.js', 'courtside/app.js');
     before('courtside/model.js', 'courtside/app.js');
     before('courtside/controls.css', 'courtside/touch.css');
-    assert.equal(paths.at(-1), 'courtside/app.js');
+    // Deferred scripts execute in document order after the synchronous theme setup.
+    const scripts = paths.filter((path) => path.endsWith('.js'));
+    const deferred = [...page.matchAll(/<script src="([^"?]+)\?v=\d+" defer>/g)].map((m) => m[1]);
+    assert.deepEqual(deferred, scripts.filter((path) => !/\/(entry|theme)\.js$/.test(path)));
+    assert.equal(deferred.at(-1), 'courtside/app.js');
   }
   for (const file of readdirSync(new URL('courtside/', root))) {
     if (/\.(?:js|css)$/.test(file)) assert.ok(assets.has('courtside/' + file), 'Unused module ' + file);
@@ -60,7 +64,7 @@ test('entry points only execute local external scripts and restrict artwork sour
     ]) {
       assert.ok(rules.includes(rule), rule);
     }
-    assert.doesNotMatch(page, /<script(?! src="[\w./-]+\?v=\d+"><\/script>)|\son\w+=/i);
+    assert.doesNotMatch(page, /<script(?! src="[\w./-]+\?v=\d+"(?: defer)?><\/script>)|\son\w+=/i);
   }
 });
 
