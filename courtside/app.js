@@ -127,6 +127,7 @@
       symbol = 'chart',
       foot = '',
       push = true,
+      about = false,
       focus = '',
     } = {}
   ) {
@@ -160,6 +161,13 @@
       button('close', icon('close'), 'circle', 'aria-label="Close"') +
       '</div><div class="dialogBody">' +
       body +
+      (about
+        ? '<a class="menuLine" href="about.html" target="_blank" rel="noopener noreferrer" aria-label="About and privacy (opens in a new tab)">' +
+          icon('book') +
+          '<span>About &amp; privacy</span>' +
+          icon('next') +
+          '</a>'
+        : '') +
       '</div>' +
       (foot ? '<div class="sheetFoot">' + foot + '</div>' : '');
     host.scrollTop = 0;
@@ -389,6 +397,7 @@
         storeOK = true;
       } catch {
         storeOK = false;
+        window.miMonitor?.record('storage_error');
       }
     }
     try {
@@ -805,6 +814,7 @@
     function render(focus, announce = true) {
       if (building) {
         setup.draw(focus);
+        window.miMonitor?.record('setup');
         return;
       }
       $('.share').disabled = !hasPair();
@@ -872,6 +882,7 @@
           onSection: (i) => (cardSection = i),
         });
         document.title = n[a] + ' vs ' + n[b] + ' | Full scorecard';
+        window.miMonitor?.record('scorecard');
         if (focus) main.querySelector('[data-act="' + focus + '"]')?.focus({ preventScroll: true });
         return;
       }
@@ -959,6 +970,7 @@
         changed: focus === 'undo',
       });
       document.title = n[a] + ' vs ' + n[b] + ' | Madness Index';
+      window.miMonitor?.record('forecast');
     }
 
     function picker(i) {
@@ -1144,6 +1156,7 @@
     }
 
     function bracket() {
+      window.miMonitor?.record('bracket');
       let z = impact && !hasPair() ? impact.firstRound() : r;
       const rows = impact?.data();
       const report = impact
@@ -1387,6 +1400,7 @@
       saved.unshift(snapshot());
       write();
       render('save', false);
+      window.miMonitor?.record('save');
       toast(
         storeOK ? 'Matchup saved in this browser.' : 'Storage unavailable. Saved for this session only.',
         storeOK ? 'save' : 'alert'
@@ -1466,6 +1480,7 @@
       );
     }
     function share() {
+      window.miMonitor?.record('share');
       const text =
         n[a] +
         ' ' +
@@ -1609,7 +1624,7 @@
           item('season', 'Tournament year', year + ' · Change the field', 'bracket') +
           (viewingCard ? '' : tips.menu()) +
           item('guide', 'Model guide', 'Scoring, volatility and bracket scenarios', 'book'),
-        { symbol: 'book' }
+        { symbol: 'book', about: true }
       );
     }
     function selection() {
@@ -1983,6 +1998,7 @@
   }
   if (building && !new URLSearchParams(location.search).has('year')) {
     setupHints();
+    window.miMonitor?.record('entry');
     createEntry({
       tips,
       $,
@@ -2003,6 +2019,7 @@
       .then(start)
       .catch((err) => {
         console.error(err);
+        window.miMonitor?.record('field_error');
         $('header').hidden = true;
         $('#main').innerHTML =
           '<section class="panel recover"><h1>Matchup unavailable</h1><p></p><button class="solid">Retry</button> <a href="index.html">Return to setup</a></section>';
@@ -2022,6 +2039,7 @@ if ('serviceWorker' in navigator) {
       })
       .catch((error) => {
         console.error('[MI] Service worker registration failed:', error);
+        window.miMonitor?.record('worker_error');
       });
   });
 }

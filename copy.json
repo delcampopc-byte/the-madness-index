@@ -39,16 +39,16 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.56 (Build 71)",
+    "badge": "Ver. 5.57 (Build 72)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 71",
+        "build": "Build 72",
         "date": "2026-12-31",
         "bullets": [
-          "This maintenance release keeps the same matchups, predictions and bracket controls.",
-          "The app now loads less code when you open a tournament.",
-          "New checks compare scores, layouts and saved scenarios with earlier releases."
+          "If the site is temporarily unavailable, you can keep using a previously downloaded tournament.",
+          "Open More to read how forecasts, saved picks and shared links work.",
+          "Matchup calculations and predictions are unchanged."
         ]
       }
     ]

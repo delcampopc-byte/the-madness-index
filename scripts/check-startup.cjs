@@ -7,6 +7,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const home = read('index.html'),
   match = read('matchup.html');
 const bookmarks = [read('detail.html'), read('scorecard.html')];
+const about = read('about.html');
 const engine = read('madness_index.js');
 const build = engine.match(/const MI_BUILD = '(\d+)'/)[1];
 const manifest = JSON.parse(read('manifest.json'));
@@ -111,6 +112,9 @@ async function checkOffline() {
   vm.runInNewContext(read('service-worker.js'), {
     URL,
     Request,
+    AbortController,
+    setTimeout,
+    clearTimeout,
     Response,
     fetch: async () => {
       throw Error('offline');
@@ -155,7 +159,7 @@ async function checkOffline() {
     events.fetch({ request: new Request(scope + path), respondWith: (p) => (response = p) });
     assert.equal(await response, scope + (path.startsWith('manifest.json') ? 'manifest.json' : path));
   }
-  for (const page of ['', 'index.html', 'scorecard.html', 'matchup.html', 'detail.html']) {
+  for (const page of ['', 'index.html', 'scorecard.html', 'matchup.html', 'detail.html', 'about.html']) {
     let output;
     events.fetch({
       request: { url: scope + page + '?year=2025', method: 'GET', mode: 'navigate' },
@@ -163,7 +167,7 @@ async function checkOffline() {
     });
     assert.equal(await output, scope + (page || 'index.html'));
   }
-  for (const page of [home, match, ...bookmarks]) {
+  for (const page of [home, match, about, ...bookmarks]) {
     for (const [, path] of page.matchAll(/(?:src|href)="([\w./-]+\?v=\d+)"/g))
       assert.ok(shell.has(scope + path), 'Not cached ' + path);
   }

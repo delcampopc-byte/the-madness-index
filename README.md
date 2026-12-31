@@ -10,6 +10,7 @@ Open [the tournament picker](http://127.0.0.1:3000/) or [an example matchup](htt
 
 ## Working on the site
 
+- [Build 72 release and recovery guide](docs/launch-72.md) covers deployment checks, live monitoring, privacy and rollback.
 - [Engineering audit and dependency map](docs/engineering-audit.md) covers module ownership, checks, benchmarks and remaining risks.
 - [Expanded tournament guide](docs/expanded-tournament.md) describes the field format and opening round.
 - `madness_index.js` owns field calculations and matchup evaluation. `courtside/` contains the browser app and bracket model.

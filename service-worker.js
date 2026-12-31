@@ -1,4 +1,4 @@
-const MI_BUILD = '71';
+const MI_BUILD = '72';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = (name) => new URL(name, self.registration.scope).href;
 const versioned = (name) => asset(name + '?v=' + MI_BUILD);
@@ -13,10 +13,13 @@ const shell = [
   asset('detail.html'),
   asset('scorecard.html'),
   asset('matchup.html'),
+  asset('about.html'),
+  versioned('assets/about.css'),
   manifest,
   ...[
     'bookmark.js',
     'entry.js',
+    'monitor.js',
     'branding.js',
     'format.js',
     'history.js',
@@ -58,6 +61,8 @@ const shell = [
     'data/metadata/seed_displacement_benchmarks.json',
   ].map(versioned),
   versioned('assets/img/logos/mi.svg'),
+  asset('courtside/inter-LICENSE.txt'),
+  asset('courtside/barlow-condensed-LICENSE.txt'),
   ...[
     'favicon.svg',
     'madness-index-home-logo.png',
@@ -110,29 +115,52 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// A reachable server can still be unavailable. Only recover transient failures
+// for known pages and official fields. Keep permanent errors such as a missing field visible.
+async function networkFirst(req, cache, page) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  let response;
+  try {
+    response = await fetch(req, {
+      cache: page ? 'no-cache' : 'no-store',
+      signal: controller.signal,
+    });
+    if (response.status < 500 && ![408, 429].includes(response.status)) return response;
+  } catch {
+    // A network failure or timeout uses the same cache path as an outage.
+  } finally {
+    clearTimeout(timer);
+  }
+  const saved = await cache.match(page ? asset(page) : req);
+  if (!saved) return response || Response.error();
+  if (page) return saved;
+  return new Response(saved.body, {
+    headers: { 'Content-Type': 'text/csv', 'X-MI-Offline': '1' },
+  });
+}
+
 async function serve(req) {
   const cache = await caches.open(MI_CACHE_NAME);
   if (req.mode === 'navigate') {
-    try {
-      return await fetch(req, { cache: 'no-cache' });
-    } catch (error) {
-      const page = new URL(req.url).pathname.split('/').pop();
-      const route = ['matchup.html', 'scorecard.html', 'detail.html'].includes(page) ? page : 'index.html';
-      return (await cache.match(asset(route))) || Response.error();
-    }
+    const page =
+      new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length) || 'index.html';
+    if (
+      ![
+        'index.html',
+        'matchup.html',
+        'scorecard.html',
+        'detail.html',
+        'about.html',
+        'courtside/inter-LICENSE.txt',
+        'courtside/barlow-condensed-LICENSE.txt',
+      ].includes(page)
+    )
+      return fetch(req);
+    return networkFirst(req, cache, page);
   }
-  if (isOfficialField(req.url)) {
-    // The page refreshes the offline copy only after validating the response.
-    try {
-      return await fetch(req, { cache: 'no-store' });
-    } catch (error) {
-      const saved = await cache.match(req);
-      if (!saved) return Response.error();
-      return new Response(saved.body, {
-        headers: { 'Content-Type': 'text/csv', 'X-MI-Offline': '1' },
-      });
-    }
-  }
+  // The field loader only refreshes this cache after successful validation.
+  if (isOfficialField(req.url)) return networkFirst(req, cache);
   // Older installations can request manifest.json?v=<build>. Only the
   // manifest has a stable cache key. Keep icon revision queries distinct.
   const hit = await cache.match(req.url.split('?')[0] === manifest ? manifest : req);

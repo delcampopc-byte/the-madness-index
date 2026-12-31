@@ -178,8 +178,10 @@ const Courtside = (() => {
     if (!res.ok) throw Error('Field unavailable');
     const csv = await res.text(),
       result = prepare(csv);
-    if (res.headers.get('X-MI-Offline') === '1') result[2].push('Offline copy');
-    else if (navigator.serviceWorker?.controller && window.caches) {
+    if (res.headers.get('X-MI-Offline') === '1') {
+      result[2].push('Offline copy');
+      window.miMonitor?.record('offline_field');
+    } else if (navigator.serviceWorker?.controller && window.caches) {
       caches
         .open('mi-cache-' + MI_BUILD)
         .then((cache) => cache.put(path, new Response(csv, { headers: { 'Content-Type': 'text/csv' } })))
