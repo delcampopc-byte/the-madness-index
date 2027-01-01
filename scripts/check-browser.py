@@ -249,7 +249,13 @@ def check_style_colors(browser, origin):
         theme.press('Enter')
         assert colors() == dark
         page.set_viewport_size({'width': 1440, 'height': 900})
+        # Team backgrounds keep their original ink, independent of the bar colors.
+        inks = page.locator('.arena .team').evaluate_all(
+            "rows => rows.map(row => row.style.getPropertyValue('--ink').trim())")
         page.locator('.scorecardTool').click()
+        expect(page.locator('.scSide')).to_have_count(2)
+        assert inks == page.locator('.scSide').evaluate_all(
+            "rows => rows.map(row => row.style.getPropertyValue('--club').trim())")
         page.locator('.scSections button').filter(has_text='Style').click()
         assert colors() == dark
         theme.press('Enter')
