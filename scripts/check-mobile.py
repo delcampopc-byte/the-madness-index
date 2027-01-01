@@ -134,6 +134,12 @@ def setup(page):
     check_width(page)
     action(page, "enter")
     expect(page.locator(".yearTile")).to_have_count(page.evaluate("Courtside.years.length"))
+    action(page, "guide")
+    season = page.locator("dialog details").filter(has_text="Which season am I viewing?")
+    season.locator("summary").click()
+    expect(season.get_by_text("cannot establish pre-tournament accuracy")).to_be_visible()
+    check_width(page)
+    action(page, "close")
     check_width(page)
     assert page.locator(".findYears").evaluate("""button =>
         button.getBoundingClientRect().bottom <= document.querySelector(".seasonList").getBoundingClientRect().top""")

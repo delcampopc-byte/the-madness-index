@@ -389,9 +389,10 @@ function createEntry(ctx) {
           ],
           [
             'Which season am I viewing?',
-            MI_EXPANDED_BRACKETS[latest]
+            (MI_EXPANDED_BRACKETS[latest]
               ? '<p>Through 2026, fields start at the Round of 64. Beginning in 2027, the 76-team field starts with the Opening Round.</p>'
-              : '<p>Each year uses its own 64-team field. These are historical comparisons. The exact dates of all statistical inputs have yet to be verified.</p>',
+              : '<p>Each year uses its own 64-team field.</p>') +
+              '<p>For past seasons, today’s model evaluates matchups using inputs that may reflect postseason information. These comparisons cannot establish pre-tournament accuracy.</p>',
           ],
         ]),
         { kicker: 'The Madness Index', symbol: 'book' }
