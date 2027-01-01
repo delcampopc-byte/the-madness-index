@@ -45,21 +45,29 @@ function fitTeamNames() {
     name.style.removeProperty('font-size');
     name.style.overflowWrap = 'normal';
   }
-  // Read all preferred sizes together, before writing any corrections.
+  // Measure fractional widths, since even a subpixel can push a letter over.
+  // Recheck only adjusted labels. Some renderers round individual glyphs
+  // to whole pixels, so the first proportional estimate can still run long.
   const range = document.createRange();
-  const sizes = Array.from(names, (name) => {
-    const width = name.getBoundingClientRect().width;
-    // scrollWidth rounds off fractions of a pixel that can still move a letter.
-    range.selectNodeContents(name);
-    const longest = Math.max(...Array.from(range.getClientRects(), (line) => line.width));
-    if (!width || longest <= width) return '';
-    const size = parseFloat(getComputedStyle(name).fontSize);
-    return (size * (width - 1)) / longest + 'px';
-  });
-  names.forEach((name, i) => {
-    name.style.removeProperty('overflow-wrap');
-    if (sizes[i]) name.style.fontSize = sizes[i];
-  });
+  let pending = [...names];
+  for (let pass = 0; pass < 3 && pending.length; pass++) {
+    const changes = [];
+    for (const name of pending) {
+      const width = name.getBoundingClientRect().width;
+      range.selectNodeContents(name);
+      const longest = Math.max(...Array.from(range.getClientRects(), (line) => line.width));
+      if (!width || longest <= width) continue;
+      const size = parseFloat(getComputedStyle(name).fontSize);
+      const fit = (size * (width - 1)) / longest;
+      changes.push([name, pass ? Math.min(fit, size - 1) : fit]);
+    }
+    // Batch writes to avoid a separate layout for each name.
+    pending = changes.map(([name, size]) => {
+      name.style.fontSize = size + 'px';
+      return name;
+    });
+  }
+  for (const name of names) name.style.removeProperty('overflow-wrap');
 }
 
 window.addEventListener('resize', fitTeamNames);

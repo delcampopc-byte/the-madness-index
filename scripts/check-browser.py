@@ -147,7 +147,8 @@ def check_team_names(browser, origin):
               const lines = range.getClientRects();
               const box = name.getBoundingClientRect();
               if (lines.length !== 1 || lines[0].left < box.left - 1 || lines[0].right > box.right + 1) {
-                problems.push([name.textContent, word[0], name.closest('button').className]);
+                problems.push([name.textContent, word[0], name.closest('button').className,
+                               getComputedStyle(name).fontSize, box.width, [...lines].map(r => r.width)]);
                 break;
               }
             }
