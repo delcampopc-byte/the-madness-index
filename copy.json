@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.58 (Build 73)",
+    "badge": "Ver. 5.59 (Build 74)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 73",
-        "date": "2026-12-31",
+        "build": "Build 74",
+        "date": "2027-01-01",
         "bullets": [
-          "The offline download is smaller. Your saved picks and forecasts are unchanged.",
-          "Open More, then About & privacy, to report a problem or suggest an improvement."
+          "School names now fit beside the score without splitting a word across lines.",
+          "Long names also fit the team selection and MI pick labels."
         ]
       }
     ]

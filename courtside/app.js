@@ -927,6 +927,7 @@
         release +
         (visibleMode ? ' &nbsp;·&nbsp; ' + visibleMode : '') +
         '</span></div>';
+      fitTeamNames();
       // Stage all changes before one layout read so the needle and bars move together.
       if (!reduced.matches) {
         const updates = [];
