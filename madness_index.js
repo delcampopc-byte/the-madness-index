@@ -3,7 +3,7 @@
 // Calculation layer shared by the browser and command-line tools.
 // One context owns one tournament. Set its season before building the population.
 // Team calculations and comparisons never read browser state or render a view.
-const MI_BUILD = '73';
+const MI_BUILD = '74';
 let loadedFieldMeta = null;
 
 function miGetCurrentDatasetMeta() {
