@@ -435,6 +435,7 @@
       tree = plan.copy;
       changes = plan.edits;
       openPair(x, y, pick, 'undo');
+      window.miMonitor?.record('apply');
       toast('Scenario updated. Save to keep this copy.');
     }
     const hasPair = () => validTeam(a) && validTeam(b) && a !== b;
@@ -444,6 +445,7 @@
       '#mi=' +
       encodeURIComponent(serial(snapshot()));
     let invalidLink = false;
+    let fromCompare = false;
     if (!building && location.hash.startsWith('#mi=')) {
       try {
         const state = JSON.parse(decodeURIComponent(location.hash.slice(4)));
@@ -469,7 +471,10 @@
         r = request === 'playin' ? meeting(x, y) : stage;
         follow = a;
         special = request;
-        if (!viewingCard && params.get('run') === '1') recordPair(a, b, r, special);
+        if (!viewingCard && params.get('run') === '1') {
+          recordPair(a, b, r, special);
+          fromCompare = true;
+        }
       } else invalidLink = true;
     }
     function team(t, i) {
@@ -971,6 +976,10 @@
       });
       document.title = n[a] + ' vs ' + n[b] + ' | Madness Index';
       window.miMonitor?.record('forecast');
+      if (fromCompare) {
+        fromCompare = false;
+        window.miMonitor?.completeComparison();
+      }
     }
 
     function picker(i) {
@@ -1400,7 +1409,7 @@
       saved.unshift(snapshot());
       write();
       render('save', false);
-      window.miMonitor?.record('save');
+      if (storeOK) window.miMonitor?.record('save');
       toast(
         storeOK ? 'Matchup saved in this browser.' : 'Storage unavailable. Saved for this session only.',
         storeOK ? 'save' : 'alert'
@@ -1553,6 +1562,7 @@
           const value = id === 'copy' ? text : url;
           try {
             await navigator.clipboard.writeText(value);
+            if (id === 'link') window.miMonitor?.record('link_copied');
             status.innerHTML = icon('check') + (id === 'copy' ? 'Summary copied' : 'Link copied');
           } catch {
             status.innerHTML =
@@ -1808,6 +1818,7 @@
         follow = tree[slot][2];
         dlg.close();
         render('undo');
+        window.miMonitor?.record('apply');
         window.scrollTo(0, 0);
         toast('Projected champion · ' + n[tree.at(-1)[2]]);
       },

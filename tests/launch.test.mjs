@@ -101,6 +101,8 @@ test('reporting defaults to off, respects opt-out signals and never includes arb
     const ctx = vm.createContext({
       window,
       URL,
+      URLSearchParams,
+      location: { search: '' },
       navigator: { doNotTrack: dnt, globalPrivacyControl: gpc },
       localStorage: { getItem: () => (optIn ? 'yes' : null) },
       document: {
@@ -132,4 +134,61 @@ test('reporting defaults to off, respects opt-out signals and never includes arb
       assert.ok(['forecast', 'script_error', 'promise_error'].includes(body.event));
     }
   }
+});
+
+test('only a timely, confirmed Compare counts once per tab visit and unlisted campaigns stay private', () => {
+  const requests = [];
+  let now = 1;
+  let state = null;
+  const window = { addEventListener() {} };
+  const ctx = vm.createContext({
+    window,
+    URL,
+    URLSearchParams,
+    navigator: {},
+    Date: { now: () => now },
+    location: { search: '?utm_campaign=private&name=private' },
+    localStorage: { getItem: () => 'yes' },
+    sessionStorage: {
+      getItem: () => state,
+      setItem: (_, data) => (state = data),
+      removeItem: () => (state = null),
+    },
+    document: {
+      currentScript: { src: domain + 'courtside/monitor.js?v=' + build },
+      documentElement: { hasAttribute: () => true },
+      getElementById: () => null,
+      addEventListener() {},
+    },
+    fetch: async (_, opts) => {
+      const data = JSON.parse(opts.body);
+      if (data.campaign) requests.push(data);
+    },
+  });
+  vm.runInContext(read('courtside/monitor.js'), ctx);
+  const monitor = window.miMonitor;
+  monitor.record('entry');
+  monitor.completeComparison();
+  monitor.beginComparison();
+  now += 61000;
+  monitor.completeComparison();
+  monitor.record('bracket');
+  monitor.record('share');
+  assert.deepEqual(
+    requests.map((r) => r.event),
+    ['visit', 'tournament']
+  );
+  monitor.beginComparison();
+  monitor.completeComparison();
+  monitor.record('apply');
+  monitor.record('save');
+  monitor.record('scorecard');
+  now += 1800000;
+  monitor.record('entry');
+  assert.deepEqual(
+    requests.map((r) => r.event),
+    ['visit', 'tournament', 'comparison', 'invest', 'explore', 'visit']
+  );
+  for (const data of requests) assert.deepEqual(data, { event: data.event, campaign: 'other', build });
+  assert.ok(!state.includes('private'));
 });

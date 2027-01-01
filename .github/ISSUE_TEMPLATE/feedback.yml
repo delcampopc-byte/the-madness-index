@@ -1,0 +1,35 @@
+name: Website feedback
+description: Report a problem or suggest an improvement to The Madness Index.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Leave out contact information, private links, bracket codes and screenshots with personal information.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where were you?
+      options:
+        - Choosing a tournament or teams
+        - Matchup and forecast
+        - Bracket
+        - Scorecard
+        - Saving or sharing
+        - Installation or offline use
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened or what would you like to improve?
+      description: If something went wrong, include the steps to repeat it and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device (optional)
+      placeholder: Safari on iPhone

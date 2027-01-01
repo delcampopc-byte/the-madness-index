@@ -146,6 +146,7 @@ async function checkOffline() {
     await done;
   }
   assert.deepEqual(removed, ['mi-cache-51']);
+  assert.ok(![...shell].some((url) => url.includes('madness-index-home-logo.png')));
   for (const file of ['styles2.css', 'mobile.css', 'courtside/setup.css'])
     assert.ok(!shell.has(scope + file + '?v=' + build));
   for (const path of [

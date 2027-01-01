@@ -1,4 +1,4 @@
-const MI_BUILD = '72';
+const MI_BUILD = '73';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = (name) => new URL(name, self.registration.scope).href;
 const versioned = (name) => asset(name + '?v=' + MI_BUILD);
@@ -63,12 +63,9 @@ const shell = [
   versioned('assets/img/logos/mi.svg'),
   asset('courtside/inter-LICENSE.txt'),
   asset('courtside/barlow-condensed-LICENSE.txt'),
-  ...[
-    'favicon.svg',
-    'madness-index-home-logo.png',
-    'mi-app-icon-192.png?rev=fbe7d00e412b',
-    'mi-app-icon-512.png?rev=fc94f0b27c99',
-  ].map((name) => asset('assets/img/logos/' + name)),
+  ...['favicon.svg', 'mi-app-icon-192.png?rev=fbe7d00e412b', 'mi-app-icon-512.png?rev=fc94f0b27c99'].map(
+    (name) => asset('assets/img/logos/' + name)
+  ),
 ];
 
 // The published school index doubles as the list of available future seasons.

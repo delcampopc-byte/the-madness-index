@@ -1,5 +1,6 @@
 """Exercise emulated device profiles and keyboard-only navigation in Playwright."""
 import argparse
+import json
 import os
 import re
 from browser_server import ROOT, serve
@@ -100,6 +101,12 @@ def keyboard(browser, origin):
         page.keyboard.press('Enter')
     info = opened.value
     expect(info.get_by_role('heading', name='About & privacy')).to_be_visible()
+    feedback = info.get_by_role('link', name='Leave feedback on GitHub')
+    expect(feedback).to_be_visible()
+    expect(feedback).to_have_attribute('href', 'https://github.com/delcampopc-byte/the-madness-index/issues/new?template=feedback.yml')
+    expect(feedback).to_have_attribute('rel', 'noopener noreferrer')
+    expect(info.locator('#feedback')).to_contain_text('Reports are public')
+    assert (ROOT / '.github/ISSUE_TEMPLATE/feedback.yml').is_file()
     info.close()
     page.bring_to_front()
     page.keyboard.press('Escape')
@@ -115,40 +122,109 @@ def keyboard(browser, origin):
             violations = page.evaluate('async()=> (await axe.run()).violations.map(v=>v.id)')
             assert not violations, (width, theme, violations)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Test the manual worksheet without claiming a physical device result.
+    page.goto(origin + 'docs/device-check.html')
+    page.evaluate(axe)
+    assert not page.evaluate('async()=> (await axe.run()).violations.map(v=>v.id)')
+    page.set_viewport_size({'width': 320, 'height': 640})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('[name=build]').fill('73')
+    page.locator('[name=device]').fill('Automated fixture')
+    page.locator('[name=focus]').select_option('Blocked')
+    page.locator('[name=search]').select_option('Pass')
+    expect(page.get_by_role('status')).to_have_text('1 of 6 checks passed.')
+    with page.expect_download() as download:
+        page.get_by_role('button', name='Download JSON report').click()
+    data = json.loads(download.value.path().read_text())
+    assert data['focus'] == 'Blocked' and data['prediction'] == 'Pending' and data['search'] == 'Pass'
     context.close()
     print('Keyboard order, focus return, accessible names and 8 disclosure axe checks passed')
 
 
 def consent_flow(browser, origin):
-    # Only this fixture enables the optional same-origin collector.
-    context = prepare(browser, {})
+    # This fixture alone enables the optional collector. All requests stay local.
+    context = prepare(browser, {'permissions': ['clipboard-write']})
     requests = []
+
     def enable(route):
         res = route.fetch()
         route.fulfill(response=res, body=res.text().replace('<html lang="en"', '<html lang="en" data-reporting'))
+
     def collect(route):
         requests.append(route.request)
         route.fulfill(status=204)
+
     context.route('**/*.html*', enable)
     context.route('**/_mi/count', collect)
     page = context.new_page()
+    page.set_default_timeout(8000)
     page.goto(origin + 'about.html')
-    expect(page.locator('#consent')).not_to_be_checked()
+    box = page.locator('#consent')
+    expect(box).not_to_be_checked()
     assert not requests
-    page.locator('#consent').check()
-    with page.expect_request('**/_mi/count'):
-        page.goto(origin + GAME)
+    box.check()
+
+    def action(key):
+        page.locator(f'[data-act="{key}"]:visible').first.click()
+
+    def reported(event):
+        return lambda req: req.url.endswith('/_mi/count') and req.post_data_json['event'] == event
+
+    # Loading a shared game is a page view, never a completed comparison.
+    with page.expect_request(reported('forecast')):
+        page.goto(origin + GAME + '&utm_campaign=launch&email=private')
     expect(page.locator('.forecastWinner')).to_be_visible()
-    assert len(requests) == 1
-    sent = requests[0]
-    assert not {'referer', 'cookie'}.intersection(sent.all_headers())
-    assert sent.post_data_json == {'event': 'forecast', 'build': page.evaluate('MI_BUILD')}
+    assert not any(reported('comparison')(r) for r in requests)
+    with page.expect_request(reported('tournament')):
+        page.goto(origin + GAME.replace('matchup.html', 'index.html') + '&utm_campaign=bracket')
+    with page.expect_request(reported('comparison')):
+        action('compare')
+    expect(page.locator('.forecastWinner')).to_contain_text('Iowa State')
+    with page.expect_request(reported('forecast')):
+        page.reload()
+    with page.expect_request(reported('invest')):
+        action('save')
+    with page.expect_request(reported('explore')):
+        action('bracket')
+    page.keyboard.press('Escape')
+    action('share')
+    # A rejected clipboard request offers manual copy and must not count.
+    page.evaluate("""() => {
+        window.writeLink = navigator.clipboard.writeText.bind(navigator.clipboard);
+        navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
+    }""")
+    action('link')
+    expect(page.locator('dialog textarea')).to_be_visible()
+    assert not any(reported('copy_link')(r) for r in requests)
+    page.evaluate('navigator.clipboard.writeText = window.writeLink')
+    with page.expect_request(reported('copy_link')):
+        action('link')
+    page.keyboard.press('Escape')
+    # Repeating the comparison in the same visit must not count twice.
+    page.goto(origin + GAME.replace('matchup.html', 'index.html'))
+    with page.expect_request(reported('forecast')):
+        action('compare')
+    expect(page.locator('.forecastWinner')).to_be_visible()
+    build = page.evaluate('MI_BUILD')
+    milestones = []
+    for sent in requests:
+        assert not {'referer', 'cookie'}.intersection(sent.all_headers())
+        data = sent.post_data_json
+        assert data['build'] == build
+        if 'campaign' in data:
+            assert data['campaign'] == 'launch' and set(data) == {'event', 'build', 'campaign'}
+            milestones.append(data['event'])
+        else:
+            assert set(data) == {'event', 'build'}
+    assert sorted(milestones) == sorted(['visit', 'tournament', 'comparison', 'invest', 'explore', 'copy_link'])
     page.goto(origin + 'about.html')
-    page.locator('#consent').uncheck()
+    box.uncheck()
+    assert page.evaluate("sessionStorage.getItem('mi.conversions.v1')") is None
+    count = len(requests)
     page.goto(origin + GAME)
     expect(page.locator('.forecastWinner')).to_be_visible()
-    assert len(requests) == 1
-    print('Consent, opt-out and request minimization passed')
+    assert len(requests) == count
+    print('All six consented milestones, first-touch credit, repeat visits and opt-out passed')
     context.close()
 
 
