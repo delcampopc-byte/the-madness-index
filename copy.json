@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.61 (Build 76)",
+    "badge": "Ver. 5.62 (Build 77)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 76",
+        "build": "Build 77",
         "date": "2027-01-01",
         "bullets": [
-          "Style Matchups now uses distinct colors for the two teams in light and dark modes.",
-          "The legend and bars keep the same team colors when you swap sides."
+          "About & privacy explains what GitHub Pages logs and what ESPN’s image service can see when a school logo loads.",
+          "About & privacy and the Model guide explain why past matchups cannot establish pre-tournament accuracy."
         ]
       }
     ]
