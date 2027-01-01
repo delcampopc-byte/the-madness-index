@@ -887,6 +887,7 @@ function createSetup(ctx) {
       (impact && both() && !sandbox ? impact.notice(...picks, meeting(...picks)) : '') +
       (impact ? impact.shortcuts() : '') +
       table();
+    fitTeamNames();
     ctx.tips.setup({
       count: count(),
       ready: ready(),

@@ -39,11 +39,11 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.59 (Build 74)",
+    "badge": "Ver. 5.60 (Build 75)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 74",
+        "build": "Build 75",
         "date": "2027-01-01",
         "bullets": [
           "Tilt describes how strongly MI favors a team. Look for it in matchups, the bracket, saved picks and shared forecasts.",
