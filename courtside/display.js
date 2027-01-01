@@ -72,10 +72,12 @@ function inputTable(index, x, y, stats) {
     '</tbody></table>'
   );
 }
+function rgb(hex) {
+  return hex.match(/[0-9a-f]{2}/gi).map((s) => parseInt(s, 16));
+}
 function lum(hex) {
-  const [r, g, b] = hex
-    .match(/[0-9a-f]{2}/gi)
-    .map((s) => parseInt(s, 16) / 255)
+  const [r, g, b] = rgb(hex)
+    .map((channel) => channel / 255)
     .map((c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 }
@@ -88,11 +90,64 @@ function palette(t, third) {
   const colors = [t[2], t[3], third].filter((c) => /^#[0-9a-f]{6}$/i.test(c));
   const ink =
     [t[3], t[2], third].find((c) => colors.includes(c) && contrast(c, '#ffffff') >= 4.5) || '#101b2a';
-  // Prepare both palettes so switching themes does not replace focused controls.
-  const bar = colors.find((c) => contrast(c, '#e9edf3') >= 3) || '#364860';
-  const darkBar = colors.find((c) => contrast(c, '#203044') >= 3) || '#bbc9dc';
-  return { ink, bar, darkBar };
+  return { ink, colors };
 }
+
+// Compare both schools together. Strongly different hues (e.g. blue and orange)
+// can have similar luminance. Keep the existing stripe cue for those pairs.
+function needsBarPattern(a, b) {
+  return contrast(a, b) < 1.45;
+}
+function distinctBars(a, b) {
+  if (!needsBarPattern(a, b)) return true;
+  // For similar brightness require a gap of at least 96 on a 0–255 RGB channel.
+  const other = rgb(b);
+  return rgb(a).some((channel, i) => Math.abs(channel - other[i]) >= 96);
+}
+
+function styleColors(first, second) {
+  // Break ties by school name so swapping sides keeps each school's color.
+  if (first.name > second.name) return styleColors(second, first).reverse();
+
+  function pair(track, dark) {
+    const readable = (color) => contrast(color, track) >= 3;
+    const a = first.colors.filter(readable);
+    const b = second.colors.filter(readable);
+    // Try all readable school colors, preferring the lowest combined rank.
+    function choose(left, right) {
+      for (let rank = 0; rank < left.length + right.length - 1; rank++) {
+        for (let i = 0; i <= rank; i++) {
+          const x = left[i],
+            y = right[rank - i];
+          if (x && y && distinctBars(x, y)) return [x, y];
+        }
+      }
+    }
+    const original = choose(a, b);
+    if (original) return original;
+
+    // Both schools may have only white or only black left. Try shades of
+    // their primaries first. The last two colors always work even with no branding.
+    const fallback = dark ? ['#8bbaff', '#ffffff'] : ['#18243b', '#ad4900'];
+    function alternatives(primary, originals) {
+      if (!primary) return fallback;
+      const channels = rgb(primary);
+      function shade(amount) {
+        const mix = (c) => Math.round(c + ((dark ? 255 : 0) - c) * amount);
+        return '#' + channels.map((c) => mix(c).toString(16).padStart(2, '0')).join('');
+      }
+      const variants = [primary, shade(0.25), shade(0.5)].filter(readable);
+      return [...new Set([...variants, ...originals, ...fallback])];
+    }
+    return choose(alternatives(first.colors[0], a), alternatives(second.colors[0], b));
+  }
+
+  // Both themes are ready before a theme change, preserving focus and open rows.
+  const light = pair('#e9edf3', false);
+  const dark = pair('#203044', true);
+  return light.map((bar, i) => ({ bar, darkBar: dark[i] }));
+}
+
 function setupHints() {
   const hint = document.querySelector('#hint');
   let active;

@@ -849,8 +849,8 @@
         ),
         prev = main.querySelector('.needle')?.style.transform;
       const side = slot < 0 ? 'Quick comparison' : r < rounds.length - 2 ? region(a) : 'National';
-      const left = palette(info[a], stats[n[a]].third),
-        right = palette(info[b], stats[n[b]].third);
+      const schools = [a, b].map((id) => ({ name: n[id], ...palette(info[id], stats[n[id]].third) }));
+      const [left, right] = styleColors(...schools);
       for (const [key, colors] of [
         ['left', left],
         ['right', right],
@@ -860,7 +860,7 @@
       }
       main.classList.toggle(
         'pattern',
-        contrast(left.bar, right.bar) < 1.45 || contrast(left.darkBar, right.darkBar) < 1.45
+        needsBarPattern(left.bar, right.bar) || needsBarPattern(left.darkBar, right.darkBar)
       );
       const scenario = isScenario()
         ? 'My scenario · ' +
@@ -879,7 +879,7 @@
           context: [year, special ? specialName(special) : side, special === 'playin' ? '' : rounds[r]]
             .filter(Boolean)
             .join(' · '),
-          colors: [left, right],
+          colors: schools,
           scenario,
           saved: isSaved,
           section: cardSection,
