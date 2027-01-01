@@ -376,6 +376,9 @@ def scorecard(page):
         expect(loc(".scEntries section").first).to_be_visible()
     search.fill("resume")
     expect(loc(".scEntries")).to_contain_text("Résumé")
+    search.fill("Tilt")
+    expect(loc(".scEntries h3")).to_have_text("Tilt")
+    expect(loc(".scEntries")).to_contain_text("before rounding")
     search.fill("no such stat")
     expect(loc(".scDictionary")).to_contain_text("No terms found")
     search.fill("")
@@ -557,7 +560,10 @@ def forecast(page, origin):
     check_width(page)
     page.goto(origin + "matchup.html?year=2026&a=Alabama&b=Missouri&round=F4")
     expect(odds).to_have_text("65.9%")
-    expect(loc(".forecastReason strong")).to_have_text("Narrow lean.")
+    expect(loc(".forecastReason strong")).to_have_text("Narrow Tilt.")
+    loc(".forecastWinner").press("Enter")
+    expect(loc(".deltaResult .eyebrow")).to_have_text("Narrow Tilt")
+    page.keyboard.press("Escape")
     expect(loc(".forecastGauge")).to_have_accessible_name(
         "Volatility Extreme 90 of 100. Higher means a closer call")
     expect(loc(".regionName")).to_have_text("Quick comparison")
@@ -726,6 +732,11 @@ def results(page):
         action(page, tool)
         if tool == "log":
             expect(page.locator("#title")).to_have_text("Matchup log")
+        if tool == "share":
+            expect(page.locator(".sharePreview b").first).to_contain_text("Tilt")
+        if tool == "guide":
+            page.locator("summary").filter(has_text="Tilt and the final pick").click()
+            expect(page.locator("dialog .rules:visible")).to_contain_text("Narrow Tilt")
         expect(page.locator("dialog")).to_be_visible()
         if tool == "math":
             for tab in range(5):
@@ -743,6 +754,7 @@ def results(page):
         action(page, f"round{index}")
         cards = page.locator(".gameCard")
         expect(cards).to_have_count(32 >> index)
+        expect(cards.locator(".gameCardHeader").filter(has_text="Tilt")).to_have_count(32 >> index)
         assert cards.evaluate_all("""cards => cards.every(card =>
           card.lastElementChild.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom + 1
         )"""), index
@@ -771,6 +783,7 @@ def results(page):
     action(page, "saved")
     expect(page.locator(".savedRow")).to_contain_text("Scenario champion")
     expect(page.locator(".savedRow")).to_contain_text("MI pick · Duke")
+    expect(page.locator(".savedRow")).to_contain_text("Tilt")
     expect(page.locator(".savedPick")).to_have_text("Your pick · Siena")
     check_width(page)
     action(page, "load0")

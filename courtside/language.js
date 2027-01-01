@@ -1,14 +1,14 @@
 'use strict';
 // Presentation only. Keep the five diagnostic edges separate from the forecast.
 const Readout = (() => {
-  const leanBands = [
-    [0.25, 'Minimal lean'],
-    [0.5, 'Very slight lean'],
-    [0.75, 'Narrow lean'],
-    [1, 'Slim lean'],
-    [2, 'Modest lean'],
-    [4, 'Clear lean'],
-    [Infinity, 'Strong lean'],
+  const tiltBands = [
+    [0.25, 'Minimal Tilt'],
+    [0.5, 'Very Slight Tilt'],
+    [0.75, 'Narrow Tilt'],
+    [1, 'Slim Tilt'],
+    [2, 'Modest Tilt'],
+    [4, 'Clear Tilt'],
+    [Infinity, 'Strong Tilt'],
   ];
   const edgeBands = [
     [0.1, 'Nearly even'],
@@ -19,7 +19,7 @@ const Readout = (() => {
   ];
   const classify = (v, bands, tie) =>
     !Number.isFinite(v) ? 'Unavailable' : v === 0 ? tie : bands.find(([limit]) => Math.abs(v) < limit)[1];
-  const lean = (v) => classify(v, leanBands, 'Push'),
+  const tilt = (v) => classify(v, tiltBands, 'Push'),
     edge = (v) => classify(v, edgeBands, 'Even');
   const subjects = ['perimeter play', 'rim access', 'rebounding', 'turnover pressure', 'foul pressure'];
   const strengths = [
@@ -162,9 +162,9 @@ const Readout = (() => {
     );
   }
   return {
-    leanBands,
+    tiltBands,
     edgeBands,
-    lean,
+    tilt,
     edge,
     channel,
     summary,

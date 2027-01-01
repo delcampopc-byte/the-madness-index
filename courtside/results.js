@@ -15,7 +15,7 @@ function createResults({ model, button, icon, logo, gauge, disclosures, signed, 
     const w = g.pick,
       other = w === g.a ? g.b : g.a;
     const terms = [g.gap, g.seedGap, g.resumeGap].map((v) => (w === g.a ? v : -v));
-    const lead = g.vol === 100 ? 'Almost a toss-up' : Readout.lean(g.delta);
+    const lead = g.vol === 100 ? 'Almost a toss-up' : Readout.tilt(g.delta);
     const same = info[g.a][0] === info[g.b][0] ? 'Both teams are No. ' + info[g.a][0] + ' seeds. ' : '';
     const largest = Math.max(...terms),
       first = terms.indexOf(largest);

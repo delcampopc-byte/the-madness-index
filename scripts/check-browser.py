@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 PATH = 'matchup.html?year=2026&a=Virginia&b=Iowa%20State&round=S16'
 
 
-def walkthrough(browser, origin, width, height, theme, capture, axe):
+def walkthrough(browser, origin, width, height, theme, capture, axe, *, reference=False):
     context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=width <= 960,
                                   reduced_motion='reduce', service_workers='block')
     context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
@@ -50,14 +50,24 @@ def walkthrough(browser, origin, width, height, theme, capture, axe):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), name
         assert not page.evaluate('window.policyErrors'), (name, page.evaluate('window.policyErrors'))
         if capture:
-            # Only release labels are expected to differ between the two trees.
-            page.evaluate(r"""() => {
+            # Render the expected wording on the old reference only. Leave the
+            # candidate's labels, numbers and layout under full pixel comparison.
+            page.evaluate(r"""reference => {
+              const oldLabels = reference && ['73', '74'].includes(MI_BUILD);
               const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
               while (walker.nextNode()) {
                 const node = walker.currentNode;
                 if (/Build \d+/.test(node.data)) node.data = node.data.replace(/Build \d+/g, 'Build 70');
+                if (oldLabels) {
+                  const expected = node.data
+                    .replace(/\b(Minimal|Narrow|Slim|Modest|Clear|Strong) lean\b/g, '$1 Tilt')
+                    .replace(/\bVery slight lean\b/g, 'Very Slight Tilt')
+                    .replace(/^Final pick labels$/, 'Tilt and the final pick')
+                    .replace(/^45 terms$/, '46 terms');
+                  if (node.data !== expected) node.data = expected;
+                }
               }
-            }""")
+            }""", reference)
             shots[name] = page.screenshot(full_page=True, animations='disabled', caret='hide')
         else:
             shots[name] = None
@@ -133,6 +143,7 @@ def check_team_names(browser, origin):
         page.goto(origin + 'matchup.html?year=2014&a=Creighton&b=Louisiana&round=R64')
         expect(page.locator('.team.b .school')).to_have_text('Louisiana', ignore_case=True)
         expect(page.locator('.team.b .score strong')).to_have_text('−150.2')
+        expect(page.locator('.forecastReason strong')).to_have_text('Modest Tilt.')
         expect(page.locator('.forecastPct b')).to_have_text('83.2%')
         page.evaluate('document.fonts.ready')
         inspect = r"""async () => {
@@ -224,7 +235,7 @@ def run(browser, args):
                 label = f'{args.browser}-{width}-{theme}'
                 if args.compare:
                     with serve(args.compare.resolve()) as base:
-                        expected = walkthrough(browser, base, width, height, theme, True, None)
+                        expected = walkthrough(browser, base, width, height, theme, True, None, reference=True)
                 actual = walkthrough(browser, origin, width, height, theme, bool(args.compare), axe)
                 if args.compare:
                     for state, image in actual.items():

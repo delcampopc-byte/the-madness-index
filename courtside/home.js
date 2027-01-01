@@ -385,7 +385,7 @@ function createEntry(ctx) {
           ],
           [
             'What do the numbers mean?',
-            '<p>Delta is the final difference in MI units. It does not predict the scoring margin. Matchup volatility measures uncertainty about the winner. It peaks at 100 when the teams have equal win probabilities.</p>',
+            '<p>Delta is the final gap in MI units. It doesn’t predict the scoring margin. A larger gap means a stronger Tilt toward the team MI picks.</p><p>Matchup volatility measures uncertainty about the winner. It peaks at 100 when the teams have equal win probabilities.</p>',
           ],
           [
             'Which season am I viewing?',

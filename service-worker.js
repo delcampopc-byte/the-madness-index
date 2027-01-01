@@ -1,4 +1,4 @@
-const MI_BUILD = '74';
+const MI_BUILD = '75';
 const MI_CACHE_NAME = `mi-cache-${MI_BUILD}`;
 const asset = (name) => new URL(name, self.registration.scope).href;
 const versioned = (name) => asset(name + '?v=' + MI_BUILD);

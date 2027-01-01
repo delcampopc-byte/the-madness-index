@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.59 (Build 74)",
+    "badge": "Ver. 5.60 (Build 75)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 74",
+        "build": "Build 75",
         "date": "2027-01-01",
         "bullets": [
-          "School names now fit beside the score without splitting a word across lines.",
-          "Long names also fit the team selection and MI pick labels."
+          "Tilt describes how strongly MI favors a team. Look for it in matchups, the bracket, saved picks and shared forecasts.",
+          "Only the wording changed. Scores, picks, win probabilities and style comparisons are unchanged."
         ]
       }
     ]
@@ -65,7 +65,7 @@
       "style": {
         "empty": "Compare two teams to see their playing styles.",
         "balanced": "The four style readings are balanced overall.",
-        "favors": "The four style readings lean toward {{team}} overall."
+        "favors": "The four style readings favor {{team}} overall."
       }
     }
   },
@@ -111,7 +111,7 @@
     "preview_caption": "Compare the model’s pick, win probabilities and matchup volatility. Explore five playing-style diagnostics separately.",
     "preview_title": "First time here?",
     "preview_text": "Choose two teams and select Compare to see what drives the pick.",
-    "preview_b1": "Lean: —  (pending matchup)",
+    "preview_b1": "Tilt: —  (pending matchup)",
     "preview_b2": "Style diagnostics · Pending matchup",
     "preview_b3": "Identity read: —  (pending matchup)",
     "more_btn_closed": "What you'll get (optional)",
@@ -249,35 +249,35 @@
   "summary_phrases": {
     "push": { "label": "Push", "description": "Exact tie. Neither team has an edge." },
     "tiny_0_25": {
-      "label": "Minimal lean",
+      "label": "Minimal Tilt",
       "description": "The win probabilities are nearly even."
     },
     "tiny_0_50": {
-      "label": "Very slight lean",
+      "label": "Very Slight Tilt",
       "description": "The win probabilities are close."
     },
     "tiny_0_75": {
-      "label": "Narrow lean",
+      "label": "Narrow Tilt",
       "description": "Both teams have a meaningful chance to win."
     },
     "tiny_1_00": {
-      "label": "Slim lean",
+      "label": "Slim Tilt",
       "description": "The model gives one team a small advantage."
     },
     "small_gap": {
-      "label": "Modest lean",
+      "label": "Modest Tilt",
       "description": "One team has the higher estimated win probability."
     },
     "medium_gap": {
-      "label": "Clear lean",
+      "label": "Clear Tilt",
       "description": "The model clearly favors one team."
     },
     "large_gap": {
-      "label": "Strong lean",
+      "label": "Strong Tilt",
       "description": "The model strongly favors one team."
     },
     "default": {
-      "label": "Lean",
+      "label": "Tilt",
       "description": "Model edge detected."
     }
   },
@@ -305,7 +305,7 @@
   },
 "summary": {
   "title": "5. Scorecards & Matchup Summary",
-  "help": "Final Madness Index scores for each team, the MI gap, and the model’s predicted lean.",
+  "help": "Final MI scores, the gap between them and the strength of the pick (Tilt).",
 
   "matchup_header": "",
   "round": "",
@@ -391,6 +391,12 @@
       "abbr": "",
       "category": "Score Synthesis",
       "definition": "Final Delta is the gap between the teams’ MI scores. It measures the model’s advantage in index units. It doesn’t predict the point margin. For the signed gap, subtract the second team’s score from the first. Divide by 100 to get the raw gap."
+    },
+    {
+      "term": "Tilt",
+      "abbr": "",
+      "category": "Score Synthesis",
+      "definition": "How strongly MI favors its pick. Tilt uses the size of the gap between the two final MI scores before rounding. A larger gap means a stronger Tilt. An exact tie is a Push. Tilt doesn’t predict the point margin."
     },
     {
       "term": "Win Probability",
@@ -1036,7 +1042,7 @@
     "impact_phrases": {
       "Severe_heavy": "Multiple Severe flags mark structural risks that can swing a tournament game if the matchup tilts the wrong way.",
       "Mixed": "The blend of Severe and Moderate flags points to real pressure points, but also some room for matchups to break in their favor.",
-      "Moderate_light": "Moderate flags alone act more like caution labels than full stop signs — they matter, but only when the matchup leans into them.",
+      "Moderate_light": "Moderate flags alone act more like caution labels than full stop signs — they matter, but only when the opponent can exploit them.",
       "None": "Without any badges, this profile doesn’t raise obvious structural red flags, so matchups hinge more on pure efficiency and style."
     },
     "max_details": 3,

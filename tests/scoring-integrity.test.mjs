@@ -6,6 +6,7 @@ import { readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { field, read, root } from '../scripts/official-field.mjs';
 import { seedHistory } from '../scripts/seed-history.mjs';
+import Readout from '../courtside/language.js';
 
 
 const benchmarks = JSON.parse(read('data/metadata/seed_displacement_benchmarks.json'));
@@ -238,7 +239,30 @@ function presentationField(...args) {
   return data;
 }
 
-test('shares, logs and verdicts agree at exact ties, tiny gaps and every lean boundary', () => {
+test('Tilt labels use the unrounded final gap in either team order', () => {
+  const { app } = presentationField(2026, benchmarks);
+  const bands = [
+    [0, 'Push'], [1e-14, 'Minimal Tilt'], [0.25, 'Very Slight Tilt'],
+    [0.5, 'Narrow Tilt'], [0.75, 'Slim Tilt'], [1, 'Modest Tilt'],
+    [2, 'Clear Tilt'], [4, 'Strong Tilt']
+  ];
+  for (const [i, [gap, label]] of bands.entries()) {
+    for (const sign of [-1, 1]) {
+      assert.equal(Readout.tilt(sign * gap), label);
+      assert.equal(copy.summary_phrases[app.getSummaryGapKey(sign * gap)].label, label);
+      if (i > 1) assert.equal(Readout.tilt(sign * (gap - 1e-6)), bands[i - 1][1]);
+    }
+  }
+  assert.equal(Readout.tilt(NaN), 'Unavailable');
+});
+
+test('a style advantage keeps its edge label and diagnostic units', () => {
+  const matchup = { a: 0, b: 1, edges: [1.059, 0, 0, -0.398, 0] };
+  assert.equal(Readout.channel(matchup, 3, ['Creighton', 'Louisiana']),
+    'Louisiana has a moderate edge in turnover pressure (39.8 diagnostic units).');
+});
+
+test('shares, logs and verdicts agree at exact ties, tiny gaps and every Tilt boundary', () => {
   const { app, teams: [a, b] } = presentationField(2026, benchmarks);
   app.window.MI_COPY = copy;
   const clone = { ...a, name: b.name };

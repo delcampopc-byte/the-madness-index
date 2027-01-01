@@ -652,7 +652,7 @@
           '<div class="deltaResult">' +
           (tied ? '' : logo(g.pick)) +
           '<div><span class="eyebrow">' +
-          (tied ? 'No pick' : Readout.lean(g.delta)) +
+          (tied ? 'No pick' : Readout.tilt(g.delta)) +
           '</span><strong>' +
           pickLabel(g) +
           '</strong></div><b>' +
@@ -769,9 +769,9 @@
             '<p>Win probability estimates each team’s chance of winning. The closer those chances are to 50%, the more uncertain the pick.</p><p>Let L be the first team’s raw score minus the second team’s. Its win probability is 1 / (1 + exp(−L)). The other team gets the remaining probability.</p><p>Volatility measures uncertainty about the winner. With either win probability p, round 1 + 396 × p × (1 − p). A 50/50 matchup scores 100. Team style readings are separate.</p>',
           ],
           [
-            'Final pick labels',
-            '<p>The size of the final MI gap determines the lean. MI measures the model’s advantage in index units. It does not predict a basketball point margin.</p>' +
-              bands(Readout.leanBands, 'Push'),
+            'Tilt and the final pick',
+            '<p>Tilt describes how strongly MI favors its pick. A larger gap between the final MI scores means a stronger Tilt. MI uses the unrounded gap to choose the label. The ranges below are in MI units and don’t predict the point margin.</p>' +
+              bands(Readout.tiltBands, 'Push'),
           ],
           [
             'Interaction strength',
@@ -1141,7 +1141,7 @@
         '<span class="gameCardHeader"><span>' +
           (z < rounds.length - 2 ? region(x) : rounds[z]) +
           '</span><span>' +
-          Readout.lean(match.delta) +
+          Readout.tilt(match.delta) +
           ' · ' +
           Readout.amount(match.delta) +
           ' MI</span></span>' +
@@ -1437,7 +1437,7 @@
             'MI pick · ' +
             pickLabel(match) +
             ' · ' +
-            Readout.lean(match.delta) +
+            Readout.tilt(match.delta) +
             '</small>' +
             (choice !== undefined ? '<small class="savedPick">Your pick · ' + n[choice] + '</small>' : '') +
             '<small>' +
@@ -1502,7 +1502,7 @@
         ' MI\nModel pick · ' +
         pickLabel(g) +
         ' · ' +
-        Readout.lean(g.delta) +
+        Readout.tilt(g.delta) +
         '\n' +
         explanation() +
         '\nVolatility · ' +
@@ -1523,7 +1523,7 @@
           '<div class="sharePreview"><b>MI pick · ' +
           pickLabel(g) +
           ' · ' +
-          Readout.lean(g.delta) +
+          Readout.tilt(g.delta) +
           '</b><p>' +
           explanation() +
           '</p>' +
