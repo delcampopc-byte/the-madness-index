@@ -35,3 +35,32 @@ function prepareCompactSearch(input, icon) {
     input.focus({ preventScroll: true });
   });
 }
+
+// Let spaces and hyphens wrap naturally. Only shrink a name when a whole
+// word is wider than the column left by the actual score or winner's logo.
+function fitTeamNames() {
+  const names = document.querySelectorAll('.arena .school, .forecastWinner b');
+  if (!names.length) return;
+  for (const name of names) {
+    name.style.removeProperty('font-size');
+    name.style.overflowWrap = 'normal';
+  }
+  // Read all preferred sizes together, before writing any corrections.
+  const range = document.createRange();
+  const sizes = Array.from(names, (name) => {
+    const width = name.getBoundingClientRect().width;
+    // scrollWidth rounds off fractions of a pixel that can still move a letter.
+    range.selectNodeContents(name);
+    const longest = Math.max(...Array.from(range.getClientRects(), (line) => line.width));
+    if (!width || longest <= width) return '';
+    const size = parseFloat(getComputedStyle(name).fontSize);
+    return (size * (width - 1)) / longest + 'px';
+  });
+  names.forEach((name, i) => {
+    name.style.removeProperty('overflow-wrap');
+    if (sizes[i]) name.style.fontSize = sizes[i];
+  });
+}
+
+window.addEventListener('resize', fitTeamNames);
+document.fonts.addEventListener('loadingdone', fitTeamNames);

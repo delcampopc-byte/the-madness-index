@@ -1,5 +1,6 @@
 """Browser smoke tests with optional axe scans and same-browser comparisons."""
 import argparse
+import json
 import os
 from pathlib import Path
 from browser_server import ROOT, serve
@@ -121,6 +122,77 @@ def walkthrough(browser, origin, width, height, theme, capture, axe):
         context.close()
 
 
+def check_team_names(browser, origin):
+    """Catch broken words even when the board and page report no overflow."""
+    context = browser.new_context(viewport={'width': 393, 'height': 852}, reduced_motion='reduce',
+                                  service_workers='block')
+    context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    context.add_init_script("localStorage.setItem('mi.quickGuide', 'done')")
+    page = context.new_page()
+    try:
+        page.goto(origin + 'matchup.html?year=2014&a=Creighton&b=Louisiana&round=R64')
+        expect(page.locator('.team.b .school')).to_have_text('Louisiana', ignore_case=True)
+        expect(page.locator('.team.b .score strong')).to_have_text('−150.2')
+        expect(page.locator('.forecastPct b')).to_have_text('83.2%')
+        page.evaluate('document.fonts.ready')
+        inspect = r"""async () => {
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const range = document.createRange();
+          const problems = [];
+          for (const name of document.querySelectorAll('.arena .school, .forecastWinner b')) {
+            const text = name.firstChild;
+            for (const word of text.data.matchAll(/[^\s-]+/g)) {
+              range.setStart(text, word.index);
+              range.setEnd(text, word.index + word[0].length);
+              const lines = range.getClientRects();
+              const box = name.getBoundingClientRect();
+              if (lines.length !== 1 || lines[0].left < box.left - 1 || lines[0].right > box.right + 1) {
+                problems.push([name.textContent, word[0], name.closest('button').className]);
+                break;
+              }
+            }
+          }
+          return problems;
+        }"""
+        # Test real navigation and resizes before changing the fixture.
+        for width in (393, 720, 375, 390):
+            page.set_viewport_size({'width': width, 'height': 852})
+            assert not (issues := page.evaluate(inspect)), (width, issues)
+            if width == 720:
+                assert page.locator('.team.b .school').evaluate('el => !el.style.fontSize')
+
+        # Stress each published name beside the same wide score, on both sides
+        # and in the winner cell. These combinations are layout fixtures only.
+        fields = json.loads((ROOT / 'courtside/fields.json').read_text())
+        names = sorted({row[0] for season in fields.values() for row in season})
+        page.evaluate("""names => {
+          const board = document.querySelector('.board');
+          const cards = names.map(name => {
+            const card = board.cloneNode(true);
+            for (const team of card.querySelectorAll('.team')) {
+              team.classList.toggle('long', name.length > 9);
+              team.querySelector('.school').textContent = name;
+              team.querySelector('.score strong').textContent = '−150.2';
+            }
+            card.querySelector('.forecastWinner b').textContent = name;
+            return card;
+          });
+          document.querySelector('main').replaceChildren(...cards);
+        }""", names)
+        for width in (280, 320, 371, 393, 412, 768, 901, 1440):
+            page.set_viewport_size({'width': width, 'height': 852})
+            issues = page.evaluate(inspect)
+            assert not issues, (width, issues[:10])
+        print(len(names), 'schools fit both team rows and the MI pick across eight widths')
+        page.set_viewport_size({'width': 320, 'height': 640})
+        page.goto(origin + 'index.html?year=2023&a=Purdue&b=Fairleigh%20Dickinson&round=R64')
+        expect(page.locator('.draftTeam .school')).to_have_count(2)
+        page.evaluate('document.fonts.ready')
+        assert not (issues := page.evaluate(inspect)), issues
+    finally:
+        context.close()
+
+
 def equivalent(before, after):
     """Allow only sparse, near-identical rasterization of translucent edges."""
     from io import BytesIO
@@ -144,6 +216,8 @@ def run(browser, args):
         sizes += [(320, 568), (768, 1024), (844, 390)]
     failures, count, raster = [], 0, 0
     with serve(ROOT) as origin:
+        if not args.axe and not args.compare:
+            check_team_names(browser, origin)
         for width, height in sizes:
             for theme in ['dark', 'light']:
                 label = f'{args.browser}-{width}-{theme}'
