@@ -39,15 +39,15 @@
   "patch_notes": {
     "title": "Patch Notes",
     "hint": "Click for Patch Notes",
-    "badge": "Ver. 5.60 (Build 75)",
+    "badge": "Ver. 5.61 (Build 76)",
     "max_items": 1,
     "items": [
       {
-        "build": "Build 75",
+        "build": "Build 76",
         "date": "2027-01-01",
         "bullets": [
-          "Tilt describes how strongly MI favors a team. Look for it in matchups, the bracket, saved picks and shared forecasts.",
-          "Only the wording changed. Scores, picks, win probabilities and style comparisons are unchanged."
+          "Style Matchups now uses distinct colors for the two teams in light and dark modes.",
+          "The legend and bars keep the same team colors when you swap sides."
         ]
       }
     ]

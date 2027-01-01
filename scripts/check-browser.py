@@ -205,6 +205,60 @@ def check_team_names(browser, origin):
         context.close()
 
 
+def check_style_colors(browser, origin):
+    """Verify actual legend swatches and bar fills after swapping teams and changing themes."""
+    context = browser.new_context(viewport={'width': 393, 'height': 852}, reduced_motion='reduce',
+                                  service_workers='block')
+    context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    context.add_init_script("localStorage.setItem('mi.quickGuide', 'done')")
+    page = context.new_page()
+    page.set_default_timeout(10000)
+
+    def colors():
+        expect(page.locator('.diagrow')).to_have_count(5)
+        return page.locator('.diag').evaluate("""diag => {
+          const [a,b] = diag.querySelectorAll('.diaghead b');
+          const left = getComputedStyle(a, '::before').backgroundColor;
+          const right = getComputedStyle(b, '::after').backgroundColor;
+          if (left === right) throw Error('Identical legend colors');
+          for (const row of diag.querySelectorAll('.diagrow')) {
+            const owner = row.querySelector('.diagside').textContent;
+            for (const [side,team,color] of [['left',a,left], ['right',b,right]]) {
+              const bar = row.querySelector('.bar.' + side);
+              if (getComputedStyle(bar).backgroundColor !== color ||
+                  (bar.getBoundingClientRect().width > 0) !== (owner === team.textContent))
+                throw Error('Bar does not match ' + team.textContent);
+            }
+          }
+          return {[a.textContent]: left, [b.textContent]: right};
+        }""")
+
+    try:
+        url = origin + 'matchup.html?year=2026&round=R64&'
+        page.goto(url + 'a=BYU&b=Texas')
+        expect(page.locator('.forecastPct b')).to_have_text('65.1%')
+        dark = colors()
+        theme = page.locator('[data-act="theme"]')
+        theme.press('Enter')
+        expect(theme).to_be_focused()
+        light = colors()
+        assert light != dark
+        page.goto(url + 'a=Texas&b=BYU')
+        expect(page.locator('.forecastPct b')).to_have_text('65.1%')
+        assert colors() == light
+        theme.press('Enter')
+        assert colors() == dark
+        page.set_viewport_size({'width': 1440, 'height': 900})
+        page.locator('.scorecardTool').click()
+        page.locator('.scSections button').filter(has_text='Style').click()
+        assert colors() == dark
+        theme.press('Enter')
+        assert colors() == light
+        print('BYU and Texas colors matched every style advantage in both themes and team orders')
+    finally:
+        context.close()
+
+
 def equivalent(before, after):
     """Allow only sparse, near-identical rasterization of translucent edges."""
     from io import BytesIO
@@ -230,6 +284,7 @@ def run(browser, args):
     with serve(ROOT) as origin:
         if not args.axe and not args.compare:
             check_team_names(browser, origin)
+            check_style_colors(browser, origin)
         for width, height in sizes:
             for theme in ['dark', 'light']:
                 label = f'{args.browser}-{width}-{theme}'

@@ -849,8 +849,8 @@
         ),
         prev = main.querySelector('.needle')?.style.transform;
       const side = slot < 0 ? 'Quick comparison' : r < rounds.length - 2 ? region(a) : 'National';
-      const left = palette(info[a], stats[n[a]].third),
-        right = palette(info[b], stats[n[b]].third);
+      const school = (id) => ({ name: n[id], colors: palette(info[id], stats[n[id]].third).colors });
+      const [left, right] = styleColors(school(a), school(b));
       for (const [key, colors] of [
         ['left', left],
         ['right', right],
@@ -860,7 +860,7 @@
       }
       main.classList.toggle(
         'pattern',
-        contrast(left.bar, right.bar) < 1.45 || contrast(left.darkBar, right.darkBar) < 1.45
+        needsBarPattern(left.bar, right.bar) || needsBarPattern(left.darkBar, right.darkBar)
       );
       const scenario = isScenario()
         ? 'My scenario · ' +
